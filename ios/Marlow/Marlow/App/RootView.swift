@@ -28,6 +28,14 @@ struct MainTabView: View {
       }
 
       NavigationStack {
+        WishlistView()
+      }
+      .tabItem {
+        Label("Wishlist", systemImage: "heart")
+          .accessibilityIdentifier("tab-wishlist")
+      }
+
+      NavigationStack {
         CartView()
       }
       .tabItem {

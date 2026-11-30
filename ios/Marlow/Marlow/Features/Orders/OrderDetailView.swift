@@ -7,6 +7,8 @@ struct OrderDetailView: View {
   @State private var tracking: TrackingInfo?
   @State private var isLoading = true
   @State private var errorMessage: String?
+  @State private var receiptText: String?
+  @State private var showReceipt = false
 
   var body: some View {
     Group {
@@ -71,6 +73,20 @@ struct OrderDetailView: View {
             labeled("Total", order.totalCents)
           }
 
+          if let gift = order.giftMessage, !gift.isEmpty {
+            Section("Gift message") {
+              Text(gift)
+                .accessibilityIdentifier("order-gift-message")
+            }
+          }
+
+          Section {
+            Button("Download receipt") {
+              Task { await loadReceipt() }
+            }
+            .accessibilityIdentifier("order-download-receipt")
+          }
+
           if !order.events.isEmpty {
             Section("Timeline") {
               ForEach(order.events) { event in
@@ -98,6 +114,24 @@ struct OrderDetailView: View {
     .navigationTitle(number)
     .navigationBarTitleDisplayMode(.inline)
     .task { await load() }
+    .sheet(isPresented: $showReceipt) {
+      NavigationStack {
+        ScrollView {
+          Text(receiptText ?? "")
+            .font(.body.monospaced())
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .accessibilityIdentifier("order-receipt-body")
+        }
+        .navigationTitle("Receipt")
+        .toolbar {
+          ToolbarItem(placement: .cancellationAction) {
+            Button("Close") { showReceipt = false }
+              .accessibilityIdentifier("order-receipt-close")
+          }
+        }
+      }
+    }
   }
 
   private func labeled(_ title: String, _ cents: Int) -> some View {
@@ -132,6 +166,17 @@ struct OrderDetailView: View {
       errorMessage = error.localizedDescription
       order = nil
       tracking = nil
+    }
+  }
+
+  private func loadReceipt() async {
+    do {
+      receiptText = try await APIClient.shared.orderReceipt(number: number)
+      showReceipt = true
+    } catch let error as APIError {
+      errorMessage = error.message
+    } catch {
+      errorMessage = error.localizedDescription
     }
   }
 }

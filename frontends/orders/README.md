@@ -13,7 +13,7 @@ npm run dev
 
 - **Vite** serves the app and builds it. `npm run dev` runs `vite`. The dev server proxies `/api` to the API on port 4000 and allows the shell on port 5173 to load this origin.
 - **@vitejs/plugin-react** compiles JSX and refreshes the page while you edit.
-- **@module-federation/vite** publishes `remoteEntry.js` and exposes `Cart`, `Checkout`, `Orders`, `Order`, and `Receipt`. React and React Router are shared singletons with the shell.
+- **@module-federation/vite** publishes `remoteEntry.js` and exposes `Cart`, `Checkout`, `Orders`, `Order`, `Receipt`, and `Wishlist`. React and React Router are shared singletons with the shell.
 - **React** and **React Router** render the order screens.
 - **TypeScript** checks the source. Vite transforms it with esbuild.
 - **Jest** runs the page tests from the repo root: `npm test`. A sample sits next to Cart, Checkout, Orders, Order, and Receipt.

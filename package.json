@@ -13,6 +13,7 @@
     "cypress:docker": "bash scripts/cypress-docker.sh",
     "playwright": "playwright test",
     "playwright:api": "playwright test --project=api",
+    "playwright:api-catalog": "playwright test --project=api-catalog",
     "playwright:docker": "bash scripts/playwright-docker.sh",
     "playwright:ui": "playwright test --ui",
     "appium:ios": "bash scripts/appium-ios.sh",

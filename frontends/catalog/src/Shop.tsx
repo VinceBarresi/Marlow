@@ -16,9 +16,46 @@ export function Shop() {
   const [total, setTotal] = useState(0);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [sale, setSale] = useState<{ active: boolean; endsAt: string; label: string } | null>(null);
+  const [countdown, setCountdown] = useState("");
   const pageSize = 12;
 
   useEffect(() => setDraft(q), [q]);
+
+  useEffect(() => {
+    let stop = false;
+    api<{ active: boolean; endsAt: string; label: string }>("/api/sale")
+      .then((result) => {
+        if (!stop) setSale(result);
+      })
+      .catch(() => {});
+    return () => {
+      stop = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sale?.active) {
+      setCountdown("");
+      return;
+    }
+    function tick() {
+      const ms = Date.parse(sale!.endsAt) - Date.now();
+      if (ms <= 0) {
+        setCountdown("Sale ended");
+        setSale((current) => (current ? { ...current, active: false } : current));
+        return;
+      }
+      const sec = Math.floor(ms / 1000);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      setCountdown(`${h}h ${m}m ${s}s`);
+    }
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [sale]);
 
   useEffect(() => {
     let stop = false;
@@ -67,6 +104,14 @@ export function Shop() {
   return (
     <>
       <h1 data-testid="shop-title">Shop</h1>
+      {sale?.active ? (
+        <div className="panel" data-testid="sale-banner">
+          <strong data-testid="sale-label">{sale.label}</strong>
+          <p data-testid="sale-countdown">{countdown || "…"}</p>
+        </div>
+      ) : sale && !sale.active ? (
+        <p data-testid="sale-ended">Sale ended</p>
+      ) : null}
       <p className="lede" data-testid="shop-count">
         {total} products in the current catalog.
       </p>

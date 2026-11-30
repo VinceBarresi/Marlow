@@ -122,6 +122,7 @@ struct CheckoutRequest: Encodable, Sendable {
   let paymentMethodId: String?
   let card: CardInput?
   let saveCard: Bool?
+  let giftMessage: String?
 
   init(
     shipName: String,
@@ -132,7 +133,8 @@ struct CheckoutRequest: Encodable, Sendable {
     shipCountry: String = "US",
     paymentMethodId: String? = nil,
     card: CardInput? = nil,
-    saveCard: Bool? = nil
+    saveCard: Bool? = nil,
+    giftMessage: String? = nil
   ) {
     self.fulfillment = "ship"
     self.shipName = shipName
@@ -144,6 +146,7 @@ struct CheckoutRequest: Encodable, Sendable {
     self.paymentMethodId = paymentMethodId
     self.card = card
     self.saveCard = saveCard
+    self.giftMessage = giftMessage
   }
 }
 
@@ -256,7 +259,32 @@ struct OrderDetail: Codable, Equatable, Sendable {
   let shipTo: ShipTo
   let lines: [OrderLine]
   let events: [OrderEvent]
+  let giftMessage: String?
   let shipment: Shipment?
+}
+
+struct SaleWindow: Codable, Equatable, Sendable {
+  var active: Bool
+  let endsAt: String
+  let label: String
+}
+
+struct WishlistItem: Codable, Identifiable, Equatable, Sendable {
+  var id: String { sku }
+  let sku: String
+  let name: String
+  let priceCents: Int
+  let available: Int
+}
+
+struct WishlistResponse: Decodable, Sendable {
+  let items: [WishlistItem]
+  let total: Int
+}
+
+struct WishlistOk: Decodable, Sendable {
+  let ok: Bool
+  let sku: String?
 }
 
 struct OrderDetailResponse: Decodable, Sendable {

@@ -23,6 +23,9 @@ const Checkout = lazy(() => import("orders/Checkout").then((mod) => ({ default: 
 const Orders = lazy(() => import("orders/Orders").then((mod) => ({ default: mod.Orders })));
 const OrderPage = lazy(() => import("orders/Order").then((mod) => ({ default: mod.OrderPage })));
 const Receipt = lazy(() => import("orders/Receipt").then((mod) => ({ default: mod.Receipt })));
+const WishlistPage = lazy(() =>
+  import("orders/Wishlist").then((mod) => ({ default: mod.WishlistPage })),
+);
 const CategoryPage = lazy(() =>
   import("catalog/Category").then((mod) => ({ default: mod.CategoryPage })),
 );
@@ -61,6 +64,14 @@ export function App() {
                 element={
                   <Suspense fallback={<p data-testid="catalog-loading">Loading catalog…</p>}>
                     <ProductPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/wishlist"
+                element={
+                  <Suspense fallback={<p data-testid="orders-loading">Loading orders…</p>}>
+                    <WishlistPage />
                   </Suspense>
                 }
               />

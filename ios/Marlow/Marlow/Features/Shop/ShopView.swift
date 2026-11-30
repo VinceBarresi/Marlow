@@ -6,9 +6,29 @@ struct ShopView: View {
   @State private var isLoading = false
   @State private var errorMessage: String?
   @State private var total = 0
+  @State private var sale: SaleWindow?
+  @State private var countdown = ""
 
   var body: some View {
     List {
+      if let sale, sale.active {
+        Section {
+          VStack(alignment: .leading, spacing: 6) {
+            Text(sale.label)
+              .font(.headline)
+              .accessibilityIdentifier("sale-label")
+            Text(countdown.isEmpty ? "…" : countdown)
+              .font(.subheadline.monospacedDigit())
+              .accessibilityIdentifier("sale-countdown")
+          }
+          .accessibilityIdentifier("sale-banner")
+        }
+      } else if let sale, !sale.active {
+        Text("Sale ended")
+          .foregroundStyle(.secondary)
+          .accessibilityIdentifier("sale-ended")
+      }
+
       if let errorMessage {
         Text(errorMessage)
           .foregroundStyle(.red)
@@ -36,6 +56,7 @@ struct ShopView: View {
       }
     }
     .navigationTitle("Shop")
+    .accessibilityIdentifier("shop-title")
     .navigationDestination(for: String.self) { sku in
       ProductView(sku: sku)
     }
@@ -51,6 +72,10 @@ struct ShopView: View {
       try? await Task.sleep(for: .milliseconds(300))
       guard !Task.isCancelled else { return }
       await load()
+    }
+    .task { await loadSale() }
+    .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+      tickCountdown()
     }
     .toolbar {
       if total > 0 {
@@ -76,5 +101,44 @@ struct ShopView: View {
     } catch {
       errorMessage = error.localizedDescription
     }
+  }
+
+  private func loadSale() async {
+    do {
+      sale = try await APIClient.shared.sale()
+      tickCountdown()
+    } catch {
+      sale = nil
+    }
+  }
+
+  private func tickCountdown() {
+    guard var current = sale, current.active else {
+      countdown = ""
+      return
+    }
+    let formatter = ISO8601DateFormatter()
+    formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    let end = formatter.date(from: current.endsAt)
+      ?? {
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: current.endsAt)
+      }()
+    guard let end else {
+      countdown = ""
+      return
+    }
+    let ms = end.timeIntervalSinceNow
+    if ms <= 0 {
+      current.active = false
+      sale = current
+      countdown = "Sale ended"
+      return
+    }
+    let sec = Int(ms)
+    let h = sec / 3600
+    let m = (sec % 3600) / 60
+    let s = sec % 60
+    countdown = "\(h)h \(m)m \(s)s"
   }
 }

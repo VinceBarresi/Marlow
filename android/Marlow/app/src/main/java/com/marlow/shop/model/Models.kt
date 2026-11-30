@@ -117,6 +117,7 @@ data class CheckoutRequest(
   val paymentMethodId: String? = null,
   val card: CardInput? = null,
   val saveCard: Boolean? = null,
+  val giftMessage: String? = null,
 )
 
 @Serializable
@@ -233,8 +234,36 @@ data class OrderDetail(
   val shipTo: ShipTo,
   val lines: List<OrderLine>,
   val events: List<OrderEvent>,
+  val giftMessage: String? = null,
   val shipment: Shipment? = null,
 )
+
+@Serializable
+data class SaleWindow(
+  val active: Boolean,
+  val endsAt: String,
+  val label: String,
+)
+
+@Serializable
+data class WishlistItem(
+  val sku: String,
+  val name: String,
+  val priceCents: Int,
+  val available: Int,
+)
+
+@Serializable
+data class WishlistResponse(
+  val items: List<WishlistItem>,
+  val total: Int,
+)
+
+@Serializable
+data class WishlistSkuRequest(val sku: String)
+
+@Serializable
+data class WishlistOk(val ok: Boolean = true, val sku: String? = null)
 
 @Serializable
 data class OrderDetailResponse(val order: OrderDetail)

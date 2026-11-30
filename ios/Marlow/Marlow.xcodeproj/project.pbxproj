@@ -19,6 +19,7 @@
 		2A17BDB15293443D8D5DAEDE /* OrderDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76602D21CEBE4D73A4739A14 /* OrderDetailView.swift */; };
 		FF0A07D62903401D88346B03 /* OrdersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F26EE5858A641918128BF4D /* OrdersView.swift */; };
 		E6A2B25DBB6343ED8468F4A0 /* ProductView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6851BDA440E6419F872DB711 /* ProductView.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* WishlistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60718293B4C5D /* WishlistView.swift */; };
 		7348CF9C67A24D95871DCAB0 /* ShopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9491C41C8424AFD8A9D6393 /* ShopView.swift */; };
 		6B0D0A78DFDB4B169F9311CB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D045C7D3734C378A8F2733 /* Models.swift */; };
 		41336057CDCC47D7958B414A /* Money.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5D0FA45241416EBC90C0EA /* Money.swift */; };
@@ -40,6 +41,7 @@
 		76602D21CEBE4D73A4739A14 /* OrderDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Orders/OrderDetailView.swift; sourceTree = "<group>"; };
 		5F26EE5858A641918128BF4D /* OrdersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Orders/OrdersView.swift; sourceTree = "<group>"; };
 		6851BDA440E6419F872DB711 /* ProductView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Product/ProductView.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5A60718293B4C5D /* WishlistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Wishlist/WishlistView.swift; sourceTree = "<group>"; };
 		E9491C41C8424AFD8A9D6393 /* ShopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features/Shop/ShopView.swift; sourceTree = "<group>"; };
 		A0D045C7D3734C378A8F2733 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/Models.swift; sourceTree = "<group>"; };
 		DF5D0FA45241416EBC90C0EA /* Money.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utilities/Money.swift; sourceTree = "<group>"; };
@@ -90,6 +92,7 @@
 				76602D21CEBE4D73A4739A14 /* OrderDetailView.swift */,
 				5F26EE5858A641918128BF4D /* OrdersView.swift */,
 				6851BDA440E6419F872DB711 /* ProductView.swift */,
+				B1C2D3E4F5A60718293B4C5D /* WishlistView.swift */,
 				E9491C41C8424AFD8A9D6393 /* ShopView.swift */,
 				A0D045C7D3734C378A8F2733 /* Models.swift */,
 				DF5D0FA45241416EBC90C0EA /* Money.swift */,
@@ -176,6 +179,7 @@
 				2A17BDB15293443D8D5DAEDE /* OrderDetailView.swift in Sources */,
 				FF0A07D62903401D88346B03 /* OrdersView.swift in Sources */,
 				E6A2B25DBB6343ED8468F4A0 /* ProductView.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* WishlistView.swift in Sources */,
 				7348CF9C67A24D95871DCAB0 /* ShopView.swift in Sources */,
 				6B0D0A78DFDB4B169F9311CB /* Models.swift in Sources */,
 				41336057CDCC47D7958B414A /* Money.swift in Sources */,

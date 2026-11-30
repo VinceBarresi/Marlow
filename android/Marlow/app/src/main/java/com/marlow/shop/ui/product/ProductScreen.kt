@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,13 +48,17 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
   var quantity by remember { mutableFloatStateOf(1f) }
   var isLoading by remember { mutableStateOf(true) }
   var isAdding by remember { mutableStateOf(false) }
+  var wishlisted by remember { mutableStateOf(false) }
   var message by remember { mutableStateOf<String?>(null) }
+  var wishlistMessage by remember { mutableStateOf<String?>(null) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
+  var confirmRemove by remember { mutableStateOf(false) }
 
   LaunchedEffect(sku) {
     isLoading = true
     try {
       product = api.product(sku)
+      wishlisted = runCatching { api.wishlist().items.any { it.sku == sku } }.getOrDefault(false)
       errorMessage = null
     } catch (e: ApiError) {
       errorMessage = e.message
@@ -121,11 +127,73 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
           ) {
             if (isAdding) CircularProgressIndicator() else Text("Add to cart")
           }
+          Button(
+            onClick = {
+              if (wishlisted) {
+                confirmRemove = true
+              } else {
+                scope.launch {
+                  wishlistMessage = null
+                  try {
+                    api.addWishlistItem(sku)
+                    wishlisted = true
+                    wishlistMessage = "Saved to wishlist."
+                  } catch (e: ApiError) {
+                    wishlistMessage = e.message
+                  } catch (e: Exception) {
+                    wishlistMessage = e.message
+                  }
+                }
+              }
+            },
+            modifier = Modifier
+              .fillMaxWidth()
+              .a11y(if (wishlisted) "product-wishlist-remove" else "product-wishlist-add"),
+          ) {
+            Text(if (wishlisted) "Remove from wishlist" else "Save to wishlist")
+          }
           message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+          wishlistMessage?.let {
+            Text(it, modifier = Modifier.a11y("product-wishlist-message"))
+          }
           errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
       }
       else -> Text(errorMessage ?: "Product not found", Modifier.padding(16.dp))
     }
+  }
+
+  if (confirmRemove) {
+    AlertDialog(
+      onDismissRequest = { confirmRemove = false },
+      title = { Text("Remove from wishlist?") },
+      text = { Text("Remove $sku from your wishlist?") },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            confirmRemove = false
+            scope.launch {
+              wishlistMessage = null
+              try {
+                api.removeWishlistItem(sku)
+                wishlisted = false
+                wishlistMessage = "Removed from wishlist."
+              } catch (e: ApiError) {
+                wishlistMessage = e.message
+              } catch (e: Exception) {
+                wishlistMessage = e.message
+              }
+            }
+          },
+          modifier = Modifier.a11y("wishlist-confirm-remove"),
+        ) { Text("Remove") }
+      },
+      dismissButton = {
+        TextButton(
+          onClick = { confirmRemove = false },
+          modifier = Modifier.a11y("wishlist-confirm-cancel"),
+        ) { Text("Cancel") }
+      },
+    )
   }
 }

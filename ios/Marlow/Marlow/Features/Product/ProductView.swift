@@ -7,8 +7,11 @@ struct ProductView: View {
   @State private var quantity = 1
   @State private var isLoading = true
   @State private var isAdding = false
+  @State private var wishlisted = false
   @State private var message: String?
+  @State private var wishlistMessage: String?
   @State private var errorMessage: String?
+  @State private var confirmRemove = false
 
   var body: some View {
     Group {
@@ -45,12 +48,29 @@ struct ProductView: View {
             }
             .disabled(isAdding || product.available < 1)
             .accessibilityIdentifier("product-add")
+
+            Button {
+              if wishlisted {
+                confirmRemove = true
+              } else {
+                Task { await addToWishlist() }
+              }
+            } label: {
+              Text(wishlisted ? "Remove from wishlist" : "Save to wishlist")
+            }
+            .accessibilityIdentifier(wishlisted ? "product-wishlist-remove" : "product-wishlist-add")
           }
 
           if let message {
             Section {
               Text(message)
                 .foregroundStyle(.green)
+            }
+          }
+          if let wishlistMessage {
+            Section {
+              Text(wishlistMessage)
+                .accessibilityIdentifier("product-wishlist-message")
             }
           }
           if let errorMessage {
@@ -67,6 +87,14 @@ struct ProductView: View {
     .navigationTitle(sku)
     .navigationBarTitleDisplayMode(.inline)
     .task { await load() }
+    .confirmationDialog("Remove from wishlist?", isPresented: $confirmRemove, titleVisibility: .visible) {
+      Button("Remove", role: .destructive) {
+        Task { await removeFromWishlist() }
+      }
+      .accessibilityIdentifier("wishlist-confirm-remove")
+      Button("Cancel", role: .cancel) {}
+        .accessibilityIdentifier("wishlist-confirm-cancel")
+    }
   }
 
   private func load() async {
@@ -74,6 +102,8 @@ struct ProductView: View {
     defer { isLoading = false }
     do {
       product = try await APIClient.shared.product(sku: sku)
+      let list = try await APIClient.shared.wishlist()
+      wishlisted = list.items.contains { $0.sku == sku }
       errorMessage = nil
     } catch let error as APIError {
       errorMessage = error.message
@@ -96,6 +126,32 @@ struct ProductView: View {
       errorMessage = error.message
     } catch {
       errorMessage = error.localizedDescription
+    }
+  }
+
+  private func addToWishlist() async {
+    wishlistMessage = nil
+    do {
+      try await APIClient.shared.addWishlistItem(sku: sku)
+      wishlisted = true
+      wishlistMessage = "Saved to wishlist."
+    } catch let error as APIError {
+      wishlistMessage = error.message
+    } catch {
+      wishlistMessage = error.localizedDescription
+    }
+  }
+
+  private func removeFromWishlist() async {
+    wishlistMessage = nil
+    do {
+      try await APIClient.shared.removeWishlistItem(sku: sku)
+      wishlisted = false
+      wishlistMessage = "Removed from wishlist."
+    } catch let error as APIError {
+      wishlistMessage = error.message
+    } catch {
+      wishlistMessage = error.localizedDescription
     }
   }
 }

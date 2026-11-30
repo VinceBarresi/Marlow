@@ -3,6 +3,7 @@ package com.marlow.shop.ui
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.ShoppingCart
@@ -23,10 +24,12 @@ import com.marlow.shop.ui.account.AccountScreen
 import com.marlow.shop.ui.cart.CartScreen
 import com.marlow.shop.ui.orders.OrdersScreen
 import com.marlow.shop.ui.shop.ShopScreen
+import com.marlow.shop.ui.wishlist.WishlistScreen
 import com.marlow.shop.util.a11y
 
 private enum class Tab(val route: String, val label: String, val a11yId: String) {
   Shop("shop", "Shop", "tab-shop"),
+  Wishlist("wishlist", "Wishlist", "tab-wishlist"),
   Cart("cart", "Cart", "tab-cart"),
   Orders("orders", "Orders", "tab-orders"),
   Account("account", "Account", "tab-account"),
@@ -55,6 +58,7 @@ fun MainTabs() {
               Icon(
                 imageVector = when (tab) {
                   Tab.Shop -> Icons.Outlined.ShoppingBag
+                  Tab.Wishlist -> Icons.Outlined.FavoriteBorder
                   Tab.Cart -> Icons.Outlined.ShoppingCart
                   Tab.Orders -> Icons.Outlined.LocalShipping
                   Tab.Account -> Icons.Outlined.AccountCircle
@@ -76,6 +80,7 @@ fun MainTabs() {
       modifier = Modifier.padding(padding),
     ) {
       composable(Tab.Shop.route) { ShopScreen() }
+      composable(Tab.Wishlist.route) { WishlistScreen() }
       composable(Tab.Cart.route) { CartScreen() }
       composable(Tab.Orders.route) { OrdersScreen() }
       composable(Tab.Account.route) { AccountScreen() }

@@ -45,6 +45,7 @@ export type OrderDetail = {
     unitPriceCents: number;
     lineTotalCents: number;
   }[];
+  giftMessage: string | null;
   events: { status: string; note: string; createdAt: string; actorEmail: string | null }[];
   shipment: {
     carrier: string;

@@ -37,6 +37,7 @@ export function Checkout() {
   const [expYear, setExpYear] = useState(String(defaultExpYear));
   const [cvc, setCvc] = useState("123");
   const [saveCard, setSaveCard] = useState(false);
+  const [giftMessage, setGiftMessage] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -84,7 +85,11 @@ export function Checkout() {
           };
       const result = await api<{ order: { number: string } }>("/api/checkout", {
         method: "POST",
-        body: JSON.stringify({ ...base, ...payment }),
+        body: JSON.stringify({
+          ...base,
+          ...payment,
+          giftMessage: giftMessage.trim() || undefined,
+        }),
       });
       navigate(`/orders/${result.order.number}/confirmed`);
     } catch (err) {
@@ -194,6 +199,21 @@ export function Checkout() {
             </label>
           </>
         )}
+
+        <label>
+          Gift message (optional)
+          <textarea
+            data-testid="gift-message"
+            maxLength={200}
+            rows={3}
+            value={giftMessage}
+            onChange={(event) => setGiftMessage(event.target.value)}
+            placeholder="A short note for the recipient"
+          />
+        </label>
+        <p className="hint" data-testid="gift-message-count">
+          {giftMessage.length}/200
+        </p>
 
         <fieldset className="stack" data-testid="checkout-payment">
           <legend>Payment</legend>

@@ -18,6 +18,7 @@ export default defineConfig({
         "./Orders": "./src/Orders.tsx",
         "./Order": "./src/Order.tsx",
         "./Receipt": "./src/Receipt.tsx",
+        "./Wishlist": "./src/Wishlist.tsx",
       },
       shared: {
         react: { singleton: true, requiredVersion: "^19.2.0" },

@@ -1,10 +1,28 @@
+import { scrollUntilDisplayed } from "../helpers/gestures.js";
+
 export class ShopScreen {
   get search() {
     return $("~shop-search");
   }
 
+  get title() {
+    return $("~shop-title");
+  }
+
   get tabShop() {
     return $("~tab-shop");
+  }
+
+  get saleBanner() {
+    return $("~sale-banner");
+  }
+
+  get saleLabel() {
+    return $("~sale-label");
+  }
+
+  get saleCountdown() {
+    return $("~sale-countdown");
   }
 
   product(sku: string) {
@@ -13,6 +31,34 @@ export class ShopScreen {
 
   async waitForLoaded() {
     await this.search.waitForDisplayed({ timeout: 30000 });
+  }
+
+  async openFirstProduct() {
+    // Prefer scrolling the product list into an openable row.
+    const first = $$("~product-name")[0];
+    // Products use product-{sku}; grab first matching accessibility id via UiAutomator/predicate.
+    if (driver.isAndroid) {
+      // UiAutomator — first product-* row in the shop list.
+      const row = $('android=new UiSelector().descriptionStartsWith("product-")');
+      await row.waitForDisplayed({ timeout: 20000 });
+      await row.click();
+      return;
+    }
+    const row = $("-ios predicate string:name BEGINSWITH 'product-'");
+    await row.waitForDisplayed({ timeout: 20000 });
+    await row.click();
+    void first;
+  }
+
+  async expectSaleBannerVisible() {
+    await scrollUntilDisplayed(this.saleBanner, 3);
+    await expect(this.saleBanner).toBeDisplayed();
+    await expect(this.saleLabel).toBeDisplayed();
+    await expect(this.saleCountdown).toBeDisplayed();
+    const label = await this.saleLabel.getText();
+    expect(label.length).toBeGreaterThan(0);
+    const countdown = await this.saleCountdown.getText();
+    expect(countdown).toMatch(/\d|…|\.\.\.|Sale/);
   }
 }
 

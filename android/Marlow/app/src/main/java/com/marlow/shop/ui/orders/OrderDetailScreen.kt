@@ -9,18 +9,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,15 +35,18 @@ import com.marlow.shop.model.OrderDetail
 import com.marlow.shop.model.TrackingInfo
 import com.marlow.shop.util.Money
 import com.marlow.shop.util.a11y
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderDetailScreen(number: String, onBack: () -> Unit) {
   val api = LocalSession.current.client
+  val scope = rememberCoroutineScope()
   var order by remember { mutableStateOf<OrderDetail?>(null) }
   var tracking by remember { mutableStateOf<TrackingInfo?>(null) }
   var isLoading by remember { mutableStateOf(true) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
+  var receiptText by remember { mutableStateOf<String?>(null) }
 
   LaunchedEffect(number) {
     isLoading = true
@@ -88,6 +95,9 @@ fun OrderDetailScreen(number: String, onBack: () -> Unit) {
           Text(o.status.replace('_', ' '), modifier = Modifier.a11y("order-status"))
           Text("Total ${Money.format(o.totalCents)}")
           Text("${o.shipTo.name} — ${o.shipTo.city}, ${o.shipTo.region}")
+          o.giftMessage?.takeIf { it.isNotBlank() }?.let { gift ->
+            Text("Gift message: $gift", modifier = Modifier.a11y("order-gift-message"))
+          }
           o.lines.forEach { line ->
             Text("${line.quantity}× ${line.name} — ${Money.format(line.lineTotalCents)}")
           }
@@ -97,9 +107,41 @@ fun OrderDetailScreen(number: String, onBack: () -> Unit) {
             Text(ship.trackingNumber, modifier = Modifier.a11y("order-tracking-number"))
             Text((tracking?.status ?: ship.status), modifier = Modifier.a11y("order-tracking-status"))
           }
+          Button(
+            onClick = {
+              scope.launch {
+                try {
+                  receiptText = api.orderReceipt(number)
+                } catch (e: ApiError) {
+                  errorMessage = e.message
+                } catch (e: Exception) {
+                  errorMessage = e.message
+                }
+              }
+            },
+            modifier = Modifier.a11y("order-download-receipt"),
+          ) {
+            Text("Download receipt")
+          }
         }
       }
       else -> Text(errorMessage ?: "Order not found", Modifier.padding(16.dp))
     }
+  }
+
+  receiptText?.let { body ->
+    AlertDialog(
+      onDismissRequest = { receiptText = null },
+      title = { Text("Receipt") },
+      text = {
+        Text(body, modifier = Modifier.a11y("order-receipt-body"))
+      },
+      confirmButton = {
+        TextButton(
+          onClick = { receiptText = null },
+          modifier = Modifier.a11y("order-receipt-close"),
+        ) { Text("Close") }
+      },
+    )
   }
 }

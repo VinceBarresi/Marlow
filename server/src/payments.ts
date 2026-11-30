@@ -129,6 +129,7 @@ export async function registerPaymentsGateway(app: FastifyInstance, { requireUse
       shipCountry?: string;
       paymentMethodId?: string;
       saveCard?: boolean;
+      giftMessage?: string;
       card?: { number?: string; expMonth?: number; expYear?: number; cvc?: string };
     };
   }>("/api/checkout", async (request, reply) => {
@@ -184,6 +185,7 @@ export async function registerPaymentsGateway(app: FastifyInstance, { requireUse
         shipRegion: text(request.body?.shipRegion),
         shipPostalCode: text(request.body?.shipPostalCode),
         shipCountry: text(request.body?.shipCountry) || "US",
+        giftMessage: text(request.body?.giftMessage) || undefined,
         paymentIntentId: intent.id,
         paymentLast4: intent.card?.last4 ?? createdEphemeral?.card.last4,
         paymentBrand: intent.card?.brand ?? createdEphemeral?.card.brand,

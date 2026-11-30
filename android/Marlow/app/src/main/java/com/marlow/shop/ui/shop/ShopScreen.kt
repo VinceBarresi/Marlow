@@ -32,9 +32,11 @@ import androidx.navigation.compose.rememberNavController
 import com.marlow.shop.LocalSession
 import com.marlow.shop.api.ApiError
 import com.marlow.shop.model.Product
+import com.marlow.shop.model.SaleWindow
 import com.marlow.shop.ui.product.ProductScreen
 import com.marlow.shop.util.Money
 import com.marlow.shop.util.a11y
+import java.time.Instant
 import kotlinx.coroutines.delay
 
 @Composable
@@ -62,6 +64,36 @@ private fun ShopList(onOpen: (String) -> Unit) {
   var total by remember { mutableIntStateOf(0) }
   var isLoading by remember { mutableStateOf(false) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
+  var sale by remember { mutableStateOf<SaleWindow?>(null) }
+  var countdown by remember { mutableStateOf("") }
+
+  LaunchedEffect(Unit) {
+    sale = runCatching { api.sale() }.getOrNull()
+  }
+
+  LaunchedEffect(sale) {
+    val current = sale ?: return@LaunchedEffect
+    if (!current.active) {
+      countdown = ""
+      return@LaunchedEffect
+    }
+    while (true) {
+      val end = runCatching { Instant.parse(current.endsAt) }.getOrNull()
+      if (end == null) break
+      val ms = end.toEpochMilli() - System.currentTimeMillis()
+      if (ms <= 0) {
+        sale = current.copy(active = false)
+        countdown = "Sale ended"
+        break
+      }
+      val sec = (ms / 1000).toInt()
+      val h = sec / 3600
+      val m = (sec % 3600) / 60
+      val s = sec % 60
+      countdown = "${h}h ${m}m ${s}s"
+      delay(1000)
+    }
+  }
 
   LaunchedEffect(query) {
     delay(300)
@@ -82,13 +114,30 @@ private fun ShopList(onOpen: (String) -> Unit) {
 
   Column(Modifier.fillMaxSize()) {
     TopAppBar(
-      title = { Text("Shop") },
+      title = { Text("Shop", modifier = Modifier.a11y("shop-title")) },
       actions = {
         if (total > 0) {
           Text("$total", modifier = Modifier.padding(end = 16.dp).a11y("shop-total"))
         }
       },
     )
+    val activeSale = sale
+    if (activeSale?.active == true) {
+      Column(
+        Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 8.dp)
+          .a11y("sale-banner"),
+      ) {
+        Text(activeSale.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.a11y("sale-label"))
+        Text(countdown.ifBlank { "…" }, modifier = Modifier.a11y("sale-countdown"))
+      }
+    } else if (activeSale != null && !activeSale.active) {
+      Text(
+        "Sale ended",
+        modifier = Modifier.padding(horizontal = 16.dp).a11y("sale-ended"),
+      )
+    }
     OutlinedTextField(
       value = query,
       onValueChange = { query = it },
