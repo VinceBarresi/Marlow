@@ -20,6 +20,7 @@
     "appium:ios:run": "APPIUM_HOME=${APPIUM_HOME:-$PWD/.appium} wdio run appium/wdio.ios.conf.ts",
     "appium:android": "bash scripts/appium-android.sh",
     "appium:android:run": "APPIUM_HOME=${APPIUM_HOME:-$PWD/.appium} wdio run appium/wdio.android.conf.ts",
+    "postman:newman": "newman run postman/Marlow.API.postman_collection.json -e postman/Marlow.local.postman_environment.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -52,6 +53,7 @@
     "globals": "^17.14.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "newman": "^6.2.3",
     "prettier": "^3.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
