@@ -2,6 +2,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { mitmEnabled, startMitm, stopMitm } from "./helpers/mitm.js";
 
+export { mitmEnabled };
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const repoRoot = path.resolve(__dirname, "..");

@@ -43,7 +43,11 @@ export const seedUsers = {
 } as const;
 
 export type SeedUserKey = keyof typeof seedUsers;
-export type SeedUser = (typeof seedUsers)[SeedUserKey] & { password: typeof seedPassword };
+export type SeedUser = {
+  email: string;
+  name: string;
+  password: typeof seedPassword;
+};
 
 /** Resolve the customer for this worker (`MARLOW_CUSTOMER_EMAIL`) or a fallback. */
 export function runnerCustomer(
