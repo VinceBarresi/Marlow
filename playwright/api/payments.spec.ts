@@ -1,12 +1,15 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { playwrightCustomer } from "../support/login";
 
 const expYear = new Date().getFullYear() + 2;
 
-async function login(request: APIRequestContext, email: string) {
+async function login(request: APIRequestContext) {
+  const who = playwrightCustomer();
   const response = await request.post("/api/login", {
-    data: { email, password: "datalab" },
+    data: { email: who.email, password: who.password },
   });
   expect(response.status()).toBe(200);
+  return who;
 }
 
 async function firstSku(request: APIRequestContext) {
@@ -22,7 +25,7 @@ async function firstSku(request: APIRequestContext) {
 
 test.describe("payments sandbox API", () => {
   test("saves, lists, and removes a tokenized card", async ({ request }) => {
-    await login(request, "customer@marlow.test");
+    await login(request);
     const created = await request.post("/api/payment-methods", {
       data: {
         card: { number: "4242424242424242", expMonth: 12, expYear, cvc: "123" },
@@ -47,7 +50,7 @@ test.describe("payments sandbox API", () => {
   });
 
   test("checks out with a successful test card", async ({ request }) => {
-    await login(request, "customer@marlow.test");
+    const who = await login(request);
     const sku = await firstSku(request);
     expect((await request.put("/api/cart/items", { data: { sku, quantity: 1 } })).status()).toBe(
       200,
@@ -55,7 +58,7 @@ test.describe("payments sandbox API", () => {
     const checkout = await request.post("/api/checkout", {
       data: {
         fulfillment: "ship",
-        shipName: "Mina Adler",
+        shipName: who.name,
         shipLine1: "100 Congress Ave",
         shipCity: "Austin",
         shipRegion: "TX",
@@ -71,7 +74,7 @@ test.describe("payments sandbox API", () => {
   });
 
   test("declines checkout with the Stripe decline test card", async ({ request }) => {
-    await login(request, "customer@marlow.test");
+    const who = await login(request);
     const sku = await firstSku(request);
     expect((await request.put("/api/cart/items", { data: { sku, quantity: 1 } })).status()).toBe(
       200,
@@ -79,7 +82,7 @@ test.describe("payments sandbox API", () => {
     const checkout = await request.post("/api/checkout", {
       data: {
         fulfillment: "ship",
-        shipName: "Mina Adler",
+        shipName: who.name,
         shipLine1: "100 Congress Ave",
         shipCity: "Austin",
         shipRegion: "TX",

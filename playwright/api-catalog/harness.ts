@@ -6,17 +6,15 @@ import {
   type Page,
 } from "@playwright/test";
 
+import { seedUsers, withPassword } from "../../fixtures/seedUsers";
+import { playwrightCustomer } from "../support/login";
+
 export const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:5173";
 
-export const customer = {
-  email: "customer@marlow.test",
-  password: "datalab",
-} as const;
+/** Runner customer for this Playwright worker (see MARLOW_CUSTOMER_EMAIL). */
+export const customer = playwrightCustomer();
 
-export const staff = {
-  email: "staff@marlow.test",
-  password: "datalab",
-} as const;
+export const staff = withPassword(seedUsers.staff);
 
 export async function apiLogin(
   api: APIRequestContext,

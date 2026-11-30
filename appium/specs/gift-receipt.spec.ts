@@ -1,6 +1,7 @@
 import { hideKeyboardSafe, scrollUntilDisplayed, swipeUp } from "../helpers/gestures.js";
 import { cartScreen } from "../screens/cart.screen.js";
 import { checkoutScreen } from "../screens/checkout.screen.js";
+import { nativeCustomer } from "../helpers/seedUsers.js";
 import { loginScreen } from "../screens/login.screen.js";
 import { orderScreen } from "../screens/order.screen.js";
 import { productScreen } from "../screens/product.screen.js";
@@ -8,7 +9,8 @@ import { shopScreen } from "../screens/shop.screen.js";
 
 describe("Marlow gift message + receipt", () => {
   before(async () => {
-    await loginScreen.signIn("customer@marlow.test", "datalab");
+    const who = nativeCustomer();
+    await loginScreen.signIn(who.email, who.password);
     await shopScreen.waitForLoaded();
   });
 

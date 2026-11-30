@@ -266,6 +266,15 @@ const places = [
 
 const customerId = "3cb48fe1-b709-44f7-9fe6-9d30c1156f4e";
 const staffId = "a7e1e53f-064a-437f-be27-722883d5f8f9";
+/** Dedicated customers so parallel Cypress / Playwright / Appium workers do not share Redis cart or wishlist. */
+const runnerCustomers = [
+  { id: "5e2c9a14-8f6b-4d1e-a703-1c4b8e9d0a27", email: "cypress-api@marlow.test", name: "Cypress API" },
+  { id: "6f3d0b25-9a7c-5e2f-b814-2d5c9f0e1b38", email: "cypress-e2e@marlow.test", name: "Cypress E2E" },
+  { id: "7a4e1c36-0b8d-6f3a-c925-3e6d0a1f2c49", email: "playwright-1@marlow.test", name: "Playwright One" },
+  { id: "8b5f2d47-1c9e-7a4b-d036-4f7e1b2a3d5a", email: "playwright-2@marlow.test", name: "Playwright Two" },
+  { id: "9c6a3e58-2d0f-8b5c-e147-5a8f2c3b4e6b", email: "ios@marlow.test", name: "iOS Runner" },
+  { id: "0d7b4f69-3e1a-9c6d-f258-6b9a3d4c5f7c", email: "android@marlow.test", name: "Android Runner" },
+];
 const customers = [
   {
     id: customerId,
@@ -274,6 +283,11 @@ const customers = [
     role: "customer",
     place: places[0],
   },
+  ...runnerCustomers.map((user, index) => ({
+    ...user,
+    role: "customer",
+    place: places[index + 1],
+  })),
 ];
 
 for (let i = 0; i < 29; i += 1) {
@@ -284,7 +298,8 @@ for (let i = 0; i < 29; i += 1) {
     email,
     name,
     role: "customer",
-    place: places[i + 1],
+    // Skip places[0] (Mina) and the next slots used by runner customers.
+    place: places[(i + 1 + runnerCustomers.length) % places.length],
   });
 }
 

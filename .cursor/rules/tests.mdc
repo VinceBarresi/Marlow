@@ -38,13 +38,21 @@ When the user says a manual case is **done**, **complete**, **ready to automate*
 
 ## Seed logins
 
-| Role     | Email                | Password |
-| -------- | -------------------- | -------- |
-| Customer | customer@marlow.test | datalab  |
-| Staff    | staff@marlow.test    | datalab  |
-| Admin    | admin@marlow.test    | datalab  |
+Password for every account is `datalab`. Shared constants: `fixtures/seedUsers.ts`.
 
-Customer display name: Mina Adler. Admin: Avery Chen. Staff: Jordan Walsh.
+| Role / runner | Email | Display name |
+| ------------- | ----- | ------------ |
+| Customer (manual / UI default) | customer@marlow.test | Mina Adler |
+| Cypress API worker | cypress-api@marlow.test | Cypress API |
+| Cypress e2e worker | cypress-e2e@marlow.test | Cypress E2E |
+| Playwright shard 1 | playwright-1@marlow.test | Playwright One |
+| Playwright shard 2 | playwright-2@marlow.test | Playwright Two |
+| Appium iOS | ios@marlow.test | iOS Runner |
+| Appium Android | android@marlow.test | Android Runner |
+| Staff | staff@marlow.test | Jordan Walsh |
+| Admin | admin@marlow.test | Avery Chen |
+
+Use **runner** customers in automation so parallel Docker workers do not share Redis cart/wishlist. Mina stays the demo login in the web/iOS/Android UI. Docker Compose sets `MARLOW_CUSTOMER_EMAIL` per Cypress/Playwright worker.
 
 Do **not** hardcode user UUIDs in assertions unless the test truly requires a fixed id; prefer “non-empty string id” or omit id from expected models.
 

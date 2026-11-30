@@ -56,6 +56,8 @@ npm run appium:android:run
 | `MARLOW_MITM_PORT`        | `4010`                                           |
 | `MARLOW_API_UPSTREAM`     | `http://127.0.0.1:4000` (real gateway)           |
 
+Seed customers: iOS specs sign in as `ios@marlow.test`, Android as `android@marlow.test` (`nativeCustomer()`), so carts/wishlists do not collide with Cypress/Playwright workers. Password `datalab`.
+
 ## MITM proxy + API waits
 
 Localhost traffic bypasses a device HTTP proxy, so Appium runs a small **reverse proxy** (`helpers/mitm.ts`):

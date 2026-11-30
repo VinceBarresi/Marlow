@@ -29,12 +29,14 @@ description: >-
 ## Spec shape
 
 ```ts
+import { nativeCustomer } from "../helpers/seedUsers.js";
 import { loginScreen } from "../screens/login.screen.js";
 import { shopScreen } from "../screens/shop.screen.js";
 
 describe("Marlow login", () => {
   it("signs in and opens the shop", async () => {
-    await loginScreen.signIn("customer@marlow.test", "datalab");
+    const who = nativeCustomer(); // android@marlow.test on Emulator
+    await loginScreen.signIn(who.email, who.password);
     await shopScreen.waitForLoaded();
     await expect(shopScreen.search).toBeDisplayed();
   });

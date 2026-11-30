@@ -28,19 +28,21 @@ description: >-
 ## Spec shape
 
 ```ts
+import { nativeCustomer } from "../helpers/seedUsers.js";
 import { loginScreen } from "../screens/login.screen.js";
 import { shopScreen } from "../screens/shop.screen.js";
 
 describe("Marlow shop", () => {
   it("signs in and opens the shop", async () => {
-    await loginScreen.signIn("customer@marlow.test", "datalab");
+    const who = nativeCustomer(); // ios@marlow.test on Simulator
+    await loginScreen.signIn(who.email, who.password);
     await shopScreen.waitForLoaded();
     await expect(shopScreen.search).toBeDisplayed();
   });
 });
 ```
 
-Shared specs also run under `npm run appium:android`; keep describe titles platform-neutral.
+`nativeCustomer()` → `ios@marlow.test` on Simulator, `android@marlow.test` on Emulator. Shared specs also run under `npm run appium:android`; keep describe titles platform-neutral.
 
 ## Screen object shape
 

@@ -1,13 +1,10 @@
-import { loginEndpoints } from "../../fixtures/endpoints/loginEndpoints";
 import { saleEndpoints } from "../../fixtures/endpoints/saleEndpoints";
 import type { SaleResponseModel } from "../../fixtures/models/saleModel";
+import { loginAsCustomer } from "../../support/login";
 
 describe("sale API", () => {
   it("returns active, endsAt, and label", () => {
-    cy.request("POST", loginEndpoints.login, {
-      email: "customer@marlow.test",
-      password: "datalab",
-    });
+    loginAsCustomer("api");
     cy.request("GET", saleEndpoints.sale).then((response) => {
       expect(response.status).to.eq(200);
       const body = response.body as SaleResponseModel;

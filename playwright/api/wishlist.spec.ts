@@ -1,8 +1,10 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { seedUsers, withPassword } from "../../fixtures/seedUsers";
+import { playwrightCustomer } from "../support/login";
 
-async function login(request: APIRequestContext, email: string) {
+async function login(request: APIRequestContext, email: string, password: string) {
   const response = await request.post("/api/login", {
-    data: { email, password: "datalab" },
+    data: { email, password },
   });
   expect(response.status()).toBe(200);
 }
@@ -20,7 +22,8 @@ async function firstSku(request: APIRequestContext) {
 
 test.describe("wishlist API", () => {
   test("customer add and remove", async ({ request }) => {
-    await login(request, "customer@marlow.test");
+    const who = playwrightCustomer();
+    await login(request, who.email, who.password);
     const sku = await firstSku(request);
     const put = await request.put("/api/wishlist/items", { data: { sku } });
     expect(put.status()).toBe(200);
@@ -37,7 +40,8 @@ test.describe("wishlist API", () => {
   });
 
   test("staff forbidden", async ({ request }) => {
-    await login(request, "staff@marlow.test");
+    const staff = withPassword(seedUsers.staff);
+    await login(request, staff.email, staff.password);
     const response = await request.get("/api/wishlist");
     expect(response.status()).toBe(403);
     expect(await response.json()).toHaveProperty("error");

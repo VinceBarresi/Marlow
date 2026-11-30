@@ -17,7 +17,7 @@ description: >-
    - `cypress/fixtures/models/` — request/response types and expected partials (`satisfies` + `Omit<..., "id">` when id is dynamic)
    - Binary uploads under `fixtures/` when needed
 4. Assert **status and schema** on every response under test (exact keys, types/formats, expected values)—not status alone.
-5. Use seed logins from `tests.mdc`. Do not hardcode user UUIDs unless required.
+5. Use runner seed logins from `fixtures/seedUsers.ts` / `tests.mdc` (`cypress-api@` / Playwright `runnerCustomer()`), not Mina, for cart/wishlist/checkout so parallel workers stay isolated. Do not hardcode user UUIDs unless required.
 6. Keep Cypress and Playwright assertions aligned on the same contract.
 7. Mention runs: `npm run cypress:api` / `npm run playwright:api` (Docker: `cypress:docker` / `playwright:docker`).
 
@@ -28,7 +28,7 @@ import { loginEndpoints } from "../../fixtures/endpoints/loginEndpoints";
 import { loginResponseModel, type LoginResponseModel } from "../../fixtures/models/loginModel";
 
 cy.request("POST", loginEndpoints.login, {
-  email: "customer@marlow.test",
+  email: "cypress-api@marlow.test",
   password: "datalab",
 }).then((response) => {
   expect(response.status).to.eq(200);
@@ -41,12 +41,12 @@ cy.request("POST", loginEndpoints.login, {
 
 ```ts
 const response = await request.post("/api/login", {
-  data: { email: "customer@marlow.test", password: "datalab" },
+  data: { email: "playwright-1@marlow.test", password: "datalab" },
 });
 expect(response.status()).toBe(200);
 const body = await response.json();
 expect(Object.keys(body).sort()).toEqual(["user"]);
-expect(body.user).toMatchObject({ email: "customer@marlow.test", role: "customer" });
+expect(body.user).toMatchObject({ email: "playwright-1@marlow.test", role: "customer" });
 ```
 
 ## Checklist

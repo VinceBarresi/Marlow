@@ -1,10 +1,12 @@
 import { accountScreen } from "../screens/account.screen.js";
+import { nativeCustomer } from "../helpers/seedUsers.js";
 import { loginScreen } from "../screens/login.screen.js";
 import { shopScreen } from "../screens/shop.screen.js";
 
 describe("Marlow login", () => {
   it("signs in as the seeded customer and opens the shop", async () => {
-    await loginScreen.signIn("customer@marlow.test", "datalab");
+    const who = nativeCustomer();
+    await loginScreen.signIn(who.email, who.password);
     await shopScreen.waitForLoaded();
     await expect(shopScreen.search).toBeDisplayed();
   });

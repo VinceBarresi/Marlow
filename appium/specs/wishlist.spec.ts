@@ -1,4 +1,5 @@
 import { longPress } from "../helpers/gestures.js";
+import { nativeCustomer } from "../helpers/seedUsers.js";
 import { loginScreen } from "../screens/login.screen.js";
 import { productScreen } from "../screens/product.screen.js";
 import { shopScreen } from "../screens/shop.screen.js";
@@ -6,7 +7,8 @@ import { wishlistScreen } from "../screens/wishlist.screen.js";
 
 describe("Marlow wishlist", () => {
   before(async () => {
-    await loginScreen.signIn("customer@marlow.test", "datalab");
+    const who = nativeCustomer();
+    await loginScreen.signIn(who.email, who.password);
     await shopScreen.waitForLoaded();
   });
 

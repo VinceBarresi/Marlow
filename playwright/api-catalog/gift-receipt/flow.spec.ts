@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { firstInStockSku, loginPage } from "../harness";
+import { customer, firstInStockSku, loginPage } from "../harness";
 
 const expYear = new Date().getFullYear() + 2;
 
@@ -9,7 +9,7 @@ test.describe("gift message + receipt (Keyboard / Download / APIResponse)", () =
   test("type gift message, checkout, download receipt", async ({ page }) => {
     await loginPage(page);
     const sku = await firstInStockSku(page.request);
-    // Shared seed customer cart — set immediately before submit to avoid parallel races.
+    // Runner cart for this Playwright shard — set immediately before submit.
     expect(
       (await page.request.put("/api/cart/items", { data: { sku, quantity: 1 } })).ok(),
     ).toBeTruthy();
@@ -60,14 +60,14 @@ test.describe("gift message + receipt (Keyboard / Download / APIResponse)", () =
 
   test("API checkout with giftMessage", async ({ request }) => {
     await request.post("/api/login", {
-      data: { email: "customer@marlow.test", password: "datalab" },
+      data: { email: customer.email, password: customer.password },
     });
     const sku = await firstInStockSku(request);
     await request.put("/api/cart/items", { data: { sku, quantity: 1 } });
     const checkout = await request.post("/api/checkout", {
       data: {
         fulfillment: "ship",
-        shipName: "Mina Adler",
+        shipName: customer.name,
         shipLine1: "100 Congress Ave",
         shipCity: "Austin",
         shipRegion: "TX",

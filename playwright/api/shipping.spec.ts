@@ -1,14 +1,17 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { seedUsers, withPassword } from "../../fixtures/seedUsers";
+import { playwrightCustomer } from "../support/login";
 
-async function login(request: APIRequestContext, email: string) {
+async function login(request: APIRequestContext, email: string, password = "datalab") {
   const response = await request.post("/api/login", {
-    data: { email, password: "datalab" },
+    data: { email, password },
   });
   expect(response.status()).toBe(200);
 }
 
 async function createShippedOrder(request: APIRequestContext) {
-  await login(request, "customer@marlow.test");
+  const who = playwrightCustomer();
+  await login(request, who.email, who.password);
   const products = await request.get("/api/products");
   expect(products.status()).toBe(200);
   const body = await products.json();
@@ -25,7 +28,7 @@ async function createShippedOrder(request: APIRequestContext) {
   const checkout = await request.post("/api/checkout", {
     data: {
       fulfillment: "ship",
-      shipName: "Mina Adler",
+      shipName: who.name,
       shipLine1: "100 Congress Ave",
       shipCity: "Austin",
       shipRegion: "TX",
@@ -42,7 +45,8 @@ async function createShippedOrder(request: APIRequestContext) {
   expect(checkout.status()).toBe(201);
   const number = (await checkout.json()).order.number as string;
 
-  await login(request, "staff@marlow.test");
+  const staff = withPassword(seedUsers.staff);
+  await login(request, staff.email, staff.password);
   expect((await request.post(`/api/orders/${number}/pick`)).status()).toBe(200);
   const ship = await request.post(`/api/orders/${number}/ship`, {
     data: { carrier: "FedEx", service: "Ground" },
@@ -62,7 +66,8 @@ test.describe("shipping Bearer API", () => {
   }) => {
     const { trackingNumber } = await createShippedOrder(request);
 
-    await login(request, "customer@marlow.test");
+    const who = playwrightCustomer();
+    await login(request, who.email, who.password);
     const tokenResponse = await request.post("/api/shipping/access-token");
     expect(tokenResponse.status()).toBe(200);
     const tokenBody = await tokenResponse.json();

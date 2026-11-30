@@ -141,11 +141,14 @@ Each app has its own README with the libraries it uses. These are shared:
 
 ## Logins
 
-| Role     | Email                | Password |
-| -------- | -------------------- | -------- |
-| Customer | customer@marlow.test | datalab  |
-| Staff    | staff@marlow.test    | datalab  |
-| Admin    | admin@marlow.test    | datalab  |
+| Role                 | Email                                    | Password |
+| -------------------- | ---------------------------------------- | -------- |
+| Customer (demo UI)   | customer@marlow.test                     | datalab  |
+| Cypress API / e2e    | cypress-api@ / cypress-e2e@marlow.test   | datalab  |
+| Playwright shards    | playwright-1@ / playwright-2@marlow.test | datalab  |
+| Appium iOS / Android | ios@ / android@marlow.test               | datalab  |
+| Staff                | staff@marlow.test                        | datalab  |
+| Admin                | admin@marlow.test                        | datalab  |
 
 The customer is Mina Adler. The staff user is Jordan Walsh. The admin is Avery Chen.
 

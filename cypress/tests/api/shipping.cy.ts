@@ -1,7 +1,10 @@
+import { loginAsCustomer } from "../../support/login";
+import { seedPassword, seedUsers } from "../../../fixtures/seedUsers";
+
 describe("shipping Bearer API", () => {
   const login = (email: string) =>
     cy
-      .request("POST", "/api/login", { email, password: "datalab" })
+      .request("POST", "/api/login", { email, password: seedPassword })
       .its("status")
       .should("eq", 200);
 
@@ -16,13 +19,13 @@ describe("shipping Bearer API", () => {
     });
 
   const createShippedOrder = () => {
-    login("customer@marlow.test");
+    const who = loginAsCustomer("api");
     return firstSku().then((sku) => {
       cy.request("PUT", "/api/cart/items", { sku, quantity: 1 }).its("status").should("eq", 200);
       return cy
         .request("POST", "/api/checkout", {
           fulfillment: "ship",
-          shipName: "Mina Adler",
+          shipName: who.name,
           shipLine1: "100 Congress Ave",
           shipCity: "Austin",
           shipRegion: "TX",
@@ -38,7 +41,7 @@ describe("shipping Bearer API", () => {
         .then((checkout) => {
           expect(checkout.status).to.eq(201);
           const number = checkout.body.order.number as string;
-          login("staff@marlow.test");
+          login(seedUsers.staff.email);
           cy.request("POST", `/api/orders/${number}/pick`).its("status").should("eq", 200);
           return cy
             .request("POST", `/api/orders/${number}/ship`, { carrier: "FedEx", service: "Ground" })
@@ -53,7 +56,7 @@ describe("shipping Bearer API", () => {
 
   it("mints a shipping access token and tracks with Bearer", () => {
     createShippedOrder().then(({ trackingNumber }) => {
-      login("customer@marlow.test");
+      loginAsCustomer("api");
       cy.request("POST", "/api/shipping/access-token").then((tokenResponse) => {
         expect(tokenResponse.status).to.eq(200);
         expect(tokenResponse.body).to.have.keys("accessToken", "tokenType", "expiresIn");

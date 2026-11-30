@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { playwrightCustomer } from "../support/login";
 
 test.describe("sale API", () => {
   test("returns sale window", async ({ request }) => {
+    const who = playwrightCustomer();
     await request.post("/api/login", {
-      data: { email: "customer@marlow.test", password: "datalab" },
+      data: { email: who.email, password: who.password },
     });
     const response = await request.get("/api/sale");
     expect(response.status()).toBe(200);

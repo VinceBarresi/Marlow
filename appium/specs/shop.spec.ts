@@ -1,10 +1,12 @@
 import { cartScreen } from "../screens/cart.screen.js";
+import { nativeCustomer } from "../helpers/seedUsers.js";
 import { loginScreen } from "../screens/login.screen.js";
 import { shopScreen } from "../screens/shop.screen.js";
 
 describe("Marlow shop", () => {
   before(async () => {
-    await loginScreen.signIn("customer@marlow.test", "datalab");
+    const who = nativeCustomer();
+    await loginScreen.signIn(who.email, who.password);
     await shopScreen.waitForLoaded();
   });
 
