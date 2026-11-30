@@ -146,7 +146,9 @@ Each app has its own README with the libraries it uses. These are shared:
 | ioredis           | `server`, `services/*` | Redis client                                                                             |
 | TypeScript        | every app              | Types. Vite and tsx both transform it with esbuild                                       |
 | ESLint            | this directory         | Lint, including React and TypeScript rules                                               |
-| Prettier          | this directory         | Format                                                                                   |
+| Prettier          | this directory         | Format TypeScript, JavaScript, and Markdown                                              |
+| SwiftFormat       | `ios/`                 | Format Swift. `npm run format:ios`                                                       |
+| ktlint            | `android/`             | Format Kotlin. `npm run format:android`                                                  |
 | Jest              | this directory         | Unit tests for each page. `npm test` renders the page with a mocked API                  |
 | Cypress           | this directory         | API tests in `cypress/tests/api` and browser tests in `cypress/tests/e2e`                |
 | Playwright        | this directory         | API + browser tests in `playwright/`. Local: `playwright` / `playwright:ui`              |
@@ -181,7 +183,7 @@ On the database console, staff can run read-only queries. The admin can also ins
 
 **Appium + WDIO** — with the API up, `npm run appium:ios` (Xcode Simulator) or `npm run appium:android` (Android emulator/`adb`) runs shared specs from `appium/`. A reverse-proxy MITM (`MARLOW_MITM`, default on) records gateway traffic so screens wait on APIs (`waitForApi` / `withApiWait`) instead of UI alone. See [appium/README.md](appium/README.md) and [android/Marlow/README.md](android/Marlow/README.md).
 
-A push to GitHub runs unit tests, Prettier, ESLint, Cypress, and Playwright. The Cypress and Playwright checks start the shop, then run tests in Docker workers (Cypress splits API vs e2e specs; Playwright uses `--shard` — no Cypress Cloud).
+A push to GitHub runs unit tests, Cypress, and Playwright. Prettier and ESLint run only when a TypeScript file changes (`.ts`, `.tsx`, `.mts`, `.cts`). SwiftFormat runs when an iOS Swift file changes, and ktlint runs when an Android Kotlin file changes. The Cypress and Playwright checks start the shop, then run tests in Docker workers (Cypress splits API vs e2e specs; Playwright uses `--shard` — no Cypress Cloud).
 
 Locally, with Docker available:
 
@@ -199,4 +201,8 @@ From this directory:
 ```bash
 npm run lint
 npm run format
+npm run format:ios
+npm run format:android
 ```
+
+Prettier and ESLint cover the TypeScript in this repo. SwiftFormat 0.64.7 formats `ios/` (`.swiftformat`). ktlint 1.5.0 formats `android/` (`.editorconfig`, 2-space indent). `npm run format:ios:check` and `npm run format:android:check` fail when a file would change.
