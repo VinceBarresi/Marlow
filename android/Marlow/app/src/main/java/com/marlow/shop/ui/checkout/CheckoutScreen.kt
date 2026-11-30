@@ -56,6 +56,7 @@ fun CheckoutScreen(onDone: () -> Unit) {
   }
   var cvc by remember { mutableStateOf("123") }
   var saveCard by remember { mutableStateOf(false) }
+  var giftMessage by remember { mutableStateOf("") }
   var isSubmitting by remember { mutableStateOf(false) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
   var placedOrder by remember { mutableStateOf<CheckoutOrder?>(null) }
@@ -78,13 +79,21 @@ fun CheckoutScreen(onDone: () -> Unit) {
         Text(order.number, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11y("checkout-order-number"))
         Text(order.status)
         Text(Money.format(order.totalCents))
-        Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+        Button(onClick = onDone, modifier = Modifier.fillMaxWidth().a11y("checkout-done")) { Text("Done") }
       } else {
         OutlinedTextField(shipName, { shipName = it }, label = { Text("Name") }, modifier = Modifier.fillMaxWidth().a11y("checkout-name"))
         OutlinedTextField(shipLine1, { shipLine1 = it }, label = { Text("Address") }, modifier = Modifier.fillMaxWidth().a11y("checkout-line1"))
         OutlinedTextField(shipCity, { shipCity = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth().a11y("checkout-city"))
         OutlinedTextField(shipRegion, { shipRegion = it }, label = { Text("State") }, modifier = Modifier.fillMaxWidth().a11y("checkout-region"))
         OutlinedTextField(shipPostalCode, { shipPostalCode = it }, label = { Text("ZIP") }, modifier = Modifier.fillMaxWidth().a11y("checkout-postal"))
+        OutlinedTextField(
+          giftMessage,
+          { if (it.length <= 200) giftMessage = it },
+          label = { Text("Gift message (optional)") },
+          modifier = Modifier.fillMaxWidth().a11y("gift-message"),
+          minLines = 3,
+        )
+        Text("${giftMessage.length}/200", modifier = Modifier.a11y("gift-message-count"))
 
         if (savedCards.isNotEmpty()) {
           Text("Saved cards", modifier = Modifier.a11y("checkout-saved-card"))
@@ -123,6 +132,7 @@ fun CheckoutScreen(onDone: () -> Unit) {
               isSubmitting = true
               errorMessage = null
               try {
+                val gift = giftMessage.trim().ifBlank { null }
                 val request = if (selectedPaymentMethodId.isNotEmpty()) {
                   CheckoutRequest(
                     shipName = shipName,
@@ -131,6 +141,7 @@ fun CheckoutScreen(onDone: () -> Unit) {
                     shipRegion = shipRegion,
                     shipPostalCode = shipPostalCode,
                     paymentMethodId = selectedPaymentMethodId,
+                    giftMessage = gift,
                   )
                 } else {
                   CheckoutRequest(
@@ -146,6 +157,7 @@ fun CheckoutScreen(onDone: () -> Unit) {
                       cvc = cvc,
                     ),
                     saveCard = saveCard,
+                    giftMessage = gift,
                   )
                 }
                 placedOrder = api.checkout(request)

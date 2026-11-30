@@ -35,11 +35,22 @@ function cartKey(userId: string) {
   return `cart:${userId}`;
 }
 
+function wishlistKey(userId: string) {
+  return `wishlist:${userId}`;
+}
+
 async function readCart(redis: Redis, userId: string) {
   const raw = await redis.get(cartKey(userId));
   if (!raw) return [] as CartLine[];
   const parsed = JSON.parse(raw) as CartLine[];
   return parsed.filter((line) => line.quantity > 0);
+}
+
+async function readWishlist(redis: Redis, userId: string) {
+  const raw = await redis.get(wishlistKey(userId));
+  if (!raw) return [] as string[];
+  const parsed = JSON.parse(raw) as string[];
+  return [...new Set(parsed.filter((sku) => typeof sku === "string" && sku))];
 }
 
 function text(value: unknown) {
@@ -144,6 +155,69 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
     return { ok: true };
   });
 
+  app.get("/wishlist", async (request, reply) => {
+    const user = caller(request, reply);
+    if (!user) return;
+    if (user.role !== "customer") {
+      return reply.code(403).send({ error: "Wishlist is for customers only." });
+    }
+    const skus = await readWishlist(redis, user.id);
+    if (skus.length === 0) return { items: [], total: 0 };
+    const result = await pool.query<{
+      sku: string;
+      name: string;
+      price_cents: number;
+      available: number;
+    }>(
+      `select p.sku, p.name, p.price_cents, i.on_hand - i.reserved as available
+       from products p
+       join inventory i on i.sku = p.sku
+       where p.sku = any($1::text[])`,
+      [skus],
+    );
+    const bySku = new Map(result.rows.map((row) => [row.sku, row]));
+    const items = skus.flatMap((sku) => {
+      const product = bySku.get(sku);
+      if (!product) return [];
+      return [
+        {
+          sku: product.sku,
+          name: product.name,
+          priceCents: product.price_cents,
+          available: product.available,
+        },
+      ];
+    });
+    return { items, total: items.length };
+  });
+
+  app.put<{ Body: { sku?: string } }>("/wishlist/items", async (request, reply) => {
+    const user = caller(request, reply);
+    if (!user) return;
+    if (user.role !== "customer") {
+      return reply.code(403).send({ error: "Wishlist is for customers only." });
+    }
+    const sku = text(request.body?.sku);
+    if (!sku) return reply.code(400).send({ error: "Send a sku." });
+    const product = await pool.query(`select sku from products where sku = $1`, [sku]);
+    if (!product.rows[0]) return reply.code(404).send({ error: "Product not found." });
+    const list = await readWishlist(redis, user.id);
+    if (!list.includes(sku)) list.push(sku);
+    await redis.set(wishlistKey(user.id), JSON.stringify(list));
+    return { ok: true, sku };
+  });
+
+  app.delete<{ Params: { sku: string } }>("/wishlist/items/:sku", async (request, reply) => {
+    const user = caller(request, reply);
+    if (!user) return;
+    if (user.role !== "customer") {
+      return reply.code(403).send({ error: "Wishlist is for customers only." });
+    }
+    const list = (await readWishlist(redis, user.id)).filter((sku) => sku !== request.params.sku);
+    await redis.set(wishlistKey(user.id), JSON.stringify(list));
+    return { ok: true };
+  });
+
   app.post<{
     Body: Partial<Address> & {
       fulfillment?: string;
@@ -151,6 +225,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
       paymentIntentId?: string;
       paymentLast4?: string;
       paymentBrand?: string;
+      giftMessage?: string;
     };
   }>("/checkout", async (request, reply) => {
     const user = caller(request, reply);
@@ -165,6 +240,10 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
     const paymentIntentId = text(request.body?.paymentIntentId) || null;
     const paymentLast4 = text(request.body?.paymentLast4) || null;
     const paymentBrand = text(request.body?.paymentBrand) || null;
+    const giftMessage = text(request.body?.giftMessage);
+    if (giftMessage.length > 200) {
+      return reply.code(400).send({ error: "Gift message must be 200 characters or fewer." });
+    }
 
     let address: Address = {
       shipName: text(request.body?.shipName),
@@ -290,13 +369,15 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
            subtotal_cents, shipping_cents, tax_cents, total_cents,
            ship_name, ship_line1, ship_city, ship_region, ship_postal_code, ship_country,
            fulfillment, location_id,
-           payment_intent_id, payment_last4, payment_brand
+           payment_intent_id, payment_last4, payment_brand,
+           gift_message
          ) values (
            $1, $2, $3, 'paid', now(),
            $4, $5, $6, $7,
            $8, $9, $10, $11, $12, $13,
            $14, $15,
-           $16, $17, $18
+           $16, $17, $18,
+           $19
          )`,
         [
           orderId,
@@ -317,6 +398,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
           paymentIntentId,
           paymentLast4,
           paymentBrand,
+          giftMessage || null,
         ],
       );
 
@@ -408,7 +490,8 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
     const order = await pool.query(
       `select o.id, o.number, o.status, o.fulfillment, o.placed_at, o.subtotal_cents, o.shipping_cents,
               o.tax_cents, o.total_cents, o.ship_name, o.ship_line1, o.ship_city, o.ship_region,
-              o.ship_postal_code, o.ship_country, loc.slug as location_slug, loc.name as location_name
+              o.ship_postal_code, o.ship_country, o.gift_message,
+              loc.slug as location_slug, loc.name as location_name
        from orders o
        left join locations loc on loc.id = o.location_id
        where o.number = $1 and ($2::uuid is null or o.user_id = $2)`,
@@ -460,6 +543,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
         shippingCents: row.shipping_cents,
         taxCents: row.tax_cents,
         totalCents: row.total_cents,
+        giftMessage: row.gift_message ?? null,
         shipTo: {
           name: row.ship_name,
           line1: row.ship_line1,
@@ -500,6 +584,44 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
           : null,
       },
     };
+  });
+
+  app.get<{ Params: { number: string } }>("/orders/:number/receipt", async (request, reply) => {
+    const user = caller(request, reply);
+    if (!user) return;
+    const order = await pool.query(
+      `select o.id, o.number, o.status, o.placed_at, o.total_cents, o.gift_message,
+              o.ship_name, o.ship_line1, o.ship_city, o.ship_region, o.ship_postal_code
+       from orders o
+       where o.number = $1 and ($2::uuid is null or o.user_id = $2)`,
+      [request.params.number, seesEveryOrder(user.role) ? null : user.id],
+    );
+    const row = order.rows[0];
+    if (!row) return reply.code(404).send({ error: "Order not found." });
+    const lines = await pool.query(
+      `select sku, name, quantity, unit_price_cents from order_lines where order_id = $1 order by id`,
+      [row.id],
+    );
+    const body = [
+      "Marlow receipt",
+      `Order ${row.number}`,
+      `Status ${row.status}`,
+      `Placed ${row.placed_at}`,
+      `Ship to ${row.ship_name}, ${row.ship_line1}, ${row.ship_city} ${row.ship_region} ${row.ship_postal_code}`,
+      row.gift_message ? `Gift message: ${row.gift_message}` : "Gift message: (none)",
+      "",
+      ...lines.rows.map(
+        (line) =>
+          `${line.quantity} x ${line.name} (${line.sku}) @ ${line.unit_price_cents}¢ = ${line.quantity * line.unit_price_cents}¢`,
+      ),
+      "",
+      `Total ${row.total_cents}¢`,
+      "",
+    ].join("\n");
+    return reply
+      .header("content-type", "text/plain; charset=utf-8")
+      .header("content-disposition", `attachment; filename="receipt-${row.number}.txt"`)
+      .send(body);
   });
 
   async function withOrder(

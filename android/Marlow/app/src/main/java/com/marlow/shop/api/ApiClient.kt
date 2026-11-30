@@ -27,10 +27,14 @@ import com.marlow.shop.model.PaymentMethodsResponse
 import com.marlow.shop.model.Product
 import com.marlow.shop.model.ProductList
 import com.marlow.shop.model.ProductResponse
+import com.marlow.shop.model.SaleWindow
 import com.marlow.shop.model.ShippingAccessToken
 import com.marlow.shop.model.TrackingInfo
 import com.marlow.shop.model.TrackingResponse
 import com.marlow.shop.model.User
+import com.marlow.shop.model.WishlistOk
+import com.marlow.shop.model.WishlistResponse
+import com.marlow.shop.model.WishlistSkuRequest
 import java.net.CookieManager
 import java.net.CookiePolicy
 import java.net.URI
@@ -98,6 +102,21 @@ class ApiClient(
     decodeDelete<OkResponse>("/api/cart/items/${enc(sku)}")
   }
 
+  suspend fun sale(): SaleWindow = decodeGet("/api/sale")
+
+  suspend fun wishlist(): WishlistResponse = decodeGet("/api/wishlist")
+
+  suspend fun addWishlistItem(sku: String) {
+    decodePut<WishlistSkuRequest, WishlistOk>("/api/wishlist/items", WishlistSkuRequest(sku))
+  }
+
+  suspend fun removeWishlistItem(sku: String) {
+    decodeDelete<WishlistOk>("/api/wishlist/items/${enc(sku)}")
+  }
+
+  suspend fun orderReceipt(number: String): String =
+    executeText(method = "GET", path = "/api/orders/${enc(number)}/receipt")
+
   suspend fun checkout(body: CheckoutRequest): CheckoutOrder =
     decodePost<CheckoutRequest, CheckoutResponse>("/api/checkout", body).order
 
@@ -161,6 +180,17 @@ class ApiClient(
   private suspend inline fun <reified T> decodeDelete(path: String): T =
     execute(method = "DELETE", path = path, bodyJson = null)
 
+  private suspend fun executeText(
+    method: String,
+    path: String,
+    bodyJson: String? = null,
+    query: List<Pair<String, String>> = emptyList(),
+    bearerToken: String? = null,
+  ): String = withContext(Dispatchers.IO) {
+    val text = raw(method, path, bodyJson, query, bearerToken)
+    text
+  }
+
   private suspend inline fun <reified T> execute(
     method: String,
     path: String,
@@ -168,6 +198,17 @@ class ApiClient(
     query: List<Pair<String, String>> = emptyList(),
     bearerToken: String? = null,
   ): T = withContext(Dispatchers.IO) {
+    val text = raw(method, path, bodyJson, query, bearerToken)
+    json.decodeFromString(text)
+  }
+
+  private fun raw(
+    method: String,
+    path: String,
+    bodyJson: String?,
+    query: List<Pair<String, String>>,
+    bearerToken: String?,
+  ): String {
     val qs = if (query.isEmpty()) {
       ""
     } else {
@@ -186,7 +227,7 @@ class ApiClient(
       builder.header("Content-Type", "application/json")
     }
     builder.method(method, reqBody)
-    http.newCall(builder.build()).execute().use { response ->
+    return http.newCall(builder.build()).execute().use { response ->
       val text = response.body?.string().orEmpty()
       if (!response.isSuccessful) {
         val message = runCatching {
@@ -194,7 +235,7 @@ class ApiClient(
         }.getOrNull() ?: response.message.ifBlank { "HTTP ${response.code}" }
         throw ApiError(response.code, message ?: "HTTP ${response.code}")
       }
-      json.decodeFromString(text)
+      text
     }
   }
 }

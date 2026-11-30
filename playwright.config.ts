@@ -16,19 +16,25 @@ export default defineConfig({
   projects: [
     { name: "api", testMatch: "**/api/**/*.spec.ts" },
     {
+      name: "api-catalog",
+      testMatch: "**/api-catalog/**/*.spec.ts",
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
       name: "chromium",
-      testIgnore: "**/api/**",
+      testIgnore: ["**/api/**", "**/api-catalog/**"],
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "firefox",
-      testIgnore: "**/api/**",
+      testIgnore: ["**/api/**", "**/api-catalog/**"],
       use: { ...devices["Desktop Firefox"] },
     },
     {
       name: "webkit",
-      testIgnore: "**/api/**",
+      testIgnore: ["**/api/**", "**/api-catalog/**"],
       use: { ...devices["Desktop Safari"] },
     },
   ],
 });
+

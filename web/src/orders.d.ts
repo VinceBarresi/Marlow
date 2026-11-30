@@ -17,3 +17,7 @@ declare module "orders/Order" {
 declare module "orders/Receipt" {
   export function Receipt(): import("react").ReactElement;
 }
+
+declare module "orders/Wishlist" {
+  export function WishlistPage(): import("react").ReactElement;
+}

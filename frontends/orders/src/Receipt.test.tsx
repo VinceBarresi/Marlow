@@ -18,6 +18,7 @@ test("shows the receipt for a shipped order", async () => {
         shippingCents: 800,
         taxCents: 448,
         totalCents: 6048,
+        giftMessage: null,
         shipTo: {
           name: "Mina Adler",
           line1: "100 Market Street",

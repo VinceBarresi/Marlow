@@ -27,6 +27,7 @@ test("shows the order total and the ship-to name", async () => {
           postalCode: "78701",
           country: "US",
         },
+        giftMessage: null,
         lines: [
           {
             sku: "LAMP-1",

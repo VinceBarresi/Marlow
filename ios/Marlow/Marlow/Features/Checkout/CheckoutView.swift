@@ -15,6 +15,7 @@ struct CheckoutView: View {
   @State private var expYear = String(Calendar.current.component(.year, from: Date()) + 2)
   @State private var cvc = "123"
   @State private var saveCard = false
+  @State private var giftMessage = ""
   @State private var isSubmitting = false
   @State private var errorMessage: String?
   @State private var placedOrder: CheckoutOrder?
@@ -31,6 +32,7 @@ struct CheckoutView: View {
         }
         Section {
           Button("Done") { dismiss() }
+            .accessibilityIdentifier("checkout-done")
         }
       } else {
         Section("Ship to") {
@@ -46,6 +48,16 @@ struct CheckoutView: View {
           TextField("ZIP", text: $shipPostalCode)
             .keyboardType(.numberPad)
             .accessibilityIdentifier("checkout-postal")
+        }
+
+        Section("Gift message") {
+          TextField("Optional note", text: $giftMessage, axis: .vertical)
+            .lineLimit(3...5)
+            .accessibilityIdentifier("gift-message")
+          Text("\(giftMessage.count)/200")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("gift-message-count")
         }
 
         Section("Payment") {
@@ -144,6 +156,7 @@ struct CheckoutView: View {
       )
       : nil
 
+    let trimmedGift = giftMessage.trimmingCharacters(in: .whitespacesAndNewlines)
     let body = CheckoutRequest(
       shipName: shipName.trimmingCharacters(in: .whitespacesAndNewlines),
       shipLine1: shipLine1.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -152,7 +165,8 @@ struct CheckoutView: View {
       shipPostalCode: shipPostalCode.trimmingCharacters(in: .whitespacesAndNewlines),
       paymentMethodId: paymentMethodId,
       card: card,
-      saveCard: paymentMethodId == nil ? saveCard : nil
+      saveCard: paymentMethodId == nil ? saveCard : nil,
+      giftMessage: trimmedGift.isEmpty ? nil : String(trimmedGift.prefix(200))
     )
     do {
       placedOrder = try await APIClient.shared.checkout(body)

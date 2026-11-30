@@ -109,6 +109,19 @@ export function OrderPage() {
           <p>
             <strong data-testid="order-total">Total {money(order.totalCents)}</strong>
           </p>
+          {order.giftMessage ? (
+            <p data-testid="order-gift-message">Gift message: {order.giftMessage}</p>
+          ) : null}
+          <p>
+            <a
+              className="button"
+              href={`/api/orders/${order.number}/receipt`}
+              download
+              data-testid="order-download-receipt"
+            >
+              Download receipt
+            </a>
+          </p>
         </div>
         <div className="stack">
           <section className="panel" data-testid="order-ship-to">

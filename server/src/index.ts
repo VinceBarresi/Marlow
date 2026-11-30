@@ -51,6 +51,18 @@ app.get("/api/health", async () => {
   return { ok: true, postgres: true, redis: pong === "PONG" };
 });
 
+/** Flash sale window — override with MARLOW_SALE_ENDS_AT (ISO) or Redis sale:endsAt. */
+app.get("/api/sale", async () => {
+  const fromRedis = await redis.get("sale:endsAt");
+  const endsAt =
+    fromRedis ||
+    process.env.MARLOW_SALE_ENDS_AT ||
+    new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const label = (await redis.get("sale:label")) || process.env.MARLOW_SALE_LABEL || "Weekend flash sale";
+  const active = Date.parse(endsAt) > Date.now();
+  return { active, endsAt, label };
+});
+
 app.post<{ Body: { email?: string; password?: string } }>("/api/login", async (request, reply) => {
   const email = request.body?.email?.trim().toLowerCase();
   const password = request.body?.password ?? "";

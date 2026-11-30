@@ -49,6 +49,11 @@ export function Shell() {
           <NavLink to="/orders" data-testid="nav-orders">
             Orders
           </NavLink>
+          {user?.role === "customer" ? (
+            <NavLink to="/wishlist" data-testid="nav-wishlist">
+              Wishlist
+            </NavLink>
+          ) : null}
           <NavLink to="/cart" data-testid="nav-cart">
             Cart ({count})
           </NavLink>

@@ -10,6 +10,8 @@ export function ProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
+  const [wishlisted, setWishlisted] = useState(false);
+  const [wishlistMsg, setWishlistMsg] = useState("");
 
   useEffect(() => {
     let stop = false;
@@ -20,10 +22,35 @@ export function ProductPage() {
       .catch((err: Error) => {
         if (!stop) setError(err.message);
       });
+    api<{ items: { sku: string }[] }>("/api/wishlist")
+      .then((result) => {
+        if (!stop) setWishlisted(result.items.some((item) => item.sku === sku));
+      })
+      .catch(() => {
+        if (!stop) setWishlisted(false);
+      });
     return () => {
       stop = true;
     };
   }, [sku]);
+
+  async function toggleWishlist() {
+    setWishlistMsg("");
+    try {
+      if (wishlisted) {
+        if (!window.confirm(`Remove ${sku} from your wishlist?`)) return;
+        await api(`/api/wishlist/items/${encodeURIComponent(sku)}`, { method: "DELETE" });
+        setWishlisted(false);
+        setWishlistMsg("Removed from wishlist.");
+      } else {
+        await api("/api/wishlist/items", { method: "PUT", body: JSON.stringify({ sku }) });
+        setWishlisted(true);
+        setWishlistMsg("Saved to wishlist.");
+      }
+    } catch (err) {
+      setWishlistMsg(err instanceof Error ? err.message : "Wishlist update failed.");
+    }
+  }
 
   async function add(event: FormEvent) {
     event.preventDefault();
@@ -76,6 +103,14 @@ export function ProductPage() {
             Add to cart
           </button>
         </form>
+        <button
+          type="button"
+          data-testid={wishlisted ? "product-wishlist-remove" : "product-wishlist-add"}
+          onClick={() => void toggleWishlist()}
+        >
+          {wishlisted ? "Remove from wishlist" : "Save to wishlist"}
+        </button>
+        {wishlistMsg ? <p data-testid="product-wishlist-message">{wishlistMsg}</p> : null}
         {error ? (
           <p className="error" data-testid="product-error">
             {error}

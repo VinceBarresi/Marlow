@@ -62,6 +62,9 @@ export function Receipt() {
             </li>
           ))}
         </ul>
+        {order.giftMessage ? (
+          <p data-testid="receipt-gift-message">Gift message: {order.giftMessage}</p>
+        ) : null}
         <Link className="button" to={`/orders/${order.number}`} data-testid="receipt-order">
           View order
         </Link>
