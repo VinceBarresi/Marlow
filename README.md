@@ -4,14 +4,14 @@ Local retail shop for practicing test automation across the stack. Postgres and 
 
 **Test layers**
 
-| Layer          | Tools                  | What it covers                                                                    |
-| -------------- | ---------------------- | --------------------------------------------------------------------------------- |
-| Mock component | Jest + Testing Library | Page/components with a mocked API (`*.test.tsx`); also server/web unit tests      |
+| Layer          | Tools                  | What it covers                                                                                                              |
+| -------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Mock component | Jest + Testing Library | Page/components with a mocked API (`*.test.tsx`); also server/web unit tests                                                |
 | API            | Cypress + Playwright   | HTTP status/body against the live gateway (`cypress/tests/api`, `playwright/api`); Postman/Newman in [`postman/`](postman/) |
-| Browser e2e    | Cypress + Playwright   | Live flows under `e2e/`                                                           |
-| Mock UI        | Cypress + Playwright   | Browser UI with mocked API under `e2e/mock-ui/` (`cy.intercept` / `page.route`)   |
-| iOS e2e        | Appium + WebDriverIO   | Simulator flows for `ios/Marlow` (`appium/`)                                      |
-| Android e2e    | Appium + WebDriverIO   | Emulator flows for `android/Marlow` (shared `appium/` specs)                      |
+| Browser e2e    | Cypress + Playwright   | Live flows under `e2e/`                                                                                                     |
+| Mock UI        | Cypress + Playwright   | Browser UI with mocked API under `e2e/mock-ui/` (`cy.intercept` / `page.route`)                                             |
+| iOS e2e        | Appium + WebDriverIO   | Simulator flows for `ios/Marlow` (`appium/`)                                                                                |
+| Android e2e    | Appium + WebDriverIO   | Emulator flows for `android/Marlow` (shared `appium/` specs)                                                                |
 
 Cypress and Playwright mirror each other for API and e2e so you can compare frameworks on the same product.
 

@@ -11,13 +11,13 @@ Run with the app up (`npm run dev`). Seed password is `datalab`.
 
 ## Folders
 
-| Folder | Covers |
-| ------ | ------ |
-| Session | Login / logout / session |
-| Catalog | Products |
-| Cart and orders | Cart, checkout, order detail |
-| Customers locations careers | Customers, stores, careers |
-| Commerce features | Sale, wishlist, gift message, receipt (self-contained login) |
+| Folder                      | Covers                                                       |
+| --------------------------- | ------------------------------------------------------------ |
+| Session                     | Login / logout / session                                     |
+| Catalog                     | Products                                                     |
+| Cart and orders             | Cart, checkout, order detail                                 |
+| Customers locations careers | Customers, stores, careers                                   |
+| Commerce features           | Sale, wishlist, gift message, receipt (self-contained login) |
 
 Folder order matters for cookie session: login first, then catalog/cart/orders. Collection tests assert status codes and JSON Schema shapes aligned with `server/openapi.json`.
 

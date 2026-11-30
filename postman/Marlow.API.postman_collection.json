@@ -54,13 +54,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "health"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
             }
           },
           "event": [
@@ -93,13 +88,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -131,13 +121,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "me"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "me"]
             }
           },
           "event": [
@@ -165,13 +150,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/logout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "logout"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "logout"]
             }
           },
           "event": [
@@ -201,13 +181,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -244,13 +219,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -287,13 +257,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -332,13 +297,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -354,13 +314,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/products",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "products"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
             }
           },
           "event": [
@@ -388,14 +343,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/products/{{productSku}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "products",
-                "{{productSku}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productSku}}"]
             }
           },
           "event": [
@@ -419,13 +368,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/categories",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "categories"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
             }
           },
           "event": [
@@ -454,13 +398,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -476,13 +415,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/inventory",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "inventory"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "inventory"]
             }
           },
           "event": [
@@ -516,13 +450,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -538,13 +467,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/cart",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cart"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart"]
             }
           },
           "event": [
@@ -577,14 +501,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cart/items",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cart",
-                "items"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart", "items"]
             },
             "body": {
               "mode": "raw",
@@ -612,13 +530,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/cart",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cart"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart"]
             }
           },
           "event": [
@@ -651,13 +564,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/checkout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "checkout"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "checkout"]
             },
             "body": {
               "mode": "raw",
@@ -688,14 +596,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/orders/{{orderNumber}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "orders",
-                "{{orderNumber}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "{{orderNumber}}"]
             }
           },
           "event": [
@@ -719,13 +621,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/orders",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "orders"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
             }
           },
           "event": [
@@ -753,15 +650,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/cart/items/{{productSku}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cart",
-                "items",
-                "{{productSku}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart", "items", "{{productSku}}"]
             }
           },
           "event": [
@@ -795,13 +685,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -817,13 +702,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/customers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "customers"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"]
             }
           },
           "event": [
@@ -850,14 +730,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/customers/{{customerId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "customers",
-                "{{customerId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "{{customerId}}"]
             }
           },
           "event": [
@@ -886,13 +760,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -908,13 +777,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/locations",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations"]
             }
           },
           "event": [
@@ -942,14 +806,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/locations/austin-domain",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "locations",
-                "austin-domain"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "locations", "austin-domain"]
             }
           },
           "event": [
@@ -973,13 +831,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/jobs",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "jobs"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "jobs"]
             }
           },
           "event": [
@@ -1007,14 +860,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/jobs/software-engineer",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "jobs",
-                "software-engineer"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "jobs", "software-engineer"]
             }
           },
           "event": [
@@ -1048,13 +895,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -1082,13 +924,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/sale",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "sale"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sale"]
             }
           },
           "event": [
@@ -1117,13 +954,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/wishlist",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "wishlist"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlist"]
             }
           },
           "event": [
@@ -1150,13 +982,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/products",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "products"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
             }
           },
           "event": [
@@ -1188,14 +1015,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/wishlist/items",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "wishlist",
-                "items"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlist", "items"]
             },
             "body": {
               "mode": "raw",
@@ -1224,13 +1045,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/wishlist",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "wishlist"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlist"]
             }
           },
           "event": [
@@ -1256,15 +1072,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/wishlist/items/{{sku}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "wishlist",
-                "items",
-                "{{sku}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlist", "items", "{{sku}}"]
             }
           },
           "event": [
@@ -1293,14 +1102,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/cart/items",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "cart",
-                "items"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart", "items"]
             },
             "body": {
               "mode": "raw",
@@ -1333,13 +1136,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/checkout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "checkout"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "checkout"]
             },
             "body": {
               "mode": "raw",
@@ -1370,14 +1168,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/orders/{{orderNumber}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "orders",
-                "{{orderNumber}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "{{orderNumber}}"]
             }
           },
           "event": [
@@ -1402,15 +1194,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/orders/{{orderNumber}}/receipt",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "orders",
-                "{{orderNumber}}",
-                "receipt"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "{{orderNumber}}", "receipt"]
             }
           },
           "event": [
@@ -1441,13 +1226,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "login"]
             },
             "body": {
               "mode": "raw",
@@ -1475,13 +1255,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/wishlist",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "wishlist"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wishlist"]
             }
           },
           "event": [
