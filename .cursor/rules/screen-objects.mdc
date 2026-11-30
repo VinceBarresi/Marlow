@@ -16,3 +16,4 @@ alwaysApply: false
 - Add missing SwiftUI `.accessibilityIdentifier`s in `ios/Marlow/Marlow/Features/` (and `App/`) and Compose `Modifier.a11y("…")` in `android/Marlow/.../ui/` as part of the same change; keep ids aligned across platforms.
 - Android Compose text fields: follow `login.screen.ts` (click a11y node, then focused `EditText`).
 - Keep one screen object per major screen (login, shop, cart, account, …).
+- **API waits:** for every load/mutation backed by the gateway, use `waitForApi` / `withApiWait` from `appium/helpers/mitm.ts` inside the screen (not only `waitForDisplayed`). See `shop.screen.ts` / `checkout.screen.ts`.

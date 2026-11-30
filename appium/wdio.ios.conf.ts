@@ -1,8 +1,5 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, "..");
+import { iosApiBaseUrl, mitmEnabled, repoRoot, sharedConfig } from "./wdio.shared.js";
 
 const appPath =
   process.env.MARLOW_APP_PATH ??
@@ -13,11 +10,17 @@ const platformVersion = process.env.MARLOW_IOS_VERSION;
 
 process.env.APPIUM_HOME ??= path.join(repoRoot, ".appium");
 
+const processArguments = mitmEnabled()
+  ? {
+      args: [] as string[],
+      env: {
+        MARLOW_API_BASE: iosApiBaseUrl(),
+      },
+    }
+  : undefined;
+
 export const config: WebdriverIO.Config = {
-  runner: "local",
-  tsConfigPath: path.join(__dirname, "tsconfig.json"),
-  specs: [path.join(__dirname, "specs/**/*.ts")],
-  maxInstances: 1,
+  ...sharedConfig,
   capabilities: [
     {
       platformName: "iOS",
@@ -29,13 +32,9 @@ export const config: WebdriverIO.Config = {
       "appium:newCommandTimeout": 120,
       "appium:wdaLaunchTimeout": 120000,
       "appium:wdaConnectionTimeout": 120000,
+      ...(processArguments ? { "appium:processArguments": processArguments } : {}),
     },
   ],
-  logLevel: "info",
-  bail: 0,
-  waitforTimeout: 15000,
-  connectionRetryTimeout: 180000,
-  connectionRetryCount: 2,
   services: [
     [
       "appium",
@@ -47,10 +46,4 @@ export const config: WebdriverIO.Config = {
       },
     ],
   ],
-  framework: "mocha",
-  reporters: ["spec"],
-  mochaOpts: {
-    ui: "bdd",
-    timeout: 180000,
-  },
 };

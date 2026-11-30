@@ -13,17 +13,15 @@ describe("Marlow gift message + receipt", () => {
   });
 
   it("types a gift message, places an order, and opens the receipt", async () => {
-    await shopScreen.tabShop.click();
+    await shopScreen.openTab();
     await shopScreen.openFirstProduct();
     await productScreen.waitForLoaded();
     await scrollUntilDisplayed(productScreen.addToCart);
     await expect(productScreen.addToCart).toBeEnabled();
-    await productScreen.addToCart.click();
+    await productScreen.addToCartItem();
 
     await cartScreen.open();
-    await cartScreen.checkout.waitForDisplayed({ timeout: 20000 });
-    await cartScreen.checkout.click();
-
+    await cartScreen.goToCheckout();
     await checkoutScreen.waitForLoaded();
     await checkoutScreen.typeGiftMessage("Happy birthday from Marlow");
     await hideKeyboardSafe();
@@ -39,11 +37,8 @@ describe("Marlow gift message + receipt", () => {
     await checkoutScreen.finish();
 
     await orderScreen.openTab();
-    const row = orderScreen.orderRow(number);
-    await row.waitForDisplayed({ timeout: 20000 });
-    await row.click();
+    await orderScreen.openOrder(number);
 
-    await orderScreen.status.waitForDisplayed({ timeout: 15000 });
     await scrollUntilDisplayed(orderScreen.giftMessage);
     await expect(orderScreen.giftMessage).toHaveText(/Happy birthday/);
 

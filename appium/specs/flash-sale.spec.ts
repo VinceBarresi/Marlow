@@ -8,11 +8,9 @@ describe("Marlow flash sale", () => {
   });
 
   it("shows sale banner label and countdown text", async () => {
-    await shopScreen.tabShop.click();
-    await shopScreen.waitForLoaded();
+    await shopScreen.openTab();
     await shopScreen.expectSaleBannerVisible();
 
-    // New assertion: countdown changes or stays a non-empty timer string.
     const before = await shopScreen.saleCountdown.getText();
     await driver.pause(1200);
     const after = await shopScreen.saleCountdown.getText();

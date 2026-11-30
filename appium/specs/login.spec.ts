@@ -12,7 +12,7 @@ describe("Marlow login", () => {
   it("shows account details and can sign out", async () => {
     await accountScreen.open();
     await expect(accountScreen.email).toBeDisplayed();
-    await accountScreen.logout.click();
+    await accountScreen.signOut();
     await loginScreen.waitForLoaded();
     await expect(loginScreen.submit).toBeDisplayed();
   });

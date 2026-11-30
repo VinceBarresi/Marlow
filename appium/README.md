@@ -34,20 +34,51 @@ npm run appium:android:run
 
 ## Layout
 
-| Path                   | Role                           |
-| ---------------------- | ------------------------------ |
-| `wdio.ios.conf.ts`     | iOS capabilities + service     |
-| `wdio.android.conf.ts` | Android capabilities + service |
-| `screens/`             | Screen helpers (`$("~id")`)    |
-| `specs/`               | Mocha specs (shared)           |
+| Path                                        | Role                                              |
+| ------------------------------------------- | ------------------------------------------------- |
+| `wdio.ios.conf.ts` / `wdio.android.conf.ts` | Platform capabilities                             |
+| `wdio.shared.ts`                            | Shared Mocha config + MITM lifecycle              |
+| `helpers/mitm.ts`                           | Reverse-proxy MITM + `waitForApi` / `withApiWait` |
+| `screens/`                                  | Screen helpers (`$("~id")`)                       |
+| `specs/`                                    | Mocha specs (shared)                              |
 
 ## Env overrides
 
-| Variable                  | Default / notes       |
-| ------------------------- | --------------------- |
-| `MARLOW_APP_PATH`         | Built iOS `.app`      |
-| `MARLOW_IOS_DEVICE`       | `iPhone 16`           |
-| `MARLOW_ANDROID_APP_PATH` | Built debug APK       |
-| `MARLOW_ANDROID_DEVICE`   | `Android Emulator`    |
-| `MARLOW_ANDROID_UDID`     | Optional `adb` serial |
-| `APPIUM_HOME`             | `$REPO/.appium`       |
+| Variable                  | Default / notes                                  |
+| ------------------------- | ------------------------------------------------ |
+| `MARLOW_APP_PATH`         | Built iOS `.app`                                 |
+| `MARLOW_IOS_DEVICE`       | `iPhone 16`                                      |
+| `MARLOW_ANDROID_APP_PATH` | Built debug APK                                  |
+| `MARLOW_ANDROID_DEVICE`   | `Android Emulator`                               |
+| `MARLOW_ANDROID_UDID`     | Optional `adb` serial                            |
+| `APPIUM_HOME`             | `$REPO/.appium`                                  |
+| `MARLOW_MITM`             | `1` — reverse-proxy MITM on (set `0` to disable) |
+| `MARLOW_MITM_PORT`        | `4010`                                           |
+| `MARLOW_API_UPSTREAM`     | `http://127.0.0.1:4000` (real gateway)           |
+
+## MITM proxy + API waits
+
+Localhost traffic bypasses a device HTTP proxy, so Appium runs a small **reverse proxy** (`helpers/mitm.ts`):
+
+- Listens on `0.0.0.0:4010`, forwards to the gateway, records method/path/status
+- iOS Simulator gets `MARLOW_API_BASE=http://127.0.0.1:4010` via XCUITest `processArguments.env`
+- Android debug APK is built with `-Pmarlow.apiBaseUrl=http://10.0.2.2:4010`
+
+**Prefer API waits over element-only waits** whenever the app hits the gateway. Put them in screen objects:
+
+| Helper                         | When                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------- |
+| `waitForApi({ method, path })` | Screen load that may already have completed (tab keep-alive / cold start) |
+| `withApiWait(match, action)`   | Click/submit that always triggers a **new** request                       |
+
+```ts
+import { waitForApi, withApiWait } from "../helpers/mitm.js";
+
+await waitForApi({ method: "GET", path: /^\/api\/products(\?|$)/ });
+
+await withApiWait({ method: "POST", path: "/api/checkout" }, async () => {
+  await this.submit.click();
+});
+```
+
+Examples already wired: login → `/api/login` + products, shop products/sale, product detail + cart/wishlist writes, cart + checkout payment-methods, checkout POST, orders list/detail/receipt, wishlist GET/DELETE, logout.

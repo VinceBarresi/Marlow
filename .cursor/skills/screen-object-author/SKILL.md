@@ -20,10 +20,13 @@ description: >-
 5. Specs stay in `appium/specs/` and only call the screen object.
 6. For full native flows (not just the screen wrapper), prefer `ios-e2e-test-author` or `android-e2e-test-author`.
 7. Compose text fields: a11y often lands on a non-EditText wrapper. Follow `login.screen.ts`—click the a11y node, then type into the focused `EditText` via UiAutomator when `driver.isAndroid`.
+8. **API waits:** wire `waitForApi` / `withApiWait` from `appium/helpers/mitm.ts` for every gateway-backed load or mutation. Prefer that over element-only `waitForDisplayed`.
 
 ## Screen shape
 
 ```ts
+import { waitForApi, withApiWait } from "../helpers/mitm.js";
+
 export class LoginScreen {
   get email() {
     return $("~login-email");
@@ -42,7 +45,10 @@ export class LoginScreen {
     // Prefer platform-safe fill helpers (see login.screen.ts for Android Compose).
     await this.email.clearValue();
     await this.email.setValue(email);
-    await this.submit.click();
+    await withApiWait({ method: "POST", path: "/api/login" }, async () => {
+      await this.submit.click();
+    });
+    await waitForApi({ method: "GET", path: /^\/api\/products(\?|$)/ });
   }
 }
 
@@ -54,4 +60,5 @@ export const loginScreen = new LoginScreen();
 - [ ] Accessibility ids in SwiftUI **and** Compose (or confirmed existing; same id string)
 - [ ] `appium/screens/*.screen.ts` updated
 - [ ] `$("~id")` (predicate / UiAutomator only if needed); no XPath
+- [ ] API waits for gateway calls (`waitForApi` / `withApiWait`)
 - [ ] Specs can use the screen without raw selectors

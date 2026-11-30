@@ -1,8 +1,5 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, "..");
+import { repoRoot, sharedConfig } from "./wdio.shared.js";
 
 const appPath =
   process.env.MARLOW_ANDROID_APP_PATH ??
@@ -15,10 +12,7 @@ const udid = process.env.MARLOW_ANDROID_UDID;
 process.env.APPIUM_HOME ??= path.join(repoRoot, ".appium");
 
 export const config: WebdriverIO.Config = {
-  runner: "local",
-  tsConfigPath: path.join(__dirname, "tsconfig.json"),
-  specs: [path.join(__dirname, "specs/**/*.ts")],
-  maxInstances: 1,
+  ...sharedConfig,
   capabilities: [
     {
       platformName: "Android",
@@ -35,11 +29,6 @@ export const config: WebdriverIO.Config = {
       "appium:disableWindowAnimation": true,
     },
   ],
-  logLevel: "info",
-  bail: 0,
-  waitforTimeout: 15000,
-  connectionRetryTimeout: 180000,
-  connectionRetryCount: 2,
   services: [
     [
       "appium",
@@ -51,10 +40,4 @@ export const config: WebdriverIO.Config = {
       },
     ],
   ],
-  framework: "mocha",
-  reporters: ["spec"],
-  mochaOpts: {
-    ui: "bdd",
-    timeout: 180000,
-  },
 };

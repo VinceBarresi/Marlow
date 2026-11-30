@@ -1,3 +1,5 @@
+import { mitmEnabled, withApiWait } from "../helpers/mitm.js";
+
 export class AccountScreen {
   get tabAccount() {
     return $("~tab-account");
@@ -22,7 +24,12 @@ export class AccountScreen {
 
   async signOut() {
     await this.open();
-    await this.logout.click();
+    await withApiWait({ method: "POST", path: "/api/logout" }, async () => {
+      await this.logout.click();
+    });
+    if (!mitmEnabled()) {
+      await $("~login-email").waitForDisplayed({ timeout: 15000 });
+    }
   }
 }
 

@@ -7,13 +7,18 @@ alwaysApply: false
 # Android e2e tests (Appium)
 
 - Prefer the `android-e2e-test-author` skill when creating Emulator e2e coverage. For screen wrappers only, prefer `screen-object-author` / `screen-objects.mdc`.
-- Specs live in `appium/specs/` (shared with iOS); screen objects in `appium/screens/`. Config: `appium/wdio.android.conf.ts`.
+- Specs live in `appium/specs/` (shared with iOS); screen objects in `appium/screens/`. Config: `appium/wdio.android.conf.ts` (+ `wdio.shared.ts`).
 - Customer v1 flows only (login, shop, product, cart, checkout, orders, account) unless the user expands scope.
-- Require local API on `:4000` (`npm run dev`). Emulator reaches the host via `http://10.0.2.2:4000` (Compose `BuildConfig.API_BASE_URL`).
+- Require local API on `:4000` (`npm run dev`). Emulator reaches the host via `http://10.0.2.2:…` (Compose `BuildConfig.API_BASE_URL`). Appium builds use `:4010` (MITM) unless `MARLOW_MITM=0`.
 - Require `ANDROID_HOME` (or `~/Library/Android/sdk`) and a booted AVD (`adb devices`).
 - Run with `npm run appium:android` (build APK + test) or `npm run appium:android:run` (prebuilt APK).
 - Device: `MARLOW_ANDROID_DEVICE` / `MARLOW_ANDROID_UDID`; app path: `MARLOW_ANDROID_APP_PATH`.
 - Do not commit `android/Marlow/app/build/`, `android/Marlow/.gradle/`, `local.properties`, or `.appium/`.
+
+## API waits (required)
+
+- Same MITM helpers as iOS (`waitForApi` / `withApiWait` in `appium/helpers/mitm.ts`). Prefer API waits in shared screen objects whenever the Compose screen hits the gateway.
+- `scripts/appium-android.sh` passes `-Pmarlow.apiBaseUrl=http://10.0.2.2:4010` when MITM is on.
 
 ## Selectors (required)
 

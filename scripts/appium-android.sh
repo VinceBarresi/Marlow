@@ -48,10 +48,18 @@ if [[ -z "$DEVICES" ]]; then
   exit 1
 fi
 
-echo "Building Marlow debug APK…"
+MITM_PORT="${MARLOW_MITM_PORT:-4010}"
+# Emulator reaches the host MITM (or gateway) via 10.0.2.2. MARLOW_MITM=0 → hit :4000 directly.
+if [[ "${MARLOW_MITM:-1}" == "0" ]]; then
+  ANDROID_API_BASE="${MARLOW_ANDROID_API_BASE:-http://10.0.2.2:4000}"
+else
+  ANDROID_API_BASE="${MARLOW_ANDROID_API_BASE:-http://10.0.2.2:${MITM_PORT}}"
+fi
+
+echo "Building Marlow debug APK (API_BASE_URL=$ANDROID_API_BASE)…"
 (
   cd "$ANDROID_DIR"
-  ./gradlew assembleDebug --quiet
+  ./gradlew assembleDebug --quiet "-Pmarlow.apiBaseUrl=${ANDROID_API_BASE}"
 )
 
 if [[ ! -f "$APK" ]]; then

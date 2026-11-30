@@ -7,11 +7,18 @@ alwaysApply: false
 # iOS e2e tests (Appium)
 
 - Prefer the `ios-e2e-test-author` skill when creating Simulator e2e coverage. For screen wrappers only, prefer `screen-object-author` / `screen-objects.mdc`.
-- Specs live in `appium/specs/` (shared with Android); screen objects in `appium/screens/`. Config: `appium/wdio.ios.conf.ts`.
+- Specs live in `appium/specs/` (shared with Android); screen objects in `appium/screens/`. Config: `appium/wdio.ios.conf.ts` (+ `wdio.shared.ts`).
 - Customer v1 flows only (login, shop, product, cart, checkout, orders, account) unless the user expands scope.
 - Require local API on `:4000` (`npm run dev`). Run with `npm run appium:ios` (build + test) or `npm run appium:ios:run` (prebuilt `.app`).
 - Device: `MARLOW_IOS_DEVICE` (default `iPhone 16`); app path: `MARLOW_APP_PATH`.
 - Do not commit `ios/Marlow/build/`, `.appium/`, or `**/xcuserdata/`.
+
+## API waits (required)
+
+- Appium runs a reverse-proxy MITM by default (`appium/helpers/mitm.ts`, `MARLOW_MITM=1`) and points the app at `:4010` via `MARLOW_API_BASE`.
+- **Always** wait on the gateway call that backs a load or mutation—prefer `waitForApi` / `withApiWait` in screen objects over element-only `waitForDisplayed`.
+- Use `withApiWait(match, action)` when the click/submit always fires a **new** request; use `waitForApi(match)` after navigation when the request may already be in session history (iOS tabs often keep views alive).
+- Fallback to element waits only when `MARLOW_MITM=0` or the step has no HTTP.
 
 ## Selectors (required)
 
