@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/orders/{{orderNumber}}'
+order: 10000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("gift message stored", function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().order.giftMessage).to.eql("Happy birthday from Marlow");
+      });

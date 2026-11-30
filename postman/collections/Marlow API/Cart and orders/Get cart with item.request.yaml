@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/cart'
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("cart with item status", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
+      pm.test("cart with item schema", function () {
+        const schema = {"type":"object","required":["items","subtotalCents"],"properties":{"items":{"type":"array"},"subtotalCents":{"type":"integer"}}};
+        pm.response.to.have.jsonSchema(schema);
+      });

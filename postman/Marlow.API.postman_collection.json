@@ -3,7 +3,8 @@
     "_postman_id": "5c287bfe-ce1e-430e-88d1-f839aef5f075",
     "name": "Marlow API",
     "description": "Manual / Newman API checks for the Marlow gateway. Prefer {{baseUrl}} = http://127.0.0.1:4000 (direct API) or http://localhost:5173 (Vite proxy). Seed passwords are datalab. Schemas align with server/openapi.json and fixtures/schemas.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "marlow-local"
   },
   "variable": [
     {
@@ -52,11 +53,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/health",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "health"]
-            }
+            "url": "{{baseUrl}}/api/health"
           },
           "event": [
             {
@@ -71,10 +68,12 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"ok\",\"postgres\",\"redis\"],\"properties\":{\"ok\":{\"type\":\"boolean\"},\"postgres\":{\"type\":\"boolean\"},\"redis\":{\"type\":\"boolean\"}}};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Login customer",
@@ -86,11 +85,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
@@ -109,21 +104,19 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"user\"],\"properties\":{\"user\":{\"type\":\"object\",\"required\":[\"id\",\"email\",\"name\",\"role\"],\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"email\":{\"type\":\"string\",\"minLength\":1},\"name\":{\"type\":\"string\"},\"role\":{\"type\":\"string\",\"enum\":[\"customer\",\"staff\",\"admin\"]}},\"additionalProperties\":true}},\"additionalProperties\":true};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Me",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "me"]
-            }
+            "url": "{{baseUrl}}/api/me"
           },
           "event": [
             {
@@ -138,21 +131,19 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"user\"],\"properties\":{\"user\":{\"type\":\"object\",\"required\":[\"id\",\"email\",\"name\",\"role\"],\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"email\":{\"type\":\"string\",\"minLength\":1},\"name\":{\"type\":\"string\"},\"role\":{\"type\":\"string\",\"enum\":[\"customer\",\"staff\",\"admin\"]}},\"additionalProperties\":true}},\"additionalProperties\":true};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Logout",
           "request": {
             "method": "POST",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/logout",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "logout"]
-            }
+            "url": "{{baseUrl}}/api/logout"
           },
           "event": [
             {
@@ -164,10 +155,12 @@
                   "  pm.response.to.have.status(200);",
                   "  pm.response.to.have.jsonSchema({ type: \"object\", required: [\"ok\"], properties: { ok: { const: true } } });",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Login staff",
@@ -179,11 +172,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{password}}\"\n}"
@@ -202,10 +191,12 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"user\"],\"properties\":{\"user\":{\"type\":\"object\",\"required\":[\"id\",\"email\",\"name\",\"role\"],\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"email\":{\"type\":\"string\",\"minLength\":1},\"name\":{\"type\":\"string\"},\"role\":{\"type\":\"string\",\"enum\":[\"customer\",\"staff\",\"admin\"]}},\"additionalProperties\":true}},\"additionalProperties\":true};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Login admin",
@@ -217,11 +208,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{password}}\"\n}"
@@ -240,10 +227,12 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"user\"],\"properties\":{\"user\":{\"type\":\"object\",\"required\":[\"id\",\"email\",\"name\",\"role\"],\"properties\":{\"id\":{\"type\":\"string\",\"minLength\":1},\"email\":{\"type\":\"string\",\"minLength\":1},\"name\":{\"type\":\"string\"},\"role\":{\"type\":\"string\",\"enum\":[\"customer\",\"staff\",\"admin\"]}},\"additionalProperties\":true}},\"additionalProperties\":true};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Login wrong password",
@@ -255,11 +244,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"wrong-password\"\n}"
@@ -275,10 +260,12 @@
                   "  pm.response.to.have.status(401);",
                   "  pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\",\"minLength\":1}}});",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         }
       ]
     },
@@ -295,28 +282,21 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
             }
           },
-          "event": []
+          "event": [],
+          "response": []
         },
         {
           "name": "List products",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/products",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products"]
-            }
+            "url": "{{baseUrl}}/api/products"
           },
           "event": [
             {
@@ -331,21 +311,19 @@
                   "  const sku = pm.response.json().products.find(p => p.available > 0)?.sku;",
                   "  if (sku) pm.collectionVariables.set(\"productSku\", sku);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Product by sku",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/products/{{productSku}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products", "{{productSku}}"]
-            }
+            "url": "{{baseUrl}}/api/products/{{productSku}}"
           },
           "event": [
             {
@@ -356,21 +334,19 @@
                   "pm.test(\"status 200\", function () {",
                   "  pm.expect([200]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "List categories",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/categories",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "categories"]
-            }
+            "url": "{{baseUrl}}/api/categories"
           },
           "event": [
             {
@@ -381,10 +357,12 @@
                   "pm.test(\"status 200\", function () {",
                   "  pm.expect([200]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Login staff",
@@ -396,28 +374,21 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{password}}\"\n}"
             }
           },
-          "event": []
+          "event": [],
+          "response": []
         },
         {
           "name": "List inventory",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/inventory",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "inventory"]
-            }
+            "url": "{{baseUrl}}/api/inventory"
           },
           "event": [
             {
@@ -428,10 +399,12 @@
                   "pm.test(\"status 200\", function () {",
                   "  pm.expect([200]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         }
       ]
     },
@@ -448,28 +421,21 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
             }
           },
-          "event": []
+          "event": [],
+          "response": []
         },
         {
           "name": "Get cart",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/cart",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "cart"]
-            }
+            "url": "{{baseUrl}}/api/cart"
           },
           "event": [
             {
@@ -484,10 +450,12 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"items\",\"subtotalCents\"],\"properties\":{\"items\":{\"type\":\"array\"},\"subtotalCents\":{\"type\":\"integer\"}}};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Put cart item",
@@ -499,11 +467,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/cart/items",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "cart", "items"]
-            },
+            "url": "{{baseUrl}}/api/cart/items",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"sku\": \"{{productSku}}\",\n  \"quantity\": 1\n}"
@@ -518,21 +482,19 @@
                   "pm.test(\"status 200\", function () {",
                   "  pm.expect([200]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Get cart with item",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/cart",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "cart"]
-            }
+            "url": "{{baseUrl}}/api/cart"
           },
           "event": [
             {
@@ -547,10 +509,12 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"items\",\"subtotalCents\"],\"properties\":{\"items\":{\"type\":\"array\"},\"subtotalCents\":{\"type\":\"integer\"}}};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Checkout ship",
@@ -562,11 +526,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/checkout",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "checkout"]
-            },
+            "url": "{{baseUrl}}/api/checkout",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"fulfillment\": \"ship\",\n  \"shipName\": \"Mina Adler\",\n  \"shipLine1\": \"100 Congress Ave\",\n  \"shipCity\": \"Austin\",\n  \"shipRegion\": \"TX\",\n  \"shipPostalCode\": \"78701\"\n}"
@@ -584,21 +544,19 @@
                   "  pm.expect(order.number).to.be.a(\"string\").and.not.empty;",
                   "  pm.collectionVariables.set(\"orderNumber\", order.number);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Order detail",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/orders/{{orderNumber}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "orders", "{{orderNumber}}"]
-            }
+            "url": "{{baseUrl}}/api/orders/{{orderNumber}}"
           },
           "event": [
             {
@@ -609,21 +567,19 @@
                   "pm.test(\"status 200\", function () {",
                   "  pm.expect([200]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "List orders",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/orders",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "orders"]
-            }
+            "url": "{{baseUrl}}/api/orders"
           },
           "event": [
             {
@@ -638,21 +594,19 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"orders\",\"page\",\"pageSize\",\"total\"],\"properties\":{\"orders\":{\"type\":\"array\"},\"page\":{\"type\":\"integer\"},\"pageSize\":{\"type\":\"integer\"},\"total\":{\"type\":\"integer\"}}};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Delete cart item",
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/cart/items/{{productSku}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "cart", "items", "{{productSku}}"]
-            }
+            "url": "{{baseUrl}}/api/cart/items/{{productSku}}"
           },
           "event": [
             {
@@ -663,10 +617,12 @@
                   "pm.test(\"status 200|404\", function () {",
                   "  pm.expect([200, 404]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         }
       ]
     },
@@ -683,28 +639,21 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{password}}\"\n}"
             }
           },
-          "event": []
+          "event": [],
+          "response": []
         },
         {
           "name": "List customers",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/customers",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "customers"]
-            }
+            "url": "{{baseUrl}}/api/customers"
           },
           "event": [
             {
@@ -718,21 +667,19 @@
                   "  const id = pm.response.json().customers[0]?.id;",
                   "  if (id) pm.collectionVariables.set(\"customerId\", id);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Customer detail",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/customers/{{customerId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "customers", "{{customerId}}"]
-            }
+            "url": "{{baseUrl}}/api/customers/{{customerId}}"
           },
           "event": [
             {
@@ -743,10 +690,12 @@
                   "pm.test(\"status 200\", function () {",
                   "  pm.expect([200]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Login customer",
@@ -758,28 +707,21 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
             }
           },
-          "event": []
+          "event": [],
+          "response": []
         },
         {
           "name": "List locations",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/locations",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "locations"]
-            }
+            "url": "{{baseUrl}}/api/locations"
           },
           "event": [
             {
@@ -794,21 +736,19 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"locations\"],\"properties\":{\"locations\":{\"type\":\"array\"}}};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Location austin-domain",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/locations/austin-domain",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "locations", "austin-domain"]
-            }
+            "url": "{{baseUrl}}/api/locations/austin-domain"
           },
           "event": [
             {
@@ -819,21 +759,19 @@
                   "pm.test(\"status 200\", function () {",
                   "  pm.expect([200]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "List jobs",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/jobs",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "jobs"]
-            }
+            "url": "{{baseUrl}}/api/jobs"
           },
           "event": [
             {
@@ -848,21 +786,19 @@
                   "  const schema = {\"type\":\"object\",\"required\":[\"jobs\"],\"properties\":{\"jobs\":{\"type\":\"array\"}}};",
                   "  pm.response.to.have.jsonSchema(schema);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Job software-engineer",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/jobs/software-engineer",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "jobs", "software-engineer"]
-            }
+            "url": "{{baseUrl}}/api/jobs/software-engineer"
           },
           "event": [
             {
@@ -873,10 +809,12 @@
                   "pm.test(\"status 200\", function () {",
                   "  pm.expect([200]).to.include(pm.response.code);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         }
       ]
     },
@@ -893,11 +831,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
@@ -912,21 +846,19 @@
                   "pm.test(\"login status\", function () {",
                   "  pm.expect(pm.response.code).to.eql(200);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Get sale",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/sale",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "sale"]
-            }
+            "url": "{{baseUrl}}/api/sale"
           },
           "event": [
             {
@@ -942,21 +874,19 @@
                   "  pm.expect(body.endsAt).to.be.a(\"string\").and.not.empty;",
                   "  pm.expect(body.label).to.be.a(\"string\").and.not.empty;",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Get wishlist empty or list",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/wishlist",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "wishlist"]
-            }
+            "url": "{{baseUrl}}/api/wishlist"
           },
           "event": [
             {
@@ -970,21 +900,19 @@
                   "  pm.expect(body).to.have.keys(\"items\", \"total\");",
                   "  pm.expect(body.items).to.be.an(\"array\");",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "List products for sku",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/products",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "products"]
-            }
+            "url": "{{baseUrl}}/api/products"
           },
           "event": [
             {
@@ -998,10 +926,12 @@
                   "  pm.expect(product).to.exist;",
                   "  pm.collectionVariables.set(\"sku\", product.sku);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Add wishlist item",
@@ -1013,11 +943,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/wishlist/items",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "wishlist", "items"]
-            },
+            "url": "{{baseUrl}}/api/wishlist/items",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"sku\": \"{{sku}}\"\n}"
@@ -1033,21 +959,19 @@
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json()).to.include({ ok: true });",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Get wishlist with item",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/wishlist",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "wishlist"]
-            }
+            "url": "{{baseUrl}}/api/wishlist"
           },
           "event": [
             {
@@ -1060,21 +984,19 @@
                   "  const skus = pm.response.json().items.map((item) => item.sku);",
                   "  pm.expect(skus).to.include(pm.collectionVariables.get(\"sku\"));",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Remove wishlist item",
           "request": {
             "method": "DELETE",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/wishlist/items/{{sku}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "wishlist", "items", "{{sku}}"]
-            }
+            "url": "{{baseUrl}}/api/wishlist/items/{{sku}}"
           },
           "event": [
             {
@@ -1085,10 +1007,12 @@
                   "pm.test(\"wishlist delete\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Put cart item",
@@ -1100,11 +1024,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/cart/items",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "cart", "items"]
-            },
+            "url": "{{baseUrl}}/api/cart/items",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"sku\": \"{{sku}}\",\n  \"quantity\": 1\n}"
@@ -1119,10 +1039,12 @@
                   "pm.test(\"cart put\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Checkout with gift message",
@@ -1134,11 +1056,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/checkout",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "checkout"]
-            },
+            "url": "{{baseUrl}}/api/checkout",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"fulfillment\": \"ship\",\n  \"shipName\": \"Mina Adler\",\n  \"shipLine1\": \"100 Congress Ave\",\n  \"shipCity\": \"Austin\",\n  \"shipRegion\": \"TX\",\n  \"shipPostalCode\": \"78701\",\n  \"giftMessage\": \"Happy birthday from Marlow\",\n  \"card\": {\n    \"number\": \"4242424242424242\",\n    \"expMonth\": 12,\n    \"expYear\": 2028,\n    \"cvc\": \"123\"\n  },\n  \"saveCard\": false\n}"
@@ -1156,21 +1074,19 @@
                   "  pm.expect(order.number).to.be.a(\"string\").and.not.empty;",
                   "  pm.collectionVariables.set(\"orderNumber\", order.number);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Order detail gift message",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/orders/{{orderNumber}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "orders", "{{orderNumber}}"]
-            }
+            "url": "{{baseUrl}}/api/orders/{{orderNumber}}"
           },
           "event": [
             {
@@ -1182,21 +1098,19 @@
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().order.giftMessage).to.eql(\"Happy birthday from Marlow\");",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Download receipt",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/orders/{{orderNumber}}/receipt",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "orders", "{{orderNumber}}", "receipt"]
-            }
+            "url": "{{baseUrl}}/api/orders/{{orderNumber}}/receipt"
           },
           "event": [
             {
@@ -1209,10 +1123,12 @@
                   "  pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.match(/attachment/i);",
                   "  pm.expect(pm.response.text()).to.match(/Gift message: Happy birthday from Marlow/);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Login staff",
@@ -1224,11 +1140,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/api/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "login"]
-            },
+            "url": "{{baseUrl}}/api/login",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{password}}\"\n}"
@@ -1243,21 +1155,19 @@
                   "pm.test(\"staff login\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
           "name": "Wishlist forbidden for staff",
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/wishlist",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "wishlist"]
-            }
+            "url": "{{baseUrl}}/api/wishlist"
           },
           "event": [
             {
@@ -1269,10 +1179,12 @@
                   "  pm.response.to.have.status(403);",
                   "  pm.expect(pm.response.json()).to.have.property(\"error\");",
                   "});"
-                ]
+                ],
+                "packages": {}
               }
             }
-          ]
+          ],
+          "response": []
         }
       ]
     }

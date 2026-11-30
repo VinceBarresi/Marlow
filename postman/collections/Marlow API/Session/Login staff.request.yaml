@@ -1,0 +1,24 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/login'
+order: 5000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{staffEmail}}",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("login staff status", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
+      pm.test("login staff schema", function () {
+        const schema = {"type":"object","required":["user"],"properties":{"user":{"type":"object","required":["id","email","name","role"],"properties":{"id":{"type":"string","minLength":1},"email":{"type":"string","minLength":1},"name":{"type":"string"},"role":{"type":"string","enum":["customer","staff","admin"]}},"additionalProperties":true}},"additionalProperties":true};
+        pm.response.to.have.jsonSchema(schema);
+      });

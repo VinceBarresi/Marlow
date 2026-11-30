@@ -1,0 +1,14 @@
+$kind: environment
+name: Marlow local
+values:
+  - key: baseUrl
+    value: http://127.0.0.1:4000
+  - key: customerEmail
+    value: customer@marlow.test
+  - key: staffEmail
+    value: staff@marlow.test
+  - key: adminEmail
+    value: admin@marlow.test
+  - key: password
+    value: datalab
+    type: secret

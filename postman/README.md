@@ -1,13 +1,25 @@
 # Marlow Postman
 
-Import:
+Two formats live here on purpose:
 
-- `Marlow.API.postman_collection.json`
-- `Marlow.local.postman_environment.json`
+| Format               | Files                                                                         | Use when                                             |
+| -------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Classic JSON         | `Marlow.API.postman_collection.json`, `Marlow.local.postman_environment.json` | Postman desktop **Import → Upload files**, or Newman |
+| Local workspace YAML | `collections/`, `environments/`                                               | Postman extension in Cursor/VS Code (Local View)     |
 
-Default `baseUrl` is `http://127.0.0.1:4000` (API directly). Use `http://localhost:5173` if you want the Vite shop proxy and the same cookie origin as browser tests.
+Seed password is `datalab`. Default `baseUrl` is `http://127.0.0.1:4000` (API directly). Use `http://localhost:5173` for the Vite shop proxy.
 
-Run with the app up (`npm run dev`). Seed password is `datalab`.
+## Postman desktop (JSON)
+
+1. **Import → Upload files** (not paste, not “from link”).
+2. Select both JSON files above.
+3. Activate **Marlow local** in the environment picker.
+
+## Cursor / VS Code Postman extension (YAML)
+
+Open this repo’s `postman/` folder in Postman’s Local View. The **Marlow API** collection and **Marlow local** environment are already under `collections/` and `environments/` — no JSON import step.
+
+Collection variables also include `baseUrl` and seed emails, so requests can run even before an environment is selected.
 
 ## Folders
 
@@ -29,4 +41,4 @@ With the API up:
 npm run postman:newman
 ```
 
-That runs the full collection against `Marlow.local` (`baseUrl` → `http://127.0.0.1:4000`).
+That runs the JSON collection against `Marlow.local` (`baseUrl` → `http://127.0.0.1:4000`).

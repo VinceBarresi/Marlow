@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/health'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("health status", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
+      pm.test("health schema", function () {
+        const schema = {"type":"object","required":["ok","postgres","redis"],"properties":{"ok":{"type":"boolean"},"postgres":{"type":"boolean"},"redis":{"type":"boolean"}}};
+        pm.response.to.have.jsonSchema(schema);
+      });

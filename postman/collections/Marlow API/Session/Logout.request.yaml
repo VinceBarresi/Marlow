@@ -1,0 +1,12 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/logout'
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("logout ok", function () {
+        pm.response.to.have.status(200);
+        pm.response.to.have.jsonSchema({ type: "object", required: ["ok"], properties: { ok: { const: true } } });
+      });

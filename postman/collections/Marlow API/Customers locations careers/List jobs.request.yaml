@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/jobs'
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("jobs status", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
+      pm.test("jobs schema", function () {
+        const schema = {"type":"object","required":["jobs"],"properties":{"jobs":{"type":"array"}}};
+        pm.response.to.have.jsonSchema(schema);
+      });

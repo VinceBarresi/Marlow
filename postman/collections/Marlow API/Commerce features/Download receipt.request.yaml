@@ -1,0 +1,13 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/orders/{{orderNumber}}/receipt'
+order: 11000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("receipt attachment", function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.headers.get("Content-Disposition")).to.match(/attachment/i);
+        pm.expect(pm.response.text()).to.match(/Gift message: Happy birthday from Marlow/);
+      });

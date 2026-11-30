@@ -1,0 +1,22 @@
+$kind: collection
+name: 'Marlow API'
+description: 'Manual / Newman API checks for the Marlow gateway. Prefer {{baseUrl}} = http://127.0.0.1:4000 (direct API) or http://localhost:5173 (Vite proxy). Seed passwords are datalab. Schemas align with server/openapi.json and fixtures/schemas.'
+variables:
+  - key: baseUrl
+    value: 'http://127.0.0.1:4000'
+  - key: customerEmail
+    value: 'customer@marlow.test'
+  - key: staffEmail
+    value: 'staff@marlow.test'
+  - key: adminEmail
+    value: 'admin@marlow.test'
+  - key: password
+    value: datalab
+  - key: productSku
+    value: ''
+  - key: orderNumber
+    value: ''
+  - key: customerId
+    value: ''
+  - key: sku
+    value: ''
