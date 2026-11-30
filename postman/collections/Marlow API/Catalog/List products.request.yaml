@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/products'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("products schema", function () {
+        pm.response.to.have.status(200);
+        const schema = {"type":"object","required":["products","page","pageSize","total"],"properties":{"products":{"type":"array","items":{"type":"object","required":["sku","name","category","description","priceCents","onHand","reserved","available"],"properties":{"sku":{"type":"string"},"name":{"type":"string"},"category":{"type":"string"},"description":{"type":"string"},"priceCents":{"type":"integer"},"onHand":{"type":"integer"},"reserved":{"type":"integer"},"available":{"type":"integer"}},"additionalProperties":true}},"page":{"type":"integer"},"pageSize":{"type":"integer"},"total":{"type":"integer"}}};
+        pm.response.to.have.jsonSchema(schema);
+        const sku = pm.response.json().products.find(p => p.available > 0)?.sku;
+        if (sku) pm.collectionVariables.set("productSku", sku);
+      });

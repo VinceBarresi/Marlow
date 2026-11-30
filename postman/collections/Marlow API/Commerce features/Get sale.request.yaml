@@ -1,0 +1,16 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/sale'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("sale shape", function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body).to.have.keys("active", "endsAt", "label");
+        pm.expect(body.active).to.be.a("boolean");
+        pm.expect(body.endsAt).to.be.a("string").and.not.empty;
+        pm.expect(body.label).to.be.a("string").and.not.empty;
+      });

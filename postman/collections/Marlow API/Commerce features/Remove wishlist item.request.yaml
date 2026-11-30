@@ -1,0 +1,11 @@
+$kind: http-request
+method: DELETE
+url: '{{baseUrl}}/api/wishlist/items/{{sku}}'
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("wishlist delete", function () {
+        pm.response.to.have.status(200);
+      });

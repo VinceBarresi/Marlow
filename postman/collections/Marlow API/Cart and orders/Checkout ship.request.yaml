@@ -1,0 +1,27 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/checkout'
+order: 5000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "fulfillment": "ship",
+      "shipName": "Mina Adler",
+      "shipLine1": "100 Congress Ave",
+      "shipCity": "Austin",
+      "shipRegion": "TX",
+      "shipPostalCode": "78701"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("checkout", function () {
+        pm.response.to.have.status(201);
+        const order = pm.response.json().order;
+        pm.expect(order.number).to.be.a("string").and.not.empty;
+        pm.collectionVariables.set("orderNumber", order.number);
+      });

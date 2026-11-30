@@ -1,0 +1,11 @@
+$kind: http-request
+method: DELETE
+url: '{{baseUrl}}/api/cart/items/{{productSku}}'
+order: 8000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("status 200|404", function () {
+        pm.expect([200, 404]).to.include(pm.response.code);
+      });

@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/me'
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("me status", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
+      pm.test("me schema", function () {
+        const schema = {"type":"object","required":["user"],"properties":{"user":{"type":"object","required":["id","email","name","role"],"properties":{"id":{"type":"string","minLength":1},"email":{"type":"string","minLength":1},"name":{"type":"string"},"role":{"type":"string","enum":["customer","staff","admin"]}},"additionalProperties":true}},"additionalProperties":true};
+        pm.response.to.have.jsonSchema(schema);
+      });

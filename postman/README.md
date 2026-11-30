@@ -1,9 +1,11 @@
 # Marlow Postman
 
-Import:
+Import in the Postman app: **Import → Upload files** (not paste, not “from link”), then select both:
 
-- `Marlow.API.postman_collection.json`
-- `Marlow.local.postman_environment.json`
+- `postman/Marlow.API.postman_collection.json`
+- `postman/Marlow.local.postman_environment.json`
+
+Activate the **Marlow local** environment in the top-right picker after import.
 
 Default `baseUrl` is `http://127.0.0.1:4000` (API directly). Use `http://localhost:5173` if you want the Vite shop proxy and the same cookie origin as browser tests.
 

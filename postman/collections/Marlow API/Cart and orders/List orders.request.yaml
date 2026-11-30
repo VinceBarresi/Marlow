@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/orders'
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("orders status", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
+      pm.test("orders schema", function () {
+        const schema = {"type":"object","required":["orders","page","pageSize","total"],"properties":{"orders":{"type":"array"},"page":{"type":"integer"},"pageSize":{"type":"integer"},"total":{"type":"integer"}}};
+        pm.response.to.have.jsonSchema(schema);
+      });

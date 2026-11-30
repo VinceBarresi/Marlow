@@ -1,0 +1,12 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/wishlist'
+order: 13000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("staff wishlist 403", function () {
+        pm.response.to.have.status(403);
+        pm.expect(pm.response.json()).to.have.property("error");
+      });

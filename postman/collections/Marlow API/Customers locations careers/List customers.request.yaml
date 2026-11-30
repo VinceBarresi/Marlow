@@ -1,0 +1,14 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/customers'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("customers", function () {
+        pm.response.to.have.status(200);
+        pm.response.to.have.jsonSchema({"type":"object","required":["customers","page","pageSize","total"],"properties":{"customers":{"type":"array"},"page":{"type":"integer"},"pageSize":{"type":"integer"},"total":{"type":"integer"}}});
+        const id = pm.response.json().customers[0]?.id;
+        if (id) pm.collectionVariables.set("customerId", id);
+      });

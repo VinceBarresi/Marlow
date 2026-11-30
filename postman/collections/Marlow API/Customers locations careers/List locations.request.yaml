@@ -1,0 +1,15 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/locations'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("locations status", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201]);
+      });
+      pm.test("locations schema", function () {
+        const schema = {"type":"object","required":["locations"],"properties":{"locations":{"type":"array"}}};
+        pm.response.to.have.jsonSchema(schema);
+      });

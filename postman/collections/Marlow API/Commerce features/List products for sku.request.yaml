@@ -1,0 +1,14 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/products'
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("pick sku", function () {
+        pm.response.to.have.status(200);
+        const product = pm.response.json().products.find((row) => row.available > 0);
+        pm.expect(product).to.exist;
+        pm.collectionVariables.set("sku", product.sku);
+      });
