@@ -1,13 +1,10 @@
-import { loginEndpoints } from "../../fixtures/endpoints/loginEndpoints";
+import { loginAsCustomer } from "../../support/login";
 
 const expYear = new Date().getFullYear() + 2;
 
 describe("gift message + receipt API", () => {
   it("stores giftMessage and serves a receipt download", () => {
-    cy.request("POST", loginEndpoints.login, {
-      email: "customer@marlow.test",
-      password: "datalab",
-    });
+    const who = loginAsCustomer("api");
     cy.request("GET", "/api/products").then((products) => {
       const product = (products.body.products as { sku: string; available: number }[]).find(
         (row) => row.available > 0,
@@ -16,7 +13,7 @@ describe("gift message + receipt API", () => {
       cy.request("PUT", "/api/cart/items", { sku: product!.sku, quantity: 1 });
       cy.request("POST", "/api/checkout", {
         fulfillment: "ship",
-        shipName: "Mina Adler",
+        shipName: who.name,
         shipLine1: "100 Congress Ave",
         shipCity: "Austin",
         shipRegion: "TX",

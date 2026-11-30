@@ -1,11 +1,11 @@
 import { expect, selectors, test } from "@playwright/test";
-import { loginPage, newApiContext } from "../harness";
+import { customer, loginPage, newApiContext } from "../harness";
 
 test.describe("remaining catalog methods", () => {
   test("APIResponse extras + Dialog.dismiss + Download.cancel", async ({ page }) => {
     const api = await newApiContext();
     await api.post("/api/login", {
-      data: { email: "customer@marlow.test", password: "datalab" },
+      data: { email: customer.email, password: customer.password },
     });
     const response = await api.get("/api/sale");
     expect(response.headersArray().length).toBeGreaterThan(0);

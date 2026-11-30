@@ -1,4 +1,5 @@
 import { scrollUntilDisplayed } from "../helpers/gestures.js";
+import { mitmEnabled, waitForApi, withApiWait } from "../helpers/mitm.js";
 
 export class ShopScreen {
   get search() {
@@ -30,7 +31,16 @@ export class ShopScreen {
   }
 
   async waitForLoaded() {
+    if (mitmEnabled()) {
+      await waitForApi({ method: "GET", path: /^\/api\/products(\?|$)/ }, { timeout: 30000 });
+      return;
+    }
     await this.search.waitForDisplayed({ timeout: 30000 });
+  }
+
+  async openTab() {
+    await this.tabShop.click();
+    await this.waitForLoaded();
   }
 
   async openFirstProduct() {
@@ -41,16 +51,23 @@ export class ShopScreen {
       // UiAutomator — first product-* row in the shop list.
       const row = $('android=new UiSelector().descriptionStartsWith("product-")');
       await row.waitForDisplayed({ timeout: 20000 });
-      await row.click();
+      await withApiWait({ method: "GET", path: /^\/api\/products\/[^/?]+/ }, async () => {
+        await row.click();
+      });
       return;
     }
     const row = $("-ios predicate string:name BEGINSWITH 'product-'");
     await row.waitForDisplayed({ timeout: 20000 });
-    await row.click();
+    await withApiWait({ method: "GET", path: /^\/api\/products\/[^/?]+/ }, async () => {
+      await row.click();
+    });
     void first;
   }
 
   async expectSaleBannerVisible() {
+    if (mitmEnabled()) {
+      await waitForApi({ method: "GET", path: "/api/sale" }, { timeout: 30000 });
+    }
     await scrollUntilDisplayed(this.saleBanner, 3);
     await expect(this.saleBanner).toBeDisplayed();
     await expect(this.saleLabel).toBeDisplayed();

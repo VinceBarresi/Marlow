@@ -46,6 +46,8 @@ npm run appium:ios
 
 That builds `Marlow.app` for the Simulator, ensures the XCUITest driver is installed under `.appium/`, and runs shared WebDriverIO specs in [`appium/`](../../appium/) (same suite as `npm run appium:android`).
 
+Appium enables a reverse-proxy MITM by default (`MARLOW_MITM=1`) and injects `MARLOW_API_BASE=http://127.0.0.1:4010` so screens can `waitForApi` / `withApiWait` on gateway traffic. See [appium/README.md](../../appium/README.md).
+
 Optional env:
 
 | Variable             | Default                           | Purpose                                                           |
@@ -53,6 +55,7 @@ Optional env:
 | `MARLOW_APP_PATH`    | `ios/Marlow/build/.../Marlow.app` | Prebuilt `.app` (skips rebuild only if you call `appium:ios:run`) |
 | `MARLOW_IOS_DEVICE`  | `iPhone 16`                       | Simulator device name                                             |
 | `MARLOW_IOS_VERSION` | (unset)                           | Pin iOS version when needed                                       |
+| `MARLOW_MITM`        | `1`                               | Set `0` to hit `:4000` directly (no API-wait proxy)               |
 
 If the app is already built:
 

@@ -1,20 +1,23 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { playwrightCustomer } from "../support/login";
 
 const expYear = new Date().getFullYear() + 2;
 
 async function login(request: APIRequestContext) {
+  const who = playwrightCustomer();
   expect(
     (
       await request.post("/api/login", {
-        data: { email: "customer@marlow.test", password: "datalab" },
+        data: { email: who.email, password: who.password },
       })
     ).status(),
   ).toBe(200);
+  return who;
 }
 
 test.describe("gift message + receipt API", () => {
   test("stores giftMessage and serves receipt", async ({ request }) => {
-    await login(request);
+    const who = await login(request);
     const products = await request.get("/api/products");
     const product = ((await products.json()).products as { sku: string; available: number }[]).find(
       (row) => row.available > 0,
@@ -24,7 +27,7 @@ test.describe("gift message + receipt API", () => {
     const checkout = await request.post("/api/checkout", {
       data: {
         fulfillment: "ship",
-        shipName: "Mina Adler",
+        shipName: who.name,
         shipLine1: "100 Congress Ave",
         shipCity: "Austin",
         shipRegion: "TX",

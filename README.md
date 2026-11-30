@@ -141,11 +141,14 @@ Each app has its own README with the libraries it uses. These are shared:
 
 ## Logins
 
-| Role     | Email                | Password |
-| -------- | -------------------- | -------- |
-| Customer | customer@marlow.test | datalab  |
-| Staff    | staff@marlow.test    | datalab  |
-| Admin    | admin@marlow.test    | datalab  |
+| Role                 | Email                                    | Password |
+| -------------------- | ---------------------------------------- | -------- |
+| Customer (demo UI)   | customer@marlow.test                     | datalab  |
+| Cypress API / e2e    | cypress-api@ / cypress-e2e@marlow.test   | datalab  |
+| Playwright shards    | playwright-1@ / playwright-2@marlow.test | datalab  |
+| Appium iOS / Android | ios@ / android@marlow.test               | datalab  |
+| Staff                | staff@marlow.test                        | datalab  |
+| Admin                | admin@marlow.test                        | datalab  |
 
 The customer is Mina Adler. The staff user is Jordan Walsh. The admin is Avery Chen.
 
@@ -163,7 +166,7 @@ On the database console, staff can run read-only queries. The admin can also ins
 
 **Postman / Newman** — import [`postman/`](postman/) or run `npm run postman:newman` against a live API. See [postman/README.md](postman/README.md).
 
-**Appium + WDIO** — with the API up, `npm run appium:ios` (Xcode Simulator) or `npm run appium:android` (Android emulator/`adb`) runs shared specs from `appium/`. See [appium/README.md](appium/README.md) and [android/Marlow/README.md](android/Marlow/README.md).
+**Appium + WDIO** — with the API up, `npm run appium:ios` (Xcode Simulator) or `npm run appium:android` (Android emulator/`adb`) runs shared specs from `appium/`. A reverse-proxy MITM (`MARLOW_MITM`, default on) records gateway traffic so screens wait on APIs (`waitForApi` / `withApiWait`) instead of UI alone. See [appium/README.md](appium/README.md) and [android/Marlow/README.md](android/Marlow/README.md).
 
 A push to GitHub runs unit tests, Prettier, ESLint, Cypress, and Playwright. The Cypress and Playwright checks start the shop, then run tests in Docker workers (Cypress splits API vs e2e specs; Playwright uses `--shard` — no Cypress Cloud).
 

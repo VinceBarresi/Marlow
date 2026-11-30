@@ -1,14 +1,11 @@
-import { loginEndpoints } from "../../fixtures/endpoints/loginEndpoints";
 import { wishlistEndpoints } from "../../fixtures/endpoints/wishlistEndpoints";
 import type { WishlistResponseModel } from "../../fixtures/models/wishlistModel";
-
-function login(email: string) {
-  cy.request("POST", loginEndpoints.login, { email, password: "datalab" });
-}
+import { loginAsCustomer } from "../../support/login";
+import { seedPassword, seedUsers } from "../../../fixtures/seedUsers";
 
 describe("wishlist API", () => {
   it("lets a customer add and remove an item", () => {
-    login("customer@marlow.test");
+    loginAsCustomer("api");
     cy.request("GET", "/api/products").then((products) => {
       expect(products.status).to.eq(200);
       const product = (products.body.products as { sku: string; available: number }[]).find(
@@ -37,7 +34,10 @@ describe("wishlist API", () => {
   });
 
   it("rejects staff", () => {
-    login("staff@marlow.test");
+    cy.request("POST", "/api/login", {
+      email: seedUsers.staff.email,
+      password: seedPassword,
+    });
     cy.request({ url: wishlistEndpoints.wishlist, failOnStatusCode: false }).then((response) => {
       expect(response.status).to.eq(403);
       expect(response.body).to.have.key("error");

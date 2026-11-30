@@ -1,18 +1,18 @@
+import { nativeCustomer } from "../helpers/seedUsers.js";
 import { loginScreen } from "../screens/login.screen.js";
 import { shopScreen } from "../screens/shop.screen.js";
 
 describe("Marlow flash sale", () => {
   before(async () => {
-    await loginScreen.signIn("customer@marlow.test", "datalab");
+    const who = nativeCustomer();
+    await loginScreen.signIn(who.email, who.password);
     await shopScreen.waitForLoaded();
   });
 
   it("shows sale banner label and countdown text", async () => {
-    await shopScreen.tabShop.click();
-    await shopScreen.waitForLoaded();
+    await shopScreen.openTab();
     await shopScreen.expectSaleBannerVisible();
 
-    // New assertion: countdown changes or stays a non-empty timer string.
     const before = await shopScreen.saleCountdown.getText();
     await driver.pause(1200);
     const after = await shopScreen.saleCountdown.getText();

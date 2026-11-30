@@ -49,6 +49,8 @@ else
     echo "Applying payments schema."
     docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/006_payments.sql
   fi
+  # Ensure runner customers exist on older volumes (cart/wishlist isolation across workers).
+  docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/008_runner_customers.sql
 fi
 
 apps=(

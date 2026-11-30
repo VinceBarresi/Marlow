@@ -1,11 +1,7 @@
+import { loginAsCustomer } from "../../support/login";
+
 describe("payments sandbox API", () => {
   const expYear = new Date().getFullYear() + 2;
-
-  const login = (email: string) =>
-    cy
-      .request("POST", "/api/login", { email, password: "datalab" })
-      .its("status")
-      .should("eq", 200);
 
   const firstSku = () =>
     cy.request("GET", "/api/products").then((response) => {
@@ -18,7 +14,7 @@ describe("payments sandbox API", () => {
     });
 
   it("saves, lists, and removes a tokenized card", () => {
-    login("customer@marlow.test");
+    loginAsCustomer("api");
     cy.request("POST", "/api/payment-methods", {
       card: { number: "4242424242424242", expMonth: 12, expYear, cvc: "123" },
     }).then((created) => {
@@ -45,12 +41,12 @@ describe("payments sandbox API", () => {
   });
 
   it("checks out with a successful test card", () => {
-    login("customer@marlow.test");
+    const who = loginAsCustomer("api");
     firstSku().then((sku) => {
       cy.request("PUT", "/api/cart/items", { sku, quantity: 1 }).its("status").should("eq", 200);
       cy.request("POST", "/api/checkout", {
         fulfillment: "ship",
-        shipName: "Mina Adler",
+        shipName: who.name,
         shipLine1: "100 Congress Ave",
         shipCity: "Austin",
         shipRegion: "TX",
@@ -66,7 +62,7 @@ describe("payments sandbox API", () => {
   });
 
   it("declines checkout with the Stripe decline test card", () => {
-    login("customer@marlow.test");
+    const who = loginAsCustomer("api");
     firstSku().then((sku) => {
       cy.request("PUT", "/api/cart/items", { sku, quantity: 1 }).its("status").should("eq", 200);
       cy.request({
@@ -75,7 +71,7 @@ describe("payments sandbox API", () => {
         failOnStatusCode: false,
         body: {
           fulfillment: "ship",
-          shipName: "Mina Adler",
+          shipName: who.name,
           shipLine1: "100 Congress Ave",
           shipCity: "Austin",
           shipRegion: "TX",

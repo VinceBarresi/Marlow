@@ -8,7 +8,7 @@ Jetpack Compose customer app mirroring [`ios/Marlow`](../../ios/Marlow) (login, 
 - Android SDK + emulator via Android Studio (`ANDROID_HOME`, usually `~/Library/Android/sdk`)
 - Marlow API on the host (`npm run dev` from the repo root)
 
-Emulator traffic uses `http://10.0.2.2:4000` by default (host loopback). Override at build time:
+Emulator traffic uses `http://10.0.2.2:4000` by default (host loopback). Appium builds point at the MITM proxy (`http://10.0.2.2:4010`) unless `MARLOW_MITM=0`. Override at build time:
 
 ```bash
 ./gradlew assembleDebug -Pmarlow.apiBaseUrl=http://192.168.1.10:4000
@@ -38,4 +38,4 @@ From the repo root, with the API and emulator up:
 npm run appium:android
 ```
 
-Shared specs/screens: [`appium/`](../../appium/). Details: [appium/README.md](../../appium/README.md).
+Shared specs/screens: [`appium/`](../../appium/). MITM API waits (`waitForApi` / `withApiWait`) are preferred over element-only waits — see [appium/README.md](../../appium/README.md).
