@@ -1,29 +1,11 @@
-import { seedPassword, seedUsers, withPassword } from "../../fixtures/seedUsers";
-
-function cypressCustomerEmail(): string | undefined {
-  const fromCypress = Cypress.env("MARLOW_CUSTOMER_EMAIL");
-  if (typeof fromCypress === "string" && fromCypress.trim()) return fromCypress.trim();
-  if (typeof process !== "undefined" && process.env.MARLOW_CUSTOMER_EMAIL?.trim()) {
-    return process.env.MARLOW_CUSTOMER_EMAIL.trim();
-  }
-  return undefined;
-}
+import { seedUsers, withPassword } from "../../fixtures/seedUsers";
 
 /**
- * Customer for this Cypress worker.
- * Docker sets `MARLOW_CUSTOMER_EMAIL` / `CYPRESS_MARLOW_CUSTOMER_EMAIL` per API vs e2e worker.
- * Locally, pass `api` or `e2e` so suites do not share Mina’s cart.
+ * Customer for this Cypress suite.
+ * Prefer explicit `api` / `e2e` so parallel Docker workers keep separate Redis carts
+ * (Cypress 16 no longer supports Cypress.env() for sync reads).
  */
 export function cypressCustomer(fallback: "api" | "e2e" = "e2e") {
-  const email = cypressCustomerEmail();
-  if (email) {
-    const known = Object.values(seedUsers).find((user) => user.email === email);
-    return {
-      email,
-      name: known?.name ?? "Cypress Runner",
-      password: seedPassword,
-    };
-  }
   return withPassword(fallback === "api" ? seedUsers.cypressApi : seedUsers.cypressE2e);
 }
 

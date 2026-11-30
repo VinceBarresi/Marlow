@@ -52,7 +52,7 @@ Password for every account is `datalab`. Shared constants: `fixtures/seedUsers.t
 | Staff | staff@marlow.test | Jordan Walsh |
 | Admin | admin@marlow.test | Avery Chen |
 
-Use **runner** customers in automation so parallel Docker workers do not share Redis cart/wishlist. Mina stays the demo login in the web/iOS/Android UI. Docker Compose sets `MARLOW_CUSTOMER_EMAIL` per Cypress/Playwright worker.
+Use **runner** customers in automation so parallel Docker workers do not share Redis cart/wishlist. Mina stays the demo login in the web/iOS/Android UI. Cypress picks `cypress-api@` / `cypress-e2e@` via `loginAsCustomer("api"|"e2e")`; Playwright Docker shards set `MARLOW_CUSTOMER_EMAIL`.
 
 Do **not** hardcode user UUIDs in assertions unless the test truly requires a fixed id; prefer “non-empty string id” or omit id from expected models.
 
