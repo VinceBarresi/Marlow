@@ -183,7 +183,7 @@ On the database console, staff can run read-only queries. The admin can also ins
 
 **Appium + WDIO** — with the API up, `npm run appium:ios` (Xcode Simulator) or `npm run appium:android` (Android emulator/`adb`) runs shared specs from `appium/`. A reverse-proxy MITM (`MARLOW_MITM`, default on) records gateway traffic so screens wait on APIs (`waitForApi` / `withApiWait`) instead of UI alone. See [appium/README.md](appium/README.md) and [android/Marlow/README.md](android/Marlow/README.md).
 
-A push to GitHub runs unit tests, Cypress, and Playwright. Prettier and ESLint run only when a TypeScript file changes (`.ts`, `.tsx`, `.mts`, `.cts`). SwiftFormat runs when an iOS Swift file changes, and ktlint runs when an Android Kotlin file changes. The Cypress and Playwright checks start the shop, then run tests in Docker workers (Cypress splits API vs e2e specs; Playwright uses `--shard` — no Cypress Cloud).
+A push to GitHub runs unit tests, Cypress, and Playwright only when the shop or API changes (`server`, `services`, `web`, `frontends`, or the test harness). A docs-only push skips them. Prettier and ESLint run only when a TypeScript file changes (`.ts`, `.tsx`, `.mts`, `.cts`). SwiftFormat runs when an iOS Swift file changes, and ktlint runs when an Android Kotlin file changes. The Cypress and Playwright checks start the shop, then run tests in Docker workers (Cypress splits API vs e2e specs; Playwright uses `--shard` — no Cypress Cloud).
 
 Locally, with Docker available:
 
