@@ -4,14 +4,12 @@ struct RootView: View {
   @Environment(SessionStore.self) private var session
 
   var body: some View {
-    Group {
-      if session.isRestoring {
-        ProgressView("Loading Marlow…")
-      } else if session.isSignedIn {
-        MainTabView()
-      } else {
-        LoginView()
-      }
+    if session.isRestoring {
+      ProgressView("Loading Marlow…")
+    } else if session.isSignedIn {
+      MainTabView()
+    } else {
+      LoginView()
     }
   }
 }

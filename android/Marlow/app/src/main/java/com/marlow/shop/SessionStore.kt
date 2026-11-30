@@ -11,9 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-class SessionStore(
-  private val api: ApiClient = ApiClient(),
-) {
+class SessionStore(private val api: ApiClient = ApiClient()) {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
   var user by mutableStateOf<User?>(null)

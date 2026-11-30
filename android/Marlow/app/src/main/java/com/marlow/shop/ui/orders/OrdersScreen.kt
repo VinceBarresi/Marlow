@@ -72,33 +72,37 @@ private fun OrdersList(onOpen: (String) -> Unit) {
   Column(Modifier.fillMaxSize()) {
     TopAppBar(title = { Text("Orders") })
     when {
-      isLoading && orders.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
-      }
-      orders.isEmpty() && errorMessage == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("No orders yet", modifier = Modifier.a11y("orders-empty"))
-      }
-      else -> LazyColumn(Modifier.fillMaxSize()) {
-        errorMessage?.let {
-          item { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+      isLoading && orders.isEmpty() ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
         }
-        items(orders, key = { it.number }) { order ->
-          Column(
-            modifier = Modifier
-              .fillMaxWidth()
-              .clickable { onOpen(order.number) }
-              .padding(16.dp)
-              .a11y("order-${order.number}"),
-          ) {
-            Text(order.number, style = MaterialTheme.typography.titleMedium)
-            Text(order.status.replace('_', ' '), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-              Text("${order.shipCity}, ${order.shipRegion}")
-              Text(Money.format(order.totalCents))
+      orders.isEmpty() && errorMessage == null ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          Text("No orders yet", modifier = Modifier.a11y("orders-empty"))
+        }
+      else ->
+        LazyColumn(Modifier.fillMaxSize()) {
+          errorMessage?.let {
+            item { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+          }
+          items(orders, key = { it.number }) { order ->
+            Column(
+              modifier =
+              Modifier
+                .fillMaxWidth()
+                .clickable { onOpen(order.number) }
+                .padding(16.dp)
+                .a11y("order-${order.number}"),
+            ) {
+              Text(order.number, style = MaterialTheme.typography.titleMedium)
+              Text(order.status.replace('_', ' '), color = MaterialTheme.colorScheme.onSurfaceVariant)
+              Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("${order.shipCity}, ${order.shipRegion}")
+                Text(Money.format(order.totalCents))
+              }
             }
           }
         }
-      }
     }
   }
 }

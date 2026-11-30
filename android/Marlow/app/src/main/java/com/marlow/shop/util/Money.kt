@@ -7,6 +7,5 @@ object Money {
   private val formatter: NumberFormat =
     NumberFormat.getCurrencyInstance(Locale.US)
 
-  fun format(cents: Int): String =
-    formatter.format(cents / 100.0)
+  fun format(cents: Int): String = formatter.format(cents / 100.0)
 }

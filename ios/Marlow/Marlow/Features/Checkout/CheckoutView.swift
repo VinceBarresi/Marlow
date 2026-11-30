@@ -52,7 +52,7 @@ struct CheckoutView: View {
 
         Section("Gift message") {
           TextField("Optional note", text: $giftMessage, axis: .vertical)
-            .lineLimit(3...5)
+            .lineLimit(3 ... 5)
             .accessibilityIdentifier("gift-message")
           Text("\(giftMessage.count)/200")
             .font(.caption)
@@ -122,7 +122,9 @@ struct CheckoutView: View {
     let addressOk = ![shipName, shipLine1, shipCity, shipRegion, shipPostalCode]
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
       .contains(where: \.isEmpty)
-    if !selectedPaymentMethodId.isEmpty { return addressOk }
+    if !selectedPaymentMethodId.isEmpty {
+      return addressOk
+    }
     return addressOk
       && !cardNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && Int(expMonth) != nil

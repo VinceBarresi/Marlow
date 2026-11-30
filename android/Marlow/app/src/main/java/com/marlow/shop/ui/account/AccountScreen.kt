@@ -31,8 +31,8 @@ import com.marlow.shop.config.AppConfig
 import com.marlow.shop.model.CardInput
 import com.marlow.shop.model.PaymentMethod
 import com.marlow.shop.util.a11y
-import java.util.Calendar
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,10 +96,18 @@ fun AccountScreen() {
         }
       }
 
-      OutlinedTextField(cardNumber, { cardNumber = it }, label = { Text("Card number") }, modifier = Modifier.fillMaxWidth().a11y("account-card-number"))
-      OutlinedTextField(expMonth, { expMonth = it }, label = { Text("Exp month") }, modifier = Modifier.fillMaxWidth().a11y("account-card-exp-month"))
-      OutlinedTextField(expYear, { expYear = it }, label = { Text("Exp year") }, modifier = Modifier.fillMaxWidth().a11y("account-card-exp-year"))
-      OutlinedTextField(cvc, { cvc = it }, label = { Text("CVC") }, modifier = Modifier.fillMaxWidth().a11y("account-card-cvc"))
+      OutlinedTextField(cardNumber, {
+        cardNumber = it
+      }, label = { Text("Card number") }, modifier = Modifier.fillMaxWidth().a11y("account-card-number"))
+      OutlinedTextField(expMonth, {
+        expMonth = it
+      }, label = { Text("Exp month") }, modifier = Modifier.fillMaxWidth().a11y("account-card-exp-month"))
+      OutlinedTextField(expYear, {
+        expYear = it
+      }, label = { Text("Exp year") }, modifier = Modifier.fillMaxWidth().a11y("account-card-exp-year"))
+      OutlinedTextField(cvc, {
+        cvc = it
+      }, label = { Text("CVC") }, modifier = Modifier.fillMaxWidth().a11y("account-card-cvc"))
       Button(
         onClick = {
           scope.launch {
@@ -131,7 +139,13 @@ fun AccountScreen() {
       ) {
         if (isSaving) CircularProgressIndicator() else Text("Save card")
       }
-      errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.a11y("account-cards-error")) }
+      errorMessage?.let {
+        Text(
+          it,
+          color = MaterialTheme.colorScheme.error,
+          modifier = Modifier.a11y("account-cards-error"),
+        )
+      }
       statusMessage?.let { Text(it, modifier = Modifier.a11y("account-cards-message")) }
 
       Button(

@@ -7,7 +7,7 @@ struct OrdersView: View {
 
   var body: some View {
     Group {
-      if isLoading && orders.isEmpty {
+      if isLoading, orders.isEmpty {
         ProgressView()
       } else if orders.isEmpty, errorMessage == nil {
         ContentUnavailableView(

@@ -8,7 +8,9 @@ final class SessionStore {
   private(set) var isRestoring = true
   private(set) var lastError: String?
 
-  var isSignedIn: Bool { user != nil }
+  var isSignedIn: Bool {
+    user != nil
+  }
 
   func restore() async {
     isRestoring = true

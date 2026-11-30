@@ -66,7 +66,7 @@ struct ShopView: View {
     .searchable(text: $query, prompt: "Search products")
     .accessibilityIdentifier("shop-search")
     .overlay {
-      if isLoading && products.isEmpty {
+      if isLoading, products.isEmpty {
         ProgressView()
       }
     }
@@ -96,7 +96,7 @@ struct ShopView: View {
     if let url = product.absoluteImageURL {
       AsyncImage(url: url) { phase in
         switch phase {
-        case .success(let image):
+        case let .success(image):
           image
             .resizable()
             .scaledToFill()

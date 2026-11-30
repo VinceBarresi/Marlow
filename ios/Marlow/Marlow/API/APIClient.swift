@@ -14,9 +14,9 @@ actor APIClient {
     config.httpCookieAcceptPolicy = .always
     config.httpShouldSetCookies = true
     config.httpCookieStorage = HTTPCookieStorage.shared
-    self.session = URLSession(configuration: config)
-    self.decoder = JSONDecoder()
-    self.encoder = JSONEncoder()
+    session = URLSession(configuration: config)
+    decoder = JSONDecoder()
+    encoder = JSONEncoder()
   }
 
   func login(email: String, password: String) async throws -> User {
@@ -42,7 +42,7 @@ actor APIClient {
   func products(q: String? = nil, page: Int = 1, pageSize: Int = 24) async throws -> ProductList {
     var items: [URLQueryItem] = [
       URLQueryItem(name: "page", value: String(page)),
-      URLQueryItem(name: "pageSize", value: String(pageSize)),
+      URLQueryItem(name: "pageSize", value: String(pageSize))
     ]
     if let q, !q.isEmpty {
       items.append(URLQueryItem(name: "q", value: q))
@@ -127,7 +127,7 @@ actor APIClient {
   func orders(page: Int = 1, pageSize: Int = 20) async throws -> OrderList {
     let items = [
       URLQueryItem(name: "page", value: String(page)),
-      URLQueryItem(name: "pageSize", value: String(pageSize)),
+      URLQueryItem(name: "pageSize", value: String(pageSize))
     ]
     return try await request(method: "GET", path: "/api/orders", query: items)
   }
@@ -168,10 +168,10 @@ actor APIClient {
     bearerToken: String? = nil
   ) async throws -> String {
     let (data, http) = try await perform(method: method, path: path, query: query, body: body, bearerToken: bearerToken)
-    if !(200..<300).contains(http.statusCode) {
+    if !(200 ..< 300).contains(http.statusCode) {
       let message =
         (try? decoder.decode(APIErrorBody.self, from: data))?.error
-        ?? HTTPURLResponse.localizedString(forStatusCode: http.statusCode)
+          ?? HTTPURLResponse.localizedString(forStatusCode: http.statusCode)
       throw APIError(status: http.statusCode, message: message)
     }
     return String(data: data, encoding: .utf8) ?? ""
@@ -186,10 +186,10 @@ actor APIClient {
   ) async throws -> T {
     let (data, http) = try await perform(method: method, path: path, query: query, body: body, bearerToken: bearerToken)
 
-    if !(200..<300).contains(http.statusCode) {
+    if !(200 ..< 300).contains(http.statusCode) {
       let message =
         (try? decoder.decode(APIErrorBody.self, from: data))?.error
-        ?? HTTPURLResponse.localizedString(forStatusCode: http.statusCode)
+          ?? HTTPURLResponse.localizedString(forStatusCode: http.statusCode)
       throw APIError(status: http.statusCode, message: message)
     }
 
@@ -241,7 +241,7 @@ private struct AnyEncodable: Encodable {
   private let encodeFunc: (Encoder) throws -> Void
 
   init(_ value: any Encodable) {
-    self.encodeFunc = value.encode
+    encodeFunc = value.encode
   }
 
   func encode(to encoder: Encoder) throws {

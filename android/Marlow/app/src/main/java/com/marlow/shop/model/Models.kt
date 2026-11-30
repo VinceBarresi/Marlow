@@ -4,12 +4,7 @@ import com.marlow.shop.BuildConfig
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class User(
-  val id: String,
-  val email: String,
-  val name: String,
-  val role: String,
-)
+data class User(val id: String, val email: String, val name: String, val role: String)
 
 @Serializable
 data class LoginRequest(val email: String, val password: String)
@@ -44,12 +39,7 @@ data class Product(
 }
 
 @Serializable
-data class ProductList(
-  val products: List<Product>,
-  val page: Int,
-  val pageSize: Int,
-  val total: Int,
-)
+data class ProductList(val products: List<Product>, val page: Int, val pageSize: Int, val total: Int)
 
 @Serializable
 data class ProductResponse(val product: Product)
@@ -71,10 +61,7 @@ data class CartItem(
 )
 
 @Serializable
-data class Cart(
-  val items: List<CartItem>,
-  val subtotalCents: Int,
-)
+data class Cart(val items: List<CartItem>, val subtotalCents: Int)
 
 @Serializable
 data class CartItemRequest(val sku: String, val quantity: Int)
@@ -83,12 +70,7 @@ data class CartItemRequest(val sku: String, val quantity: Int)
 data class CartItemResult(val ok: Boolean, val sku: String, val quantity: Int)
 
 @Serializable
-data class CardInput(
-  val number: String,
-  val expMonth: Int,
-  val expYear: Int,
-  val cvc: String,
-)
+data class CardInput(val number: String, val expMonth: Int, val expYear: Int, val cvc: String)
 
 @Serializable
 data class PaymentCard(
@@ -100,10 +82,7 @@ data class PaymentCard(
 )
 
 @Serializable
-data class PaymentMethod(
-  val id: String,
-  val card: PaymentCard,
-)
+data class PaymentMethod(val id: String, val card: PaymentCard)
 
 @Serializable
 data class PaymentMethodsResponse(val paymentMethods: List<PaymentMethod>)
@@ -155,12 +134,7 @@ data class OrderSummary(
 )
 
 @Serializable
-data class OrderList(
-  val orders: List<OrderSummary>,
-  val page: Int,
-  val pageSize: Int,
-  val total: Int,
-)
+data class OrderList(val orders: List<OrderSummary>, val page: Int, val pageSize: Int, val total: Int)
 
 @Serializable
 data class ShipTo(
@@ -182,20 +156,10 @@ data class OrderLine(
 )
 
 @Serializable
-data class OrderEvent(
-  val status: String,
-  val note: String,
-  val createdAt: String,
-  val actorEmail: String? = null,
-)
+data class OrderEvent(val status: String, val note: String, val createdAt: String, val actorEmail: String? = null)
 
 @Serializable
-data class TrackingScan(
-  val status: String,
-  val location: String,
-  val message: String,
-  val happenedAt: String,
-)
+data class TrackingScan(val status: String, val location: String, val message: String, val happenedAt: String)
 
 @Serializable
 data class Shipment(
@@ -222,11 +186,7 @@ data class TrackingInfo(
 )
 
 @Serializable
-data class ShippingAccessToken(
-  val accessToken: String,
-  val tokenType: String,
-  val expiresIn: Int,
-)
+data class ShippingAccessToken(val accessToken: String, val tokenType: String, val expiresIn: Int)
 
 @Serializable
 data class TrackingResponse(val tracking: TrackingInfo)
@@ -248,25 +208,13 @@ data class OrderDetail(
 )
 
 @Serializable
-data class SaleWindow(
-  val active: Boolean,
-  val endsAt: String,
-  val label: String,
-)
+data class SaleWindow(val active: Boolean, val endsAt: String, val label: String)
 
 @Serializable
-data class WishlistItem(
-  val sku: String,
-  val name: String,
-  val priceCents: Int,
-  val available: Int,
-)
+data class WishlistItem(val sku: String, val name: String, val priceCents: Int, val available: Int)
 
 @Serializable
-data class WishlistResponse(
-  val items: List<WishlistItem>,
-  val total: Int,
-)
+data class WishlistResponse(val items: List<WishlistItem>, val total: Int)
 
 @Serializable
 data class WishlistSkuRequest(val sku: String)

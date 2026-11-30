@@ -4,6 +4,36 @@ on:
   push:
 
 jobs:
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    outputs:
+      typescript: ${{ steps.filter.outputs.typescript }}
+      ios: ${{ steps.filter.outputs.ios }}
+      android: ${{ steps.filter.outputs.android }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed paths
+        id: filter
+        run: |
+          set -euo pipefail
+          before="${{ github.event.before }}"
+          zero="0000000000000000000000000000000000000000"
+          if [ -z "${before}" ] || [ "${before}" = "${zero}" ] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin main
+            base="$(git merge-base HEAD origin/main)"
+          else
+            base="${before}"
+          fi
+          git diff --name-only "${base}" HEAD | tee /tmp/changed-paths
+          echo "Changed files:"
+          cat /tmp/changed-paths
+          bash scripts/ci-changed-paths.sh < /tmp/changed-paths >> "${GITHUB_OUTPUT}"
+
   unit-tests:
     name: Unit tests
     runs-on: ubuntu-latest
@@ -39,6 +69,8 @@ jobs:
 
   prettier:
     name: Prettier
+    needs: changes
+    if: needs.changes.outputs.typescript == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -60,6 +92,8 @@ jobs:
 
   eslint:
     name: ESLint
+    needs: changes
+    if: needs.changes.outputs.typescript == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -78,6 +112,30 @@ jobs:
 
       - name: ESLint
         run: npm run lint
+
+  swiftformat:
+    name: SwiftFormat
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: SwiftFormat
+        run: bash scripts/swiftformat.sh --lint ios
+
+  ktlint:
+    name: ktlint
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: ktlint
+        run: bash scripts/ktlint.sh
 
   cypress:
     name: Cypress

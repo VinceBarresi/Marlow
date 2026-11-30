@@ -30,6 +30,15 @@ Boot an AVD (Device Manager, or `emulator -avd <name>`), then confirm `adb devic
 
 Compose controls use `Modifier.a11y("…")` with the same ids as iOS `.accessibilityIdentifier` / web `data-testid` (e.g. `login-email`, `shop-search`, `tab-account`) so Appium `$("~id")` selectors stay shared.
 
+## Format
+
+From the repo root. ktlint 1.5.0 (`.editorconfig` keeps the 2-space indent):
+
+```bash
+npm run format:android
+npm run format:android:check
+```
+
 ## Appium
 
 From the repo root, with the API and emulator up:

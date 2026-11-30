@@ -35,10 +35,6 @@ import com.marlow.shop.model.User
 import com.marlow.shop.model.WishlistOk
 import com.marlow.shop.model.WishlistResponse
 import com.marlow.shop.model.WishlistSkuRequest
-import java.net.CookieManager
-import java.net.CookiePolicy
-import java.net.URI
-import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -48,22 +44,28 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.net.CookieManager
+import java.net.CookiePolicy
+import java.net.URI
+import java.net.URLEncoder
 
-class ApiClient(
-  private val baseUrl: String = AppConfig.apiBaseUrl,
-) {
-  private val json = Json {
-    ignoreUnknownKeys = true
-    encodeDefaults = true
-  }
+class ApiClient(private val baseUrl: String = AppConfig.apiBaseUrl) {
+  private val json =
+    Json {
+      ignoreUnknownKeys = true
+      encodeDefaults = true
+    }
 
-  private val cookieManager = CookieManager().apply {
-    setCookiePolicy(CookiePolicy.ACCEPT_ALL)
-  }
+  private val cookieManager =
+    CookieManager().apply {
+      setCookiePolicy(CookiePolicy.ACCEPT_ALL)
+    }
 
-  private val http = OkHttpClient.Builder()
-    .cookieJar(JavaNetCookieJar(cookieManager))
-    .build()
+  private val http =
+    OkHttpClient
+      .Builder()
+      .cookieJar(JavaNetCookieJar(cookieManager))
+      .build()
 
   private val jsonMedia = "application/json; charset=utf-8".toMediaType()
 
@@ -78,19 +80,18 @@ class ApiClient(
   suspend fun me(): User = decodeGet<MeResponse>("/api/me").user
 
   suspend fun products(q: String? = null, page: Int = 1, pageSize: Int = 24): ProductList {
-    val query = buildList {
-      add("page" to page.toString())
-      add("pageSize" to pageSize.toString())
-      if (!q.isNullOrBlank()) add("q" to q)
-    }
+    val query =
+      buildList {
+        add("page" to page.toString())
+        add("pageSize" to pageSize.toString())
+        if (!q.isNullOrBlank()) add("q" to q)
+      }
     return decodeGet<ProductList>("/api/products", query)
   }
 
-  suspend fun product(sku: String): Product =
-    decodeGet<ProductResponse>("/api/products/${enc(sku)}").product
+  suspend fun product(sku: String): Product = decodeGet<ProductResponse>("/api/products/${enc(sku)}").product
 
-  suspend fun categories(): List<Category> =
-    decodeGet<CategoryList>("/api/categories").categories
+  suspend fun categories(): List<Category> = decodeGet<CategoryList>("/api/categories").categories
 
   suspend fun cart(): Cart = decodeGet<Cart>("/api/cart")
 
@@ -138,25 +139,22 @@ class ApiClient(
     return decodeGet<OrderList>("/api/orders", query)
   }
 
-  suspend fun order(number: String): OrderDetail =
-    decodeGet<OrderDetailResponse>("/api/orders/${enc(number)}").order
+  suspend fun order(number: String): OrderDetail = decodeGet<OrderDetailResponse>("/api/orders/${enc(number)}").order
 
   suspend fun shippingAccessToken(): ShippingAccessToken =
     decodePostEmptyTyped<ShippingAccessToken>("/api/shipping/access-token")
 
-  suspend fun tracking(trackingNumber: String, bearerToken: String): TrackingInfo =
-    decodeGet<TrackingResponse>(
-      "/api/tracking/${enc(trackingNumber)}",
-      bearerToken = bearerToken,
-    ).tracking
+  suspend fun tracking(trackingNumber: String, bearerToken: String): TrackingInfo = decodeGet<TrackingResponse>(
+    "/api/tracking/${enc(trackingNumber)}",
+    bearerToken = bearerToken,
+  ).tracking
 
   fun clearCookies() {
     val store = cookieManager.cookieStore
     store.cookies.toList().forEach { store.remove(URI.create(baseUrl), it) }
   }
 
-  private fun enc(value: String): String =
-    URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
+  private fun enc(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name()).replace("+", "%20")
 
   private suspend inline fun <reified T> decodeGet(
     path: String,
@@ -209,20 +207,22 @@ class ApiClient(
     query: List<Pair<String, String>>,
     bearerToken: String?,
   ): String {
-    val qs = if (query.isEmpty()) {
-      ""
-    } else {
-      query.joinToString("&", prefix = "?") { (k, v) -> "${enc(k)}=${enc(v)}" }
-    }
+    val qs =
+      if (query.isEmpty()) {
+        ""
+      } else {
+        query.joinToString("&", prefix = "?") { (k, v) -> "${enc(k)}=${enc(v)}" }
+      }
     val builder = Request.Builder().url("$baseUrl$path$qs")
     if (bearerToken != null) {
       builder.header("Authorization", "Bearer $bearerToken")
     }
-    val reqBody = when {
-      bodyJson != null -> bodyJson.toRequestBody(jsonMedia)
-      method == "POST" || method == "PUT" || method == "DELETE" -> ByteArray(0).toRequestBody(null)
-      else -> null
-    }
+    val reqBody =
+      when {
+        bodyJson != null -> bodyJson.toRequestBody(jsonMedia)
+        method == "POST" || method == "PUT" || method == "DELETE" -> ByteArray(0).toRequestBody(null)
+        else -> null
+      }
     if (bodyJson != null) {
       builder.header("Content-Type", "application/json")
     }
@@ -230,9 +230,10 @@ class ApiClient(
     return http.newCall(builder.build()).execute().use { response ->
       val text = response.body?.string().orEmpty()
       if (!response.isSuccessful) {
-        val message = runCatching {
-          json.decodeFromString<APIErrorBody>(text).error
-        }.getOrNull() ?: response.message.ifBlank { "HTTP ${response.code}" }
+        val message =
+          runCatching {
+            json.decodeFromString<APIErrorBody>(text).error
+          }.getOrNull() ?: response.message.ifBlank { "HTTP ${response.code}" }
         throw ApiError(response.code, message ?: "HTTP ${response.code}")
       }
       text

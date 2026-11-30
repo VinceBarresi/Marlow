@@ -14,6 +14,7 @@ cypress/downloads
 coverage
 .e2e-logs
 .appium
+.tools
 ios/Marlow/build
 android/Marlow/.gradle
 android/Marlow/build
