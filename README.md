@@ -27,6 +27,14 @@ That starts Postgres, Redis, and all seven apps. The first time the database has
 
 Open the shop at [http://localhost:5173](http://localhost:5173). Use `localhost`, not `127.0.0.1`.
 
+**Observability (optional)** — Prometheus + Grafana OSS scrape the gateway at `/metrics`:
+
+```bash
+npm run observability:up
+```
+
+Grafana: [http://localhost:3000](http://localhost:3000) (`admin` / `datalab`). Details: [observability/README.md](observability/README.md).
+
 Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is set in `web/.env`. Copy `web/.env.example`. Without a key, the list still shows every store on one map and each store page embeds a Google map.
 
 ### One piece at a time
