@@ -9,7 +9,7 @@ describe("gift receipt e2e", () => {
       const product = (response.body.products as { sku: string; available: number }[]).find(
         (row) => row.available > 0,
       );
-      expect(product).to.exist;
+      expect(product).to.not.equal(undefined);
       cy.request("PUT", "/api/cart/items", { sku: product!.sku, quantity: 1 });
       checkoutPage.visit();
       checkoutPage.fillGiftMessage("With love");
@@ -19,7 +19,9 @@ describe("gift receipt e2e", () => {
         const number = path.split("/")[2];
         orderPage.visit(number);
         orderPage.expectGiftMessage("With love");
-        cy.get('[data-testid="order-download-receipt"]').should("have.attr", "href").and("include", "/receipt");
+        cy.get('[data-testid="order-download-receipt"]')
+          .should("have.attr", "href")
+          .and("include", "/receipt");
       });
     });
   });

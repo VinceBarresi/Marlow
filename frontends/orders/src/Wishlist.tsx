@@ -64,7 +64,10 @@ export function WishlistPage() {
         </p>
       ) : null}
       {items.length === 0 ? (
-        <Empty message="Your wishlist is empty. Browse the shop and save a product." testId="wishlist-empty" />
+        <Empty
+          message="Your wishlist is empty. Browse the shop and save a product."
+          testId="wishlist-empty"
+        />
       ) : (
         <ul className="list" data-testid="wishlist-list">
           {items.map((item) => (

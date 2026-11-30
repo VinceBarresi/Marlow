@@ -38,7 +38,10 @@ describe("Marlow wishlist", () => {
       await expect(confirm).toBeDisplayed();
       await confirm.click();
       await driver.waitUntil(
-        async () => !(await $(`~wishlist-item-${sku}`).isDisplayed().catch(() => false)),
+        async () =>
+          !(await $(`~wishlist-item-${sku}`)
+            .isDisplayed()
+            .catch(() => false)),
         { timeout: 10000, timeoutMsg: "wishlist item still visible after remove" },
       );
     } else {
@@ -48,7 +51,10 @@ describe("Marlow wishlist", () => {
       const sku = id.replace("wishlist-remove-", "");
       await wishlistScreen.removeItem(sku);
       await driver.waitUntil(
-        async () => !(await $(`~wishlist-item-${sku}`).isDisplayed().catch(() => false)),
+        async () =>
+          !(await $(`~wishlist-item-${sku}`)
+            .isDisplayed()
+            .catch(() => false)),
         { timeout: 10000, timeoutMsg: "wishlist item still visible after remove" },
       );
     }

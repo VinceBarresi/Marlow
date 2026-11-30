@@ -58,7 +58,8 @@ app.get("/api/sale", async () => {
     fromRedis ||
     process.env.MARLOW_SALE_ENDS_AT ||
     new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-  const label = (await redis.get("sale:label")) || process.env.MARLOW_SALE_LABEL || "Weekend flash sale";
+  const label =
+    (await redis.get("sale:label")) || process.env.MARLOW_SALE_LABEL || "Weekend flash sale";
   const active = Date.parse(endsAt) > Date.now();
   return { active, endsAt, label };
 });

@@ -2,7 +2,6 @@
 
 Every listed method is `covered` (with spec pointer) or `skipped(reason)`. Remaining `pending` entries still need a catalog example.
 
-
 ## APIRequest
 
 - `APIRequest.newContext` — covered → `harness`

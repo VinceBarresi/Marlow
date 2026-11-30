@@ -37,7 +37,6 @@ test.describe("remaining catalog methods", () => {
     await download.cancel();
   });
 
-
   test("Tracing chunks / HAR + Selectors.setTestIdAttribute + screenshots", async ({
     browser,
     page,
@@ -71,12 +70,14 @@ test.describe("remaining catalog methods", () => {
     await p.goto("/login");
     await tracing.groupEnd();
     await tracing.stopChunk({ path: "test-results/api-catalog-chunk.zip" });
-    if (typeof (tracing as { startHar?: Function }).startHar === "function") {
+    const tracingHar = tracing as {
+      startHar?: (path: string) => Promise<void>;
+      stopHar?: () => Promise<void>;
+    };
+    if (typeof tracingHar.startHar === "function" && typeof tracingHar.stopHar === "function") {
       try {
-        await (tracing as { startHar: (path: string) => Promise<void> }).startHar(
-          "test-results/api-catalog.har",
-        );
-        await (tracing as { stopHar: () => Promise<void> }).stopHar();
+        await tracingHar.startHar("test-results/api-catalog.har");
+        await tracingHar.stopHar();
       } catch (err) {
         test.info().annotations.push({
           type: "note",
@@ -87,4 +88,3 @@ test.describe("remaining catalog methods", () => {
     await context.close();
   });
 });
-

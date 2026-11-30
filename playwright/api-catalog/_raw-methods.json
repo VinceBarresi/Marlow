@@ -1,7 +1,5 @@
 {
-  "APIRequest": [
-    "newContext"
-  ],
+  "APIRequest": ["newContext"],
   "APIRequestContext": [
     "addCookies",
     "clearCookies",
@@ -131,27 +129,9 @@
     "setFixedTime",
     "setSystemTime"
   ],
-  "ConsoleMessage": [
-    "args",
-    "location",
-    "page",
-    "text",
-    "timestamp",
-    "worker"
-  ],
-  "Coverage": [
-    "startCSSCoverage",
-    "startJSCoverage",
-    "stopCSSCoverage",
-    "stopJSCoverage"
-  ],
-  "Dialog": [
-    "accept",
-    "defaultValue",
-    "dismiss",
-    "message",
-    "page"
-  ],
+  "ConsoleMessage": ["args", "location", "page", "text", "timestamp", "worker"],
+  "Coverage": ["startCSSCoverage", "startJSCoverage", "stopCSSCoverage", "stopJSCoverage"],
+  "Dialog": ["accept", "defaultValue", "dismiss", "message", "page"],
   "Download": [
     "cancel",
     "createReadStream",
@@ -197,12 +177,7 @@
     "waitForElementState",
     "waitForSelector"
   ],
-  "FileChooser": [
-    "element",
-    "isMultiple",
-    "page",
-    "setFiles"
-  ],
+  "FileChooser": ["element", "isMultiple", "page", "setFiles"],
   "Frame": [
     "addScriptTag",
     "addStyleTag",
@@ -284,12 +259,7 @@
     "getProperty",
     "jsonValue"
   ],
-  "Keyboard": [
-    "down",
-    "insertText",
-    "press",
-    "up"
-  ],
+  "Keyboard": ["down", "insertText", "press", "up"],
   "Locator": [
     "all",
     "allInnerTexts",
@@ -363,14 +333,7 @@
     "waitForFunction",
     "within"
   ],
-  "Mouse": [
-    "click",
-    "dblclick",
-    "down",
-    "move",
-    "up",
-    "wheel"
-  ],
+  "Mouse": ["click", "dblclick", "down", "move", "up", "wheel"],
   "Page": [
     "addInitScript",
     "addListener",
@@ -519,21 +482,9 @@
     "text",
     "url"
   ],
-  "Route": [
-    "abort",
-    "continue",
-    "fallback",
-    "fetch",
-    "fulfill",
-    "request"
-  ],
-  "Selectors": [
-    "register",
-    "setTestIdAttribute"
-  ],
-  "Touchscreen": [
-    "tap"
-  ],
+  "Route": ["abort", "continue", "fallback", "fetch", "fulfill", "request"],
+  "Selectors": ["register", "setTestIdAttribute"],
+  "Touchscreen": ["tap"],
   "Tracing": [
     "group",
     "groupEnd",
@@ -544,11 +495,7 @@
     "stopChunk",
     "stopHar"
   ],
-  "Video": [
-    "delete",
-    "path",
-    "saveAs"
-  ],
+  "Video": ["delete", "path", "saveAs"],
   "WebSocket": [
     "addListener",
     "isClosed",
@@ -582,13 +529,8 @@
     "start",
     "stop"
   ],
-  "Logger": [
-    "isEnabled",
-    "log"
-  ],
-  "APIResponseAssertions": [
-    "toBeOK"
-  ],
+  "Logger": ["isEnabled", "log"],
+  "APIResponseAssertions": ["toBeOK"],
   "GenericAssertions": [
     "toBe",
     "toBeCloseTo",
@@ -643,19 +585,7 @@
     "toHaveValues",
     "toMatchAriaSnapshot"
   ],
-  "PageAssertions": [
-    "toHaveScreenshot",
-    "toHaveTitle",
-    "toHaveURL",
-    "toMatchAriaSnapshot"
-  ],
-  "SnapshotAssertions": [
-    "toMatchSnapshot"
-  ],
-  "PlaywrightAssertions": [
-    "configure",
-    "extend",
-    "soft",
-    "poll"
-  ]
+  "PageAssertions": ["toHaveScreenshot", "toHaveTitle", "toHaveURL", "toMatchAriaSnapshot"],
+  "SnapshotAssertions": ["toMatchSnapshot"],
+  "PlaywrightAssertions": ["configure", "extend", "soft", "poll"]
 }

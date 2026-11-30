@@ -10,7 +10,9 @@ test.describe("gift message + receipt (Keyboard / Download / APIResponse)", () =
     await loginPage(page);
     const sku = await firstInStockSku(page.request);
     // Shared seed customer cart — set immediately before submit to avoid parallel races.
-    expect((await page.request.put("/api/cart/items", { data: { sku, quantity: 1 } })).ok()).toBeTruthy();
+    expect(
+      (await page.request.put("/api/cart/items", { data: { sku, quantity: 1 } })).ok(),
+    ).toBeTruthy();
 
     await page.goto("/checkout");
     await expect(page.getByTestId("checkout-title")).toBeVisible({ timeout: 15_000 });
@@ -19,7 +21,9 @@ test.describe("gift message + receipt (Keyboard / Download / APIResponse)", () =
     await page.keyboard.type("Happy birthday from Marlow");
     await expect(gift).toHaveValue(/Happy birthday/);
 
-    expect((await page.request.put("/api/cart/items", { data: { sku, quantity: 1 } })).ok()).toBeTruthy();
+    expect(
+      (await page.request.put("/api/cart/items", { data: { sku, quantity: 1 } })).ok(),
+    ).toBeTruthy();
     const checkoutResponse = page.waitForResponse(
       (res) => res.url().includes("/api/checkout") && res.request().method() === "POST",
     );
@@ -53,7 +57,6 @@ test.describe("gift message + receipt (Keyboard / Download / APIResponse)", () =
     expect(receipt.headers()["content-disposition"]).toMatch(/attachment/);
     expect(await receipt.text()).toMatch(/Marlow receipt|Gift message/i);
   });
-
 
   test("API checkout with giftMessage", async ({ request }) => {
     await request.post("/api/login", {

@@ -8,7 +8,7 @@ describe("wishlist e2e", () => {
       const product = (response.body.products as { sku: string; available: number }[]).find(
         (row) => row.available > 0,
       );
-      expect(product).to.exist;
+      expect(product).to.not.equal(undefined);
       const sku = product!.sku;
 
       cy.visit(`/products/${sku}`);

@@ -8,10 +8,20 @@ export async function swipeUp(times = 1) {
         id: "finger1",
         parameters: { pointerType: "touch" },
         actions: [
-          { type: "pointerMove", duration: 0, x: Math.floor(width / 2), y: Math.floor(height * 0.75) },
+          {
+            type: "pointerMove",
+            duration: 0,
+            x: Math.floor(width / 2),
+            y: Math.floor(height * 0.75),
+          },
           { type: "pointerDown", button: 0 },
           { type: "pause", duration: 100 },
-          { type: "pointerMove", duration: 400, x: Math.floor(width / 2), y: Math.floor(height * 0.25) },
+          {
+            type: "pointerMove",
+            duration: 400,
+            x: Math.floor(width / 2),
+            y: Math.floor(height * 0.25),
+          },
           { type: "pointerUp", button: 0 },
         ],
       },

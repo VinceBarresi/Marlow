@@ -12,7 +12,7 @@ describe("gift message + receipt API", () => {
       const product = (products.body.products as { sku: string; available: number }[]).find(
         (row) => row.available > 0,
       );
-      expect(product).to.exist;
+      expect(product).to.not.equal(undefined);
       cy.request("PUT", "/api/cart/items", { sku: product!.sku, quantity: 1 });
       cy.request("POST", "/api/checkout", {
         fulfillment: "ship",
