@@ -7,3 +7,6 @@ package-lock.json
 .appium
 ios/Marlow/build
 **/*.xcassets/**
+# Postman local workspace (VS Code / Cursor extension) owns YAML layout
+postman/**/*.yaml
+.postman/**

@@ -21,3 +21,4 @@ android/Marlow/app/build
 android/Marlow/local.properties
 **/xcuserdata/
 .DS_Store
+.postman/
