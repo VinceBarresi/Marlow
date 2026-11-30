@@ -37,7 +37,8 @@ fun LoginScreen() {
   var errorMessage by remember { mutableStateOf<String?>(null) }
 
   Column(
-    modifier = Modifier
+    modifier =
+    Modifier
       .fillMaxSize()
       .padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),

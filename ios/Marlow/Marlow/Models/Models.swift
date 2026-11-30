@@ -25,7 +25,10 @@ struct LogoutResponse: Decodable, Sendable {
 }
 
 struct Product: Codable, Identifiable, Equatable, Sendable {
-  var id: String { sku }
+  var id: String {
+    sku
+  }
+
   let sku: String
   let name: String
   let category: String
@@ -58,7 +61,10 @@ struct ProductResponse: Decodable, Sendable {
 }
 
 struct Category: Codable, Identifiable, Equatable, Sendable {
-  var id: String { category }
+  var id: String {
+    category
+  }
+
   let category: String
   let products: Int
 }
@@ -68,7 +74,10 @@ struct CategoryList: Decodable, Sendable {
 }
 
 struct CartItem: Codable, Identifiable, Equatable, Sendable {
-  var id: String { sku }
+  var id: String {
+    sku
+  }
+
   let sku: String
   let name: String
   let priceCents: Int
@@ -146,7 +155,7 @@ struct CheckoutRequest: Encodable, Sendable {
     saveCard: Bool? = nil,
     giftMessage: String? = nil
   ) {
-    self.fulfillment = "ship"
+    fulfillment = "ship"
     self.shipName = shipName
     self.shipLine1 = shipLine1
     self.shipCity = shipCity
@@ -174,7 +183,10 @@ struct CheckoutResponse: Decodable, Sendable {
 }
 
 struct OrderSummary: Codable, Identifiable, Equatable, Sendable {
-  var id: String { number }
+  var id: String {
+    number
+  }
+
   let number: String
   let status: String
   let placedAt: String
@@ -202,7 +214,10 @@ struct ShipTo: Codable, Equatable, Sendable {
 }
 
 struct OrderLine: Codable, Identifiable, Equatable, Sendable {
-  var id: String { sku }
+  var id: String {
+    sku
+  }
+
   let sku: String
   let name: String
   let quantity: Int
@@ -211,7 +226,10 @@ struct OrderLine: Codable, Identifiable, Equatable, Sendable {
 }
 
 struct OrderEvent: Codable, Identifiable, Equatable, Sendable {
-  var id: String { "\(status)-\(createdAt)-\(note)" }
+  var id: String {
+    "\(status)-\(createdAt)-\(note)"
+  }
+
   let status: String
   let note: String
   let createdAt: String
@@ -219,7 +237,10 @@ struct OrderEvent: Codable, Identifiable, Equatable, Sendable {
 }
 
 struct TrackingScan: Codable, Equatable, Identifiable, Sendable {
-  var id: String { "\(status)-\(happenedAt)-\(message)" }
+  var id: String {
+    "\(status)-\(happenedAt)-\(message)"
+  }
+
   let status: String
   let location: String
   let message: String
@@ -280,7 +301,10 @@ struct SaleWindow: Codable, Equatable, Sendable {
 }
 
 struct WishlistItem: Codable, Identifiable, Equatable, Sendable {
-  var id: String { sku }
+  var id: String {
+    sku
+  }
+
   let sku: String
   let name: String
   let priceCents: Int

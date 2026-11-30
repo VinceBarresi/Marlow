@@ -14,7 +14,7 @@ struct WishlistView: View {
           .accessibilityIdentifier("wishlist-error")
       }
 
-      if !isLoading && items.isEmpty {
+      if !isLoading, items.isEmpty {
         ContentUnavailableView(
           "Your wishlist is empty",
           systemImage: "heart",
@@ -63,7 +63,11 @@ struct WishlistView: View {
       "Remove from wishlist?",
       isPresented: Binding(
         get: { pendingRemoveSku != nil },
-        set: { if !$0 { pendingRemoveSku = nil } }
+        set: {
+          if !$0 {
+            pendingRemoveSku = nil
+          }
+        }
       ),
       titleVisibility: .visible
     ) {

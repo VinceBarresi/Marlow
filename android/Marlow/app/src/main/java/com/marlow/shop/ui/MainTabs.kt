@@ -56,7 +56,8 @@ fun MainTabs() {
             },
             icon = {
               Icon(
-                imageVector = when (tab) {
+                imageVector =
+                when (tab) {
                   Tab.Shop -> Icons.Outlined.ShoppingBag
                   Tab.Wishlist -> Icons.Outlined.FavoriteBorder
                   Tab.Cart -> Icons.Outlined.ShoppingCart

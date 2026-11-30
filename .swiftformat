@@ -1,0 +1,15 @@
+--swiftversion 5.9
+--indent 2
+--allman false
+--commas inline
+--semicolons inline
+--trimwhitespace always
+--voidtype void
+--self remove
+--importgrouping testable-bottom
+--stripunusedargs closure-only
+--wraparguments preserve
+--wrapparameters preserve
+--wrapcollections preserve
+--maxwidth 120
+--header ignore

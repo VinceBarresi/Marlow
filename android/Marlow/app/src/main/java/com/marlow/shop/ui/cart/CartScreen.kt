@@ -78,12 +78,14 @@ private fun CartContent(onCheckout: () -> Unit) {
   Column(Modifier.fillMaxSize()) {
     TopAppBar(title = { Text("Cart") })
     when {
-      isLoading && cart == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
-      }
-      cart?.items?.isEmpty() == true -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Your cart is empty", modifier = Modifier.a11y("cart-empty"))
-      }
+      isLoading && cart == null ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
+      cart?.items?.isEmpty() == true ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          Text("Your cart is empty", modifier = Modifier.a11y("cart-empty"))
+        }
       cart != null -> {
         val c = cart!!
         LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -110,7 +112,11 @@ private fun CartContent(onCheckout: () -> Unit) {
           item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
               Text("Subtotal")
-              Text(Money.format(c.subtotalCents), style = MaterialTheme.typography.titleMedium, modifier = Modifier.a11y("cart-subtotal"))
+              Text(
+                Money.format(c.subtotalCents),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.a11y("cart-subtotal"),
+              )
             }
           }
           errorMessage?.let {

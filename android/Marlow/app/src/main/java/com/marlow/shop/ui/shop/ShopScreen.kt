@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -30,10 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import com.marlow.shop.LocalSession
 import com.marlow.shop.api.ApiError
 import com.marlow.shop.model.Product
@@ -41,8 +41,8 @@ import com.marlow.shop.model.SaleWindow
 import com.marlow.shop.ui.product.ProductScreen
 import com.marlow.shop.util.Money
 import com.marlow.shop.util.a11y
-import java.time.Instant
 import kotlinx.coroutines.delay
+import java.time.Instant
 
 @Composable
 fun ShopScreen() {
@@ -148,7 +148,8 @@ private fun ShopList(onOpen: (String) -> Unit) {
       onValueChange = { query = it },
       placeholder = { Text("Search products") },
       singleLine = true,
-      modifier = Modifier
+      modifier =
+      Modifier
         .fillMaxWidth()
         .padding(horizontal = 16.dp)
         .a11y("shop-search"),
@@ -174,7 +175,8 @@ private fun ShopList(onOpen: (String) -> Unit) {
             }
             items(products, key = { it.sku }) { product ->
               Row(
-                modifier = Modifier
+                modifier =
+                Modifier
                   .fillMaxWidth()
                   .clickable { onOpen(product.sku) }
                   .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -186,19 +188,24 @@ private fun ShopList(onOpen: (String) -> Unit) {
                     model = url,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                       .size(width = 64.dp, height = 48.dp)
                       .clip(RoundedCornerShape(6.dp))
                       .a11y("product-image-${product.sku}"),
                   )
                 }
                 Column(Modifier.weight(1f)) {
-                Text(product.name, style = MaterialTheme.typography.titleMedium)
-                Text(product.category, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                  Text(Money.format(product.priceCents))
-                  Text("${product.available} available", style = MaterialTheme.typography.labelSmall)
-                }
+                  Text(product.name, style = MaterialTheme.typography.titleMedium)
+                  Text(
+                    product.category,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                  Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(Money.format(product.priceCents))
+                    Text("${product.available} available", style = MaterialTheme.typography.labelSmall)
+                  }
                 }
               }
             }

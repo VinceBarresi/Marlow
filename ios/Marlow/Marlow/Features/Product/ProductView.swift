@@ -23,7 +23,7 @@ struct ProductView: View {
             if let url = product.absoluteImageURL {
               AsyncImage(url: url) { phase in
                 switch phase {
-                case .success(let image):
+                case let .success(image):
                   image
                     .resizable()
                     .scaledToFit()
@@ -49,7 +49,7 @@ struct ProductView: View {
           }
 
           Section("Add to cart") {
-            Stepper("Quantity: \(quantity)", value: $quantity, in: 1...max(1, product.available))
+            Stepper("Quantity: \(quantity)", value: $quantity, in: 1 ... max(1, product.available))
               .accessibilityIdentifier("product-qty")
             Button {
               Task { await addToCart() }

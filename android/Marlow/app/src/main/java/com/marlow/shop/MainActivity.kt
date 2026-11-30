@@ -15,9 +15,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.marlow.shop.ui.RootScreen
 
-val LocalSession = staticCompositionLocalOf<SessionStore> {
-  error("SessionStore not provided")
-}
+val LocalSession =
+  staticCompositionLocalOf<SessionStore> {
+    error("SessionStore not provided")
+  }
 
 class MainActivity : ComponentActivity() {
   @OptIn(ExperimentalComposeUiApi::class)
@@ -30,7 +31,8 @@ class MainActivity : ComponentActivity() {
       CompositionLocalProvider(LocalSession provides session) {
         MaterialTheme {
           Surface(
-            modifier = Modifier
+            modifier =
+            Modifier
               .fillMaxSize()
               .semantics { testTagsAsResourceId = true },
           ) {

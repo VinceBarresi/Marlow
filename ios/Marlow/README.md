@@ -36,6 +36,15 @@ Default login fields use the seeded customer:
 
 `Info.plist` sets `NSAllowsLocalNetworking` so cleartext HTTP to localhost works in development.
 
+## Format
+
+From the repo root. SwiftFormat 0.64.7 (`.swiftformat`):
+
+```bash
+npm run format:ios
+npm run format:ios:check
+```
+
 ## Appium (Simulator)
 
 From the repo root, with the API running (`npm run dev`) and Xcode available:

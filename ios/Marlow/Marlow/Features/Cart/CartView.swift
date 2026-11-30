@@ -7,7 +7,7 @@ struct CartView: View {
 
   var body: some View {
     Group {
-      if isLoading && cart == nil {
+      if isLoading, cart == nil {
         ProgressView()
       } else if let cart, cart.items.isEmpty {
         ContentUnavailableView(
@@ -64,7 +64,11 @@ struct CartView: View {
           }
         }
       } else if let errorMessage {
-        ContentUnavailableView("Could not load cart", systemImage: "exclamationmark.triangle", description: Text(errorMessage))
+        ContentUnavailableView(
+          "Could not load cart",
+          systemImage: "exclamationmark.triangle",
+          description: Text(errorMessage)
+        )
       }
     }
     .navigationTitle("Cart")

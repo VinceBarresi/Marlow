@@ -83,56 +83,60 @@ private fun WishlistList(onOpen: (String) -> Unit) {
     TopAppBar(title = { Text("Wishlist", modifier = Modifier.a11y("wishlist-title")) })
     Box(Modifier.fillMaxSize()) {
       when {
-        isLoading -> CircularProgressIndicator(
-          Modifier.align(Alignment.Center).a11y("wishlist-loading"),
-        )
-        items.isEmpty() -> Text(
-          "Your wishlist is empty. Browse the shop and save a product.",
-          modifier = Modifier
-            .align(Alignment.Center)
-            .padding(24.dp)
-            .a11y("wishlist-empty"),
-        )
-        else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          errorMessage?.let {
-            item {
-              Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(16.dp).a11y("wishlist-error"),
-              )
-            }
-          }
-          items(items, key = { it.sku }) { item ->
-            Row(
-              Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .a11y("wishlist-item-${item.sku}"),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Column(
-                Modifier
-                  .weight(1f)
-                  .clickable { onOpen(item.sku) }
-                  .a11y("wishlist-link-${item.sku}"),
-              ) {
-                Text(item.name, style = MaterialTheme.typography.titleMedium)
+        isLoading ->
+          CircularProgressIndicator(
+            Modifier.align(Alignment.Center).a11y("wishlist-loading"),
+          )
+        items.isEmpty() ->
+          Text(
+            "Your wishlist is empty. Browse the shop and save a product.",
+            modifier =
+            Modifier
+              .align(Alignment.Center)
+              .padding(24.dp)
+              .a11y("wishlist-empty"),
+          )
+        else ->
+          LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            errorMessage?.let {
+              item {
                 Text(
-                  "${item.sku} · ${Money.format(item.priceCents)}",
-                  style = MaterialTheme.typography.bodySmall,
+                  it,
+                  color = MaterialTheme.colorScheme.error,
+                  modifier = Modifier.padding(16.dp).a11y("wishlist-error"),
                 )
               }
-              Button(
-                onClick = { pendingRemove = item.sku },
-                modifier = Modifier.a11y("wishlist-remove-${item.sku}"),
+            }
+            items(items, key = { it.sku }) { item ->
+              Row(
+                Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 16.dp, vertical = 12.dp)
+                  .a11y("wishlist-item-${item.sku}"),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
               ) {
-                Text("Remove")
+                Column(
+                  Modifier
+                    .weight(1f)
+                    .clickable { onOpen(item.sku) }
+                    .a11y("wishlist-link-${item.sku}"),
+                ) {
+                  Text(item.name, style = MaterialTheme.typography.titleMedium)
+                  Text(
+                    "${item.sku} · ${Money.format(item.priceCents)}",
+                    style = MaterialTheme.typography.bodySmall,
+                  )
+                }
+                Button(
+                  onClick = { pendingRemove = item.sku },
+                  modifier = Modifier.a11y("wishlist-remove-${item.sku}"),
+                ) {
+                  Text("Remove")
+                }
               }
             }
           }
-        }
       }
     }
   }

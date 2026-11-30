@@ -84,9 +84,10 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
       },
     )
     when {
-      isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
-      }
+      isLoading ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          CircularProgressIndicator()
+        }
       product != null -> {
         val p = product!!
         val maxQty = max(1, p.available)
@@ -105,7 +106,11 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
           Text(p.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11y("product-name"))
           Text(p.category, color = MaterialTheme.colorScheme.onSurfaceVariant)
           Text(p.description)
-          Text(Money.format(p.priceCents), style = MaterialTheme.typography.titleMedium, modifier = Modifier.a11y("product-price"))
+          Text(
+            Money.format(p.priceCents),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.a11y("product-price"),
+          )
           Text("${p.available} available")
           Text("Quantity: ${quantity.roundToInt()}", modifier = Modifier.a11y("product-qty"))
           Slider(
@@ -157,7 +162,8 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
                 }
               }
             },
-            modifier = Modifier
+            modifier =
+            Modifier
               .fillMaxWidth()
               .a11y(if (wishlisted) "product-wishlist-remove" else "product-wishlist-add"),
           ) {

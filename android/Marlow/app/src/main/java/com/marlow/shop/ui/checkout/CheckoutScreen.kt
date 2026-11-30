@@ -2,6 +2,7 @@ package com.marlow.shop.ui.checkout
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,7 +14,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -34,8 +34,8 @@ import com.marlow.shop.model.CheckoutRequest
 import com.marlow.shop.model.PaymentMethod
 import com.marlow.shop.util.Money
 import com.marlow.shop.util.a11y
-import java.util.Calendar
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,16 +76,30 @@ fun CheckoutScreen(onDone: () -> Unit) {
     ) {
       val order = placedOrder
       if (order != null) {
-        Text(order.number, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11y("checkout-order-number"))
+        Text(
+          order.number,
+          style = MaterialTheme.typography.headlineSmall,
+          modifier = Modifier.a11y("checkout-order-number"),
+        )
         Text(order.status)
         Text(Money.format(order.totalCents))
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().a11y("checkout-done")) { Text("Done") }
       } else {
-        OutlinedTextField(shipName, { shipName = it }, label = { Text("Name") }, modifier = Modifier.fillMaxWidth().a11y("checkout-name"))
-        OutlinedTextField(shipLine1, { shipLine1 = it }, label = { Text("Address") }, modifier = Modifier.fillMaxWidth().a11y("checkout-line1"))
-        OutlinedTextField(shipCity, { shipCity = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth().a11y("checkout-city"))
-        OutlinedTextField(shipRegion, { shipRegion = it }, label = { Text("State") }, modifier = Modifier.fillMaxWidth().a11y("checkout-region"))
-        OutlinedTextField(shipPostalCode, { shipPostalCode = it }, label = { Text("ZIP") }, modifier = Modifier.fillMaxWidth().a11y("checkout-postal"))
+        OutlinedTextField(shipName, {
+          shipName = it
+        }, label = { Text("Name") }, modifier = Modifier.fillMaxWidth().a11y("checkout-name"))
+        OutlinedTextField(shipLine1, {
+          shipLine1 = it
+        }, label = { Text("Address") }, modifier = Modifier.fillMaxWidth().a11y("checkout-line1"))
+        OutlinedTextField(shipCity, {
+          shipCity = it
+        }, label = { Text("City") }, modifier = Modifier.fillMaxWidth().a11y("checkout-city"))
+        OutlinedTextField(shipRegion, {
+          shipRegion = it
+        }, label = { Text("State") }, modifier = Modifier.fillMaxWidth().a11y("checkout-region"))
+        OutlinedTextField(shipPostalCode, {
+          shipPostalCode = it
+        }, label = { Text("ZIP") }, modifier = Modifier.fillMaxWidth().a11y("checkout-postal"))
         OutlinedTextField(
           giftMessage,
           { if (it.length <= 200) giftMessage = it },
@@ -112,10 +126,18 @@ fun CheckoutScreen(onDone: () -> Unit) {
         }
 
         if (selectedPaymentMethodId.isEmpty()) {
-          OutlinedTextField(cardNumber, { cardNumber = it }, label = { Text("Card number") }, modifier = Modifier.fillMaxWidth().a11y("checkout-card-number"))
-          OutlinedTextField(expMonth, { expMonth = it }, label = { Text("Exp month") }, modifier = Modifier.fillMaxWidth().a11y("checkout-card-exp-month"))
-          OutlinedTextField(expYear, { expYear = it }, label = { Text("Exp year") }, modifier = Modifier.fillMaxWidth().a11y("checkout-card-exp-year"))
-          OutlinedTextField(cvc, { cvc = it }, label = { Text("CVC") }, modifier = Modifier.fillMaxWidth().a11y("checkout-card-cvc"))
+          OutlinedTextField(cardNumber, {
+            cardNumber = it
+          }, label = { Text("Card number") }, modifier = Modifier.fillMaxWidth().a11y("checkout-card-number"))
+          OutlinedTextField(expMonth, {
+            expMonth = it
+          }, label = { Text("Exp month") }, modifier = Modifier.fillMaxWidth().a11y("checkout-card-exp-month"))
+          OutlinedTextField(expYear, {
+            expYear = it
+          }, label = { Text("Exp year") }, modifier = Modifier.fillMaxWidth().a11y("checkout-card-exp-year"))
+          OutlinedTextField(cvc, {
+            cvc = it
+          }, label = { Text("CVC") }, modifier = Modifier.fillMaxWidth().a11y("checkout-card-cvc"))
           Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.a11y("checkout-save-card")) {
             Checkbox(checked = saveCard, onCheckedChange = { saveCard = it })
             Text("Save this card")
@@ -133,33 +155,35 @@ fun CheckoutScreen(onDone: () -> Unit) {
               errorMessage = null
               try {
                 val gift = giftMessage.trim().ifBlank { null }
-                val request = if (selectedPaymentMethodId.isNotEmpty()) {
-                  CheckoutRequest(
-                    shipName = shipName,
-                    shipLine1 = shipLine1,
-                    shipCity = shipCity,
-                    shipRegion = shipRegion,
-                    shipPostalCode = shipPostalCode,
-                    paymentMethodId = selectedPaymentMethodId,
-                    giftMessage = gift,
-                  )
-                } else {
-                  CheckoutRequest(
-                    shipName = shipName,
-                    shipLine1 = shipLine1,
-                    shipCity = shipCity,
-                    shipRegion = shipRegion,
-                    shipPostalCode = shipPostalCode,
-                    card = CardInput(
-                      number = cardNumber,
-                      expMonth = expMonth.toInt(),
-                      expYear = expYear.toInt(),
-                      cvc = cvc,
-                    ),
-                    saveCard = saveCard,
-                    giftMessage = gift,
-                  )
-                }
+                val request =
+                  if (selectedPaymentMethodId.isNotEmpty()) {
+                    CheckoutRequest(
+                      shipName = shipName,
+                      shipLine1 = shipLine1,
+                      shipCity = shipCity,
+                      shipRegion = shipRegion,
+                      shipPostalCode = shipPostalCode,
+                      paymentMethodId = selectedPaymentMethodId,
+                      giftMessage = gift,
+                    )
+                  } else {
+                    CheckoutRequest(
+                      shipName = shipName,
+                      shipLine1 = shipLine1,
+                      shipCity = shipCity,
+                      shipRegion = shipRegion,
+                      shipPostalCode = shipPostalCode,
+                      card =
+                      CardInput(
+                        number = cardNumber,
+                        expMonth = expMonth.toInt(),
+                        expYear = expYear.toInt(),
+                        cvc = cvc,
+                      ),
+                      saveCard = saveCard,
+                      giftMessage = gift,
+                    )
+                  }
                 placedOrder = api.checkout(request)
               } catch (e: ApiError) {
                 errorMessage = e.message
