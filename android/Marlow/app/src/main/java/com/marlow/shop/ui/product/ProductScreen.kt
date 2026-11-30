@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -29,7 +30,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.marlow.shop.LocalSession
 import com.marlow.shop.api.ApiError
 import com.marlow.shop.model.Product
@@ -91,6 +94,14 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
           Modifier.padding(16.dp),
           verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+          p.absoluteImageUrl()?.let { url ->
+            AsyncImage(
+              model = url,
+              contentDescription = p.name,
+              contentScale = ContentScale.Fit,
+              modifier = Modifier.fillMaxWidth().height(180.dp).a11y("product-image"),
+            )
+          }
           Text(p.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.a11y("product-name"))
           Text(p.category, color = MaterialTheme.colorScheme.onSurfaceVariant)
           Text(p.description)

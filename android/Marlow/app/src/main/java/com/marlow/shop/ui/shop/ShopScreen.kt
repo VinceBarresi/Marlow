@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,7 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -168,18 +173,32 @@ private fun ShopList(onOpen: (String) -> Unit) {
               }
             }
             items(products, key = { it.sku }) { product ->
-              Column(
+              Row(
                 modifier = Modifier
                   .fillMaxWidth()
                   .clickable { onOpen(product.sku) }
                   .padding(horizontal = 16.dp, vertical = 12.dp)
                   .a11y("product-${product.sku}"),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
               ) {
+                product.absoluteImageUrl()?.let { url ->
+                  AsyncImage(
+                    model = url,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                      .size(width = 64.dp, height = 48.dp)
+                      .clip(RoundedCornerShape(6.dp))
+                      .a11y("product-image-${product.sku}"),
+                  )
+                }
+                Column(Modifier.weight(1f)) {
                 Text(product.name, style = MaterialTheme.typography.titleMedium)
                 Text(product.category, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                   Text(Money.format(product.priceCents))
                   Text("${product.available} available", style = MaterialTheme.typography.labelSmall)
+                }
                 }
               }
             }

@@ -1,6 +1,6 @@
 # Marlow
 
-Local retail shop for practicing test automation across the stack. Postgres and Redis run in Docker. The shop shell and the product and order screens are separate frontends (Vite + Module Federation). The API, catalog, orders, shipping, payments, and database console are separate Fastify services. There are also native customer apps for iOS (SwiftUI) and Android (Jetpack Compose).
+Local retail shop for practicing test automation across the stack. Postgres and Redis run in Docker. The shop shell and the product and order screens are separate frontends (Vite + Module Federation). The API, catalog, orders, shipping, payments, images, and database console are separate Fastify services. There are also native customer apps for iOS (SwiftUI) and Android (Jetpack Compose).
 
 **Test layers**
 
@@ -53,15 +53,17 @@ Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/004_locations.sql
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/005_careers.sql
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/006_payments.sql
+   docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/009_product_images.sql
    ```
 
-   | Migration           | Adds                                                                        |
-   | ------------------- | --------------------------------------------------------------------------- |
-   | `001_schema.sql`    | Core shop: `users`, `products`, `inventory`, `orders`, lines/events, etc.   |
-   | `002_tracking.sql`  | Shipping: `shipments`, `tracking_events`                                    |
-   | `004_locations.sql` | Stores: `locations`, `location_inventory`                                   |
-   | `005_careers.sql`   | Hiring: `jobs`, `applications`                                              |
-   | `006_payments.sql`  | Payments: `payment_methods`, `payment_intents`; payment columns on `orders` |
+   | Migration                | Adds                                                                        |
+   | ------------------------ | --------------------------------------------------------------------------- |
+   | `001_schema.sql`         | Core shop: `users`, `products`, `inventory`, `orders`, lines/events, etc.   |
+   | `002_tracking.sql`       | Shipping: `shipments`, `tracking_events`                                    |
+   | `004_locations.sql`      | Stores: `locations`, `location_inventory`                                   |
+   | `005_careers.sql`        | Hiring: `jobs`, `applications`                                              |
+   | `006_payments.sql`       | Payments: `payment_methods`, `payment_intents`; payment columns on `orders` |
+   | `009_product_images.sql` | Product photos: `product_images`                                            |
 
 3. Load the catalog, customers, and orders. This replaces the current shop data.
 
@@ -82,7 +84,7 @@ Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is
    npm run dev
    ```
 
-   The directories are `server`, `services/catalog`, `services/orders`, `services/shipping`, `services/payments`, `services/db`, `web`, `frontends/catalog`, and `frontends/orders`.
+   The directories are `server`, `services/catalog`, `services/orders`, `services/shipping`, `services/payments`, `services/images`, `services/db`, `web`, `frontends/catalog`, and `frontends/orders`.
 
    If `npm install` stops on the esbuild postinstall script, approve it and install again:
 
@@ -100,6 +102,7 @@ Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is
 | `services/orders`   | Cart, checkout, order history, and cancel                                                         | [http://127.0.0.1:4002](http://127.0.0.1:4002) |
 | `services/shipping` | Carrier shipments and tracking (OAuth2 Bearer; mock FedEx-shaped)                                 | [http://127.0.0.1:4004](http://127.0.0.1:4004) |
 | `services/payments` | Stripe-style PaymentMethods / PaymentIntents (OAuth2 Bearer; sandbox test cards)                  | [http://127.0.0.1:4005](http://127.0.0.1:4005) |
+| `services/images`   | Product images on disk (OAuth2 Bearer upload; public GET bytes)                                   | [http://127.0.0.1:4006](http://127.0.0.1:4006) |
 | `services/db`       | Database console                                                                                  | [http://127.0.0.1:4003](http://127.0.0.1:4003) |
 | `web`               | Shop shell                                                                                        | [http://localhost:5173](http://localhost:5173) |
 | `frontends/catalog` | Product grid and product page, loaded by the shell                                                | [http://localhost:5174](http://localhost:5174) |
@@ -110,6 +113,8 @@ API docs are at [http://127.0.0.1:4000/docs](http://127.0.0.1:4000/docs). The sh
 Shipping is a separate service with **Bearer** auth (`POST /oauth/token`). The gateway uses a service token for staff ship/track, and web/iOS/Android can mint a user tracking token via `POST /api/shipping/access-token` then call `GET /api/tracking/:trackingNumber` with `Authorization: Bearer …`. See [`services/shipping/README.md`](services/shipping/README.md).
 
 Payments is the same pattern on `:4005`: the API mints a service Bearer token and proxies `/api/payment-methods` plus card-charged `/api/checkout`. PAN/CVC never leave the payments service; Marlow stores `pm_…` / `pi_…` ids and last4/brand. See [`services/payments/README.md`](services/payments/README.md).
+
+Images on `:4006` stores product files under `services/images/data` and seeds SVG placeholders per SKU. The shop loads them via same-origin `/api/images/:id`; staff can replace an image with `POST /api/products/:sku/image`. See [`services/images/README.md`](services/images/README.md).
 
 How the processes, screens, and data fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 

@@ -16,6 +16,7 @@ flowchart LR
   orders["Orders service<br/>Fastify :4002"]
   shipping["Shipping service<br/>Fastify :4004"]
   payments["Payments service<br/>Fastify :4005"]
+  images["Images service<br/>Fastify :4006"]
   pg[("Postgres 16")]
   redis[("Redis 7")]
 
@@ -24,6 +25,7 @@ flowchart LR
   api -->|"cart, orders"| orders
   api -->|"Bearer PaymentIntents / cards"| payments
   api -->|"Bearer ship/track"| shipping
+  api -->|"product image bytes"| images
   api --> pg
   api --> redis
   catalog --> pg
@@ -32,6 +34,7 @@ flowchart LR
   orders --> redis
   shipping --> pg
   payments --> pg
+  images --> pg
 ```
 
 The emulator reaches the host at `http://10.0.2.2:4000` (`BuildConfig.API_BASE_URL`). Override with Gradle `-Pmarlow.apiBaseUrl=…`. Cleartext HTTP is allowed via `network_security_config.xml`.

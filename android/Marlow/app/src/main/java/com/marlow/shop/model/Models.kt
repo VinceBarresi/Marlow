@@ -1,5 +1,6 @@
 package com.marlow.shop.model
 
+import com.marlow.shop.BuildConfig
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -32,7 +33,15 @@ data class Product(
   val onHand: Int,
   val reserved: Int,
   val available: Int,
-)
+  val imageId: String? = null,
+  val imageUrl: String? = null,
+) {
+  fun absoluteImageUrl(): String? {
+    val raw = imageUrl?.takeIf { it.isNotBlank() } ?: return null
+    if (raw.startsWith("http://") || raw.startsWith("https://")) return raw
+    return BuildConfig.API_BASE_URL.trimEnd('/') + "/" + raw.trimStart('/')
+  }
+}
 
 @Serializable
 data class ProductList(
