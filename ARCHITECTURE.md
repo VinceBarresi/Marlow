@@ -22,6 +22,8 @@ flowchart LR
   console["Database console<br/>Fastify :4003"]
   pg[("Postgres 16")]
   redis[("Redis 7")]
+  prom["Prometheus :9090<br/>optional"]
+  grafana["Grafana :3000<br/>optional"]
 
   browser -->|"HTML, JS, and /api"| shell
   iosApp -->|"cookie session"| api
@@ -43,7 +45,11 @@ flowchart LR
   payments --> pg
   console --> pg
   console --> redis
+  prom -->|"scrape /metrics"| api
+  grafana --> prom
 ```
+
+Optional local metrics: `npm run observability:up` (Prometheus + Grafana OSS). See [observability/README.md](observability/README.md).
 
 The catalog and orders screens are separate Vite apps. Module federation loads their `remoteEntry.js` into the shell. React and React Router are shared, so those screens render inside the shell's page. Their `fetch("/api/...")` calls still go to port 5173, because that is the page origin. The proxies in the catalog and orders Vite configs matter when those apps are opened directly.
 

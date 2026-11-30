@@ -12,6 +12,7 @@ import { registerCatalog } from "./catalog.js";
 import { registerCatalogProxy } from "./catalog-proxy.js";
 import { registerCommerce } from "./commerce.js";
 import { registerLocations } from "./locations.js";
+import { registerMetrics } from "./metrics.js";
 import { registerOrdersProxy } from "./orders-proxy.js";
 import { verifyPassword } from "./passwords.js";
 import { pageQuery } from "./query.js";
@@ -37,6 +38,7 @@ await app.register(cookie);
 await app.register(multipart, {
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
 });
+await registerMetrics(app);
 
 async function sessionUser(cookieValue: string | undefined) {
   if (!cookieValue) return null;
