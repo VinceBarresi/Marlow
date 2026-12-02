@@ -16,6 +16,15 @@ export function ProductPage() {
   const [role, setRole] = useState<string | null>(null);
   const [wishlisted, setWishlisted] = useState(false);
   const [wishlistMsg, setWishlistMsg] = useState("");
+  const [reviews, setReviews] = useState<
+    { id: string; rating: number; body: string; author: string; hidden: boolean }[]
+  >([]);
+  const [reviewAverage, setReviewAverage] = useState<number | null>(null);
+  const [reviewCount, setReviewCount] = useState(0);
+  const [rating, setRating] = useState(5);
+  const [reviewBody, setReviewBody] = useState("");
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [alertMessage, setAlertMessage] = useState("");
 
   useEffect(() => {
     let stop = false;
@@ -51,6 +60,24 @@ export function ProductPage() {
       stop = true;
     };
   }, [sku]);
+
+  function loadReviews() {
+    api<{
+      average: number | null;
+      count: number;
+      reviews: { id: string; rating: number; body: string; author: string; hidden: boolean }[];
+    }>(`/api/products/${sku}/reviews`)
+      .then((result) => {
+        setReviews(result.reviews ?? []);
+        setReviewAverage(result.average ?? null);
+        setReviewCount(result.count ?? 0);
+      })
+      .catch(() => {
+        setReviews([]);
+      });
+  }
+
+  useEffect(loadReviews, [sku]);
 
   async function toggleWishlist() {
     setWishlistMsg("");
@@ -195,6 +222,100 @@ export function ProductPage() {
           {wishlisted ? "Remove from wishlist" : "Save to wishlist"}
         </button>
         {wishlistMsg ? <p data-testid="product-wishlist-message">{wishlistMsg}</p> : null}
+        {product.available < 1 ? (
+          <button
+            type="button"
+            data-testid="product-notify"
+            onClick={() => {
+              setAlertMessage("");
+              void api("/api/stock-alerts", { method: "POST", body: JSON.stringify({ sku }) })
+                .then(() => setAlertMessage("We'll notify you when it's back."))
+                .catch((err: Error) => setError(err.message));
+            }}
+          >
+            Notify me
+          </button>
+        ) : null}
+        {alertMessage ? <p data-testid="product-notify-message">{alertMessage}</p> : null}
+        <section data-testid="product-reviews">
+          <strong data-testid="product-review-average">
+            {reviewCount === 0 || reviewAverage === null
+              ? "No reviews yet"
+              : `${reviewAverage.toFixed(1)} average · ${reviewCount} review${reviewCount === 1 ? "" : "s"}`}
+          </strong>
+          {reviews.length === 0 ? (
+            <p data-testid="product-reviews-empty">No reviews yet.</p>
+          ) : (
+            <ul className="stack">
+              {reviews.map((review) => (
+                <li key={review.id} data-testid={`product-review-${review.id}`}>
+                  <div>
+                    {review.rating} / 5 · {review.author}
+                    {review.hidden ? " · hidden" : ""}
+                  </div>
+                  <div>{review.body}</div>
+                  {canUpload && !review.hidden ? (
+                    <button
+                      type="button"
+                      data-testid={`product-review-hide-${review.id}`}
+                      onClick={() => {
+                        void api(`/api/reviews/${review.id}/hide`, { method: "POST" }).then(
+                          loadReviews,
+                        );
+                      }}
+                    >
+                      Hide review
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {role === "customer" ? (
+            <form
+              className="stack"
+              data-testid="product-review-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setReviewMessage("");
+                void api(`/api/products/${sku}/reviews`, {
+                  method: "POST",
+                  body: JSON.stringify({ rating, body: reviewBody }),
+                })
+                  .then(() => {
+                    setReviewBody("");
+                    setReviewMessage("Review posted.");
+                    loadReviews();
+                  })
+                  .catch((err: Error) => setError(err.message));
+              }}
+            >
+              <label>
+                Rating
+                <input
+                  data-testid="product-review-rating"
+                  type="number"
+                  min={1}
+                  max={5}
+                  value={rating}
+                  onChange={(event) => setRating(Number(event.target.value))}
+                />
+              </label>
+              <label>
+                Review
+                <textarea
+                  data-testid="product-review-body"
+                  value={reviewBody}
+                  onChange={(event) => setReviewBody(event.target.value)}
+                />
+              </label>
+              <button type="submit" data-testid="product-review-submit">
+                Post review
+              </button>
+            </form>
+          ) : null}
+          {reviewMessage ? <p data-testid="product-review-message">{reviewMessage}</p> : null}
+        </section>
         {error ? (
           <p className="error" data-testid="product-error">
             {error}

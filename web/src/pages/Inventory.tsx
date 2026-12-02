@@ -12,6 +12,10 @@ export function Inventory() {
   const [rows, setRows] = useState<InventoryRow[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
+  const [receiveSku, setReceiveSku] = useState("");
+  const [receiveQty, setReceiveQty] = useState("1");
+  const [receiveMessage, setReceiveMessage] = useState("");
+  const [reload, setReload] = useState(0);
   const pageSize = 25;
 
   useEffect(() => setDraft(q), [q]);
@@ -36,7 +40,7 @@ export function Inventory() {
     return () => {
       stop = true;
     };
-  }, [q, lowStock, page]);
+  }, [q, lowStock, page, reload]);
 
   function search(event: FormEvent) {
     event.preventDefault();
@@ -88,6 +92,52 @@ export function Inventory() {
           {error}
         </p>
       ) : null}
+      <form
+        className="filters"
+        data-testid="inventory-receive-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setError("");
+          setReceiveMessage("");
+          void api(`/api/inventory/${encodeURIComponent(receiveSku)}/receive`, {
+            method: "POST",
+            body: JSON.stringify({ quantity: Number(receiveQty) }),
+          })
+            .then((result) => {
+              const received = result as { notified: number };
+              setReceiveMessage(
+                received.notified
+                  ? `Received ${receiveQty}. Notified ${received.notified}.`
+                  : `Received ${receiveQty}.`,
+              );
+              setReload((value) => value + 1);
+            })
+            .catch((err: Error) => setError(err.message));
+        }}
+      >
+        <label>
+          SKU
+          <input
+            data-testid="inventory-receive-sku"
+            value={receiveSku}
+            onChange={(event) => setReceiveSku(event.target.value)}
+          />
+        </label>
+        <label>
+          Quantity
+          <input
+            data-testid="inventory-receive-qty"
+            type="number"
+            min={1}
+            value={receiveQty}
+            onChange={(event) => setReceiveQty(event.target.value)}
+          />
+        </label>
+        <button type="submit" data-testid="inventory-receive-submit">
+          Receive
+        </button>
+      </form>
+      {receiveMessage ? <p data-testid="inventory-receive-message">{receiveMessage}</p> : null}
       <table data-testid="inventory-table">
         <thead>
           <tr>

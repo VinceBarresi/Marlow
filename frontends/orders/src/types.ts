@@ -27,6 +27,8 @@ export type OrderDetail = {
   location: { slug: string; name: string } | null;
   placedAt: string;
   subtotalCents: number;
+  discountCents?: number;
+  promoCode?: string | null;
   shippingCents: number;
   taxCents: number;
   totalCents: number;

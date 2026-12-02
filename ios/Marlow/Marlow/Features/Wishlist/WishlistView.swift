@@ -34,16 +34,16 @@ struct WishlistView: View {
                 .foregroundStyle(.secondary)
             }
           }
-          .accessibilityIdentifier("wishlist-link-\(item.sku)")
+          .accessibilityIdentifier("wishlist-item-\(item.sku)")
 
           Spacer()
 
           Button("Remove") {
             pendingRemoveSku = item.sku
           }
+          .buttonStyle(.borderless)
           .accessibilityIdentifier("wishlist-remove-\(item.sku)")
         }
-        .accessibilityIdentifier("wishlist-item-\(item.sku)")
       }
     }
     .navigationTitle("Wishlist")

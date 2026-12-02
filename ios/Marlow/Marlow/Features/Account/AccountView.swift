@@ -11,6 +11,12 @@ struct AccountView: View {
   @State private var errorMessage: String?
   @State private var statusMessage: String?
   @State private var isSaving = false
+  @State private var addresses: [SavedAddress] = []
+  @State private var notices: [ShopNotice] = []
+  @State private var addrLine1 = ""
+  @State private var addrCity = ""
+  @State private var addrRegion = ""
+  @State private var addrPostal = ""
 
   var body: some View {
     List {
@@ -78,6 +84,58 @@ struct AccountView: View {
         }
       }
 
+      Section("Saved addresses") {
+        if addresses.isEmpty {
+          Text("No saved addresses.")
+            .accessibilityIdentifier("account-addresses-empty")
+        } else {
+          ForEach(addresses) { address in
+            VStack(alignment: .leading) {
+              Text("\(address.name) · \(address.line1), \(address.city)")
+                .accessibilityIdentifier("account-address-\(address.id)")
+              if !address.isDefault {
+                Button("Make default") {
+                  Task { await makeDefault(address.id) }
+                }
+                .accessibilityIdentifier("account-address-default-\(address.id)")
+              }
+              Button("Delete", role: .destructive) {
+                Task { await deleteAddress(address.id) }
+              }
+              .accessibilityIdentifier("account-address-delete-\(address.id)")
+            }
+          }
+        }
+        TextField("Street", text: $addrLine1)
+          .accessibilityIdentifier("account-address-line1")
+        TextField("City", text: $addrCity)
+          .accessibilityIdentifier("account-address-city")
+        TextField("State", text: $addrRegion)
+          .accessibilityIdentifier("account-address-region")
+        TextField("ZIP", text: $addrPostal)
+          .accessibilityIdentifier("account-address-postal")
+        Button("Save address") {
+          Task { await saveAddress() }
+        }
+        .accessibilityIdentifier("account-address-save")
+      }
+
+      Section("Notices") {
+        if notices.isEmpty {
+          Text("No notices.")
+            .accessibilityIdentifier("account-notifications-empty")
+        } else {
+          ForEach(notices) { notice in
+            VStack(alignment: .leading) {
+              Text(notice.title)
+                .font(.headline)
+                .accessibilityIdentifier("account-notice-\(notice.id)")
+              Text(notice.body)
+            }
+          }
+        }
+      }
+
       Section {
         Button(role: .destructive) {
           Task {
@@ -103,7 +161,11 @@ struct AccountView: View {
       }
     }
     .navigationTitle("Account")
-    .task { await loadCards() }
+    .task {
+      await loadCards()
+      addresses = await (try? APIClient.shared.addresses()) ?? []
+      notices = await (try? APIClient.shared.notifications()) ?? []
+    }
   }
 
   private func loadCards() async {
@@ -137,6 +199,34 @@ struct AccountView: View {
     } catch {
       errorMessage = error.localizedDescription
     }
+  }
+
+  private func saveAddress() async {
+    let name = session.user?.name ?? "Marlow"
+    do {
+      try await APIClient.shared.createAddress(
+        AddressInput(name: name, line1: addrLine1, city: addrCity, region: addrRegion, postalCode: addrPostal)
+      )
+      addrLine1 = ""
+      addrCity = ""
+      addrRegion = ""
+      addrPostal = ""
+      addresses = await (try? APIClient.shared.addresses()) ?? addresses
+    } catch let error as APIError {
+      errorMessage = error.message
+    } catch {
+      errorMessage = error.localizedDescription
+    }
+  }
+
+  private func deleteAddress(_ id: String) async {
+    try? await APIClient.shared.deleteAddress(id: id)
+    addresses = await (try? APIClient.shared.addresses()) ?? []
+  }
+
+  private func makeDefault(_ id: String) async {
+    try? await APIClient.shared.makeDefaultAddress(id: id)
+    addresses = await (try? APIClient.shared.addresses()) ?? []
   }
 
   private func removeCard(_ id: String) async {

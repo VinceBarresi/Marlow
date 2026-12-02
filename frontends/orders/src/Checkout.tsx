@@ -18,6 +18,16 @@ type SavedCard = {
   card: { brand: string; last4: string; expMonth: number; expYear: number };
 };
 
+type SavedAddress = {
+  id: string;
+  name: string;
+  line1: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  isDefault: boolean;
+};
+
 const defaultExpYear = new Date().getFullYear() + 2;
 
 export function Checkout() {
@@ -38,9 +48,19 @@ export function Checkout() {
   const [cvc, setCvc] = useState("123");
   const [saveCard, setSaveCard] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const [addressId, setAddressId] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
+    api<{ addresses: SavedAddress[] }>("/api/addresses")
+      .then((result) => {
+        setAddresses(result.addresses);
+        const preferred = result.addresses.find((item) => item.isDefault);
+        setAddressId(preferred?.id || result.addresses[0]?.id || "");
+      })
+      .catch(() => undefined);
     api<{ paymentMethods: SavedCard[] }>("/api/payment-methods")
       .then((result) => {
         setSavedCards(result.paymentMethods);
@@ -71,7 +91,9 @@ export function Checkout() {
       const base =
         fulfillment === "pickup"
           ? { fulfillment, locationId, shipName }
-          : { fulfillment, shipName, shipLine1, shipCity, shipRegion, shipPostalCode };
+          : addressId
+            ? { fulfillment, addressId, shipName }
+            : { fulfillment, shipName, shipLine1, shipCity, shipRegion, shipPostalCode };
       const payment = useSaved
         ? { paymentMethodId }
         : {
@@ -89,6 +111,7 @@ export function Checkout() {
           ...base,
           ...payment,
           giftMessage: giftMessage.trim() || undefined,
+          promoCode: promoCode.trim() || undefined,
         }),
       });
       navigate(`/orders/${result.order.number}/confirmed`);
@@ -165,40 +188,71 @@ export function Checkout() {
           </>
         ) : (
           <>
-            <label>
-              Address
-              <input
-                data-testid="checkout-address"
-                value={shipLine1}
-                onChange={(event) => setShipLine1(event.target.value)}
-              />
-            </label>
-            <label>
-              City
-              <input
-                data-testid="checkout-city"
-                value={shipCity}
-                onChange={(event) => setShipCity(event.target.value)}
-              />
-            </label>
-            <label>
-              State
-              <input
-                data-testid="checkout-state"
-                value={shipRegion}
-                onChange={(event) => setShipRegion(event.target.value)}
-              />
-            </label>
-            <label>
-              Postal code
-              <input
-                data-testid="checkout-postal"
-                value={shipPostalCode}
-                onChange={(event) => setShipPostalCode(event.target.value)}
-              />
-            </label>
+            {addresses.length > 0 ? (
+              <label>
+                Saved address
+                <select
+                  data-testid="checkout-saved-address"
+                  value={addressId}
+                  onChange={(event) => setAddressId(event.target.value)}
+                >
+                  <option value="">New address</option>
+                  {addresses.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} · {item.line1}, {item.city} {item.region} {item.postalCode}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {!addressId ? (
+              <>
+                <label>
+                  Address
+                  <input
+                    data-testid="checkout-address"
+                    value={shipLine1}
+                    onChange={(event) => setShipLine1(event.target.value)}
+                  />
+                </label>
+                <label>
+                  City
+                  <input
+                    data-testid="checkout-city"
+                    value={shipCity}
+                    onChange={(event) => setShipCity(event.target.value)}
+                  />
+                </label>
+                <label>
+                  State
+                  <input
+                    data-testid="checkout-state"
+                    value={shipRegion}
+                    onChange={(event) => setShipRegion(event.target.value)}
+                  />
+                </label>
+                <label>
+                  Postal code
+                  <input
+                    data-testid="checkout-postal"
+                    value={shipPostalCode}
+                    onChange={(event) => setShipPostalCode(event.target.value)}
+                  />
+                </label>
+              </>
+            ) : null}
           </>
         )}
+
+        <label>
+          Promo code (optional)
+          <input
+            data-testid="checkout-promo"
+            value={promoCode}
+            onChange={(event) => setPromoCode(event.target.value)}
+            placeholder="WELCOME10"
+          />
+        </label>
 
         <label>
           Gift message (optional)

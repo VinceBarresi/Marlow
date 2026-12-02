@@ -44,24 +44,24 @@ export class ShopScreen {
   }
 
   async openFirstProduct() {
-    // Prefer scrolling the product list into an openable row.
-    const first = $$("~product-name")[0];
-    // Products use product-{sku}; grab first matching accessibility id via UiAutomator/predicate.
     if (driver.isAndroid) {
-      // UiAutomator — first product-* row in the shop list.
-      const row = $('android=new UiSelector().descriptionStartsWith("product-")');
+      // UiAutomator — first product row. descriptionStartsWith("product-") also matches product-image-*.
+      const row = $(
+        'android=new UiSelector().descriptionMatches("product-[A-Z]+-[0-9]+").instance(0)',
+      );
       await row.waitForDisplayed({ timeout: 20000 });
       await withApiWait({ method: "GET", path: /^\/api\/products\/[^/?]+/ }, async () => {
         await row.click();
       });
       return;
     }
-    const row = $("-ios predicate string:name BEGINSWITH 'product-'");
+    // name BEGINSWITH 'product-' also matches product-image-*. Take the first row.
+    const row = (await $$("-ios predicate string:name MATCHES 'product-[A-Z]+-[0-9]+'"))[0];
+    if (!row) throw new Error("No product row on the shop screen");
     await row.waitForDisplayed({ timeout: 20000 });
     await withApiWait({ method: "GET", path: /^\/api\/products\/[^/?]+/ }, async () => {
       await row.click();
     });
-    void first;
   }
 
   async expectSaleBannerVisible() {

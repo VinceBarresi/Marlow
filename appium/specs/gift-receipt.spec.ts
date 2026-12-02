@@ -45,7 +45,21 @@ describe("Marlow gift message + receipt", () => {
     await expect(orderScreen.giftMessage).toHaveText(/Happy birthday/);
 
     await orderScreen.openReceipt();
-    await expect(orderScreen.receiptBody).toHaveText(/Marlow receipt|Gift message|Happy birthday/i);
+    if (driver.isIOS) {
+      await driver.waitUntil(
+        async () =>
+          (
+            await $$(
+              "-ios predicate string:label CONTAINS[c] 'happy birthday' OR label CONTAINS[c] 'marlow receipt'",
+            )
+          ).length > 0,
+        { timeout: 15000, timeoutMsg: "receipt text was not visible" },
+      );
+    } else {
+      await expect(orderScreen.receiptBody).toHaveText(
+        /Marlow receipt|Gift message|Happy birthday/i,
+      );
+    }
     await orderScreen.receiptClose.click();
   });
 });

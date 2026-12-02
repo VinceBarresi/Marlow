@@ -153,6 +153,57 @@ actor APIClient {
     return response.tracking
   }
 
+  func addresses() async throws -> [SavedAddress] {
+    let response: AddressList = try await request(method: "GET", path: "/api/addresses")
+    return response.addresses
+  }
+
+  func createAddress(_ body: AddressInput) async throws {
+    let _: Empty = try await request(method: "POST", path: "/api/addresses", body: body)
+  }
+
+  func deleteAddress(id: String) async throws {
+    let _: Empty = try await request(method: "DELETE", path: "/api/addresses/\(id)")
+  }
+
+  func makeDefaultAddress(id: String) async throws {
+    let _: Empty = try await request(method: "POST", path: "/api/addresses/\(id)/default")
+  }
+
+  func reviews(sku: String) async throws -> ReviewList {
+    try await request(method: "GET", path: "/api/products/\(sku)/reviews")
+  }
+
+  func createReview(sku: String, rating: Int, body: String) async throws {
+    let _: Empty = try await request(
+      method: "POST",
+      path: "/api/products/\(sku)/reviews",
+      body: ReviewInput(rating: rating, body: body)
+    )
+  }
+
+  func notifyInStock(sku: String) async throws {
+    let _: Empty = try await request(method: "POST", path: "/api/stock-alerts", body: StockAlertInput(sku: sku))
+  }
+
+  func notifications() async throws -> [ShopNotice] {
+    let response: NoticeList = try await request(method: "GET", path: "/api/notifications")
+    return response.notifications
+  }
+
+  func orderReturn(number: String) async throws -> OrderReturn? {
+    let response: OrderReturnResponse = try await request(method: "GET", path: "/api/orders/\(number)/return")
+    return response.request
+  }
+
+  func requestReturn(number: String, reason: String) async throws {
+    let _: Empty = try await request(
+      method: "POST",
+      path: "/api/orders/\(number)/return",
+      body: ReturnReason(reason: reason)
+    )
+  }
+
   func clearCookies() {
     guard let cookies = HTTPCookieStorage.shared.cookies(for: baseURL) else { return }
     for cookie in cookies {

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
@@ -16,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +39,7 @@ import coil.compose.AsyncImage
 import com.marlow.shop.LocalSession
 import com.marlow.shop.api.ApiError
 import com.marlow.shop.model.Product
+import com.marlow.shop.model.ReviewList
 import com.marlow.shop.util.Money
 import com.marlow.shop.util.a11y
 import kotlinx.coroutines.launch
@@ -56,11 +60,15 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
   var wishlistMessage by remember { mutableStateOf<String?>(null) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
   var confirmRemove by remember { mutableStateOf(false) }
+  var reviews by remember { mutableStateOf<ReviewList?>(null) }
+  var reviewBody by remember { mutableStateOf("") }
+  var alertMessage by remember { mutableStateOf<String?>(null) }
 
   LaunchedEffect(sku) {
     isLoading = true
     try {
       product = api.product(sku)
+      reviews = runCatching { api.reviews(sku) }.getOrNull()
       wishlisted = runCatching { api.wishlist().items.any { it.sku == sku } }.getOrDefault(false)
       errorMessage = null
     } catch (e: ApiError) {
@@ -92,7 +100,10 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
         val p = product!!
         val maxQty = max(1, p.available)
         Column(
-          Modifier.padding(16.dp),
+          Modifier
+            .weight(1f)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
           verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
           p.absoluteImageUrl()?.let { url ->
@@ -169,10 +180,55 @@ fun ProductScreen(sku: String, onBack: () -> Unit) {
           ) {
             Text(if (wishlisted) "Remove from wishlist" else "Save to wishlist")
           }
-          message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
           wishlistMessage?.let {
-            Text(it, modifier = Modifier.a11y("product-wishlist-message"))
+            Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.a11y("product-wishlist-message"))
           }
+          if (p.available < 1) {
+            Button(
+              onClick = {
+                scope.launch {
+                  try {
+                    api.notifyInStock(sku)
+                    alertMessage = "We'll notify you when it's back."
+                  } catch (e: ApiError) {
+                    errorMessage = e.message
+                  }
+                }
+              },
+              modifier = Modifier.fillMaxWidth().a11y("product-notify"),
+            ) { Text("Notify me") }
+            alertMessage?.let { Text(it) }
+          }
+          Text(
+            reviews?.average?.let { String.format("%.1f average · %d reviews", it, reviews?.count ?: 0) }
+              ?: "No reviews yet",
+            modifier = Modifier.a11y("product-reviews"),
+          )
+          reviews?.reviews.orEmpty().forEach { review ->
+            Text("${review.rating} / 5 · ${review.author}")
+            Text(review.body)
+          }
+          OutlinedTextField(
+            reviewBody,
+            { reviewBody = it },
+            label = { Text("Review") },
+            modifier = Modifier.fillMaxWidth().a11y("product-review-body"),
+          )
+          Button(
+            onClick = {
+              scope.launch {
+                try {
+                  api.createReview(sku, 5, reviewBody)
+                  reviewBody = ""
+                  reviews = api.reviews(sku)
+                } catch (e: ApiError) {
+                  errorMessage = e.message
+                }
+              }
+            },
+            modifier = Modifier.a11y("product-review-submit"),
+          ) { Text("Post review") }
+          message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
           errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
       }

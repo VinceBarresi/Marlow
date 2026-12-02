@@ -51,7 +51,7 @@ export APPIUM_HOME="${APPIUM_HOME:-$ROOT/.appium}"
 mkdir -p "$APPIUM_HOME"
 
 if ! npx appium driver list --installed 2>/dev/null | grep -q xcuitest; then
-  echo "Installing Appium XCUITest driver into APPIUM_HOME=$APPIUM_HOME…"
+  echo "Installing Appium XCUITest driver into APPIUM_HOME=${APPIUM_HOME}"
   npx appium driver install xcuitest
 fi
 

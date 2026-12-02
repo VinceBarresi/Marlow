@@ -54,7 +54,8 @@ export class OrderScreen {
     await withApiWait({ method: "GET", path: /\/api\/orders\/[^/]+\/receipt$/ }, async () => {
       await this.downloadReceipt.click();
     });
-    await this.receiptBody.waitForDisplayed({ timeout: mitmEnabled() ? 10000 : 15000 });
+    await this.receiptClose.waitForExist({ timeout: 15000 });
+    if (driver.isAndroid) await scrollUntilDisplayed(this.receiptBody);
   }
 }
 

@@ -9,6 +9,8 @@ struct OrderDetailView: View {
   @State private var errorMessage: String?
   @State private var receiptText: String?
   @State private var showReceipt = false
+  @State private var returnReason = ""
+  @State private var returnStatus: String?
 
   var body: some View {
     Group {
@@ -68,6 +70,10 @@ struct OrderDetailView: View {
 
           Section("Totals") {
             labeled("Subtotal", order.subtotalCents)
+            if let discount = order.discountCents, discount > 0 {
+              labeled("Promo \(order.promoCode ?? "")", -discount)
+                .accessibilityIdentifier("order-promo")
+            }
             labeled("Shipping", order.shippingCents)
             labeled("Tax", order.taxCents)
             labeled("Total", order.totalCents)
@@ -77,6 +83,29 @@ struct OrderDetailView: View {
             Section("Gift message") {
               Text(gift)
                 .accessibilityIdentifier("order-gift-message")
+            }
+          }
+
+          if order.status == "delivered" {
+            Section("Return") {
+              if let returnStatus {
+                Text("Return \(returnStatus)")
+                  .accessibilityIdentifier("order-return-status")
+              } else {
+                TextField("Reason", text: $returnReason)
+                  .accessibilityIdentifier("order-return-reason")
+                Button("Request return") {
+                  Task {
+                    do {
+                      try await APIClient.shared.requestReturn(number: order.number, reason: returnReason)
+                      returnStatus = "requested"
+                    } catch let error as APIError {
+                      errorMessage = error.message
+                    }
+                  }
+                }
+                .accessibilityIdentifier("order-return-submit")
+              }
             }
           }
 
@@ -149,6 +178,7 @@ struct OrderDetailView: View {
     do {
       let detail = try await APIClient.shared.order(number: number)
       order = detail
+      returnStatus = try? await APIClient.shared.orderReturn(number: number)?.status
       errorMessage = nil
       tracking = nil
       if let shipment = detail.shipment {

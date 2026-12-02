@@ -47,4 +47,4 @@ From the repo root, with the API and emulator up:
 npm run appium:android
 ```
 
-Shared specs/screens: [`appium/`](../../appium/). MITM API waits (`waitForApi` / `withApiWait`) are preferred over element-only waits — see [appium/README.md](../../appium/README.md).
+Shared specs/screens: [`appium/`](../../appium/). MITM API waits (`waitForApi` / `withApiWait`) are preferred over element-only waits — see [appium/README.md](../../appium/README.md). Manual steps for the same accessibility ids are in [`docs/test-cases/`](../../docs/test-cases/).

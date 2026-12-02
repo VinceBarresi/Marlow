@@ -16,6 +16,9 @@ struct CheckoutView: View {
   @State private var cvc = "123"
   @State private var saveCard = false
   @State private var giftMessage = ""
+  @State private var promoCode = ""
+  @State private var addresses: [SavedAddress] = []
+  @State private var addressId = ""
   @State private var isSubmitting = false
   @State private var errorMessage: String?
   @State private var placedOrder: CheckoutOrder?
@@ -38,16 +41,34 @@ struct CheckoutView: View {
         Section("Ship to") {
           TextField("Name", text: $shipName)
             .accessibilityIdentifier("checkout-name")
-          TextField("Address", text: $shipLine1)
-            .accessibilityIdentifier("checkout-line1")
-          TextField("City", text: $shipCity)
-            .accessibilityIdentifier("checkout-city")
-          TextField("State", text: $shipRegion)
+          if !addresses.isEmpty {
+            Picker("Saved address", selection: $addressId) {
+              Text("New address").tag("")
+              ForEach(addresses) { address in
+                Text("\(address.name) · \(address.line1), \(address.city)")
+                  .tag(address.id)
+              }
+            }
+            .accessibilityIdentifier("checkout-saved-address")
+          }
+          if addressId.isEmpty {
+            TextField("Address", text: $shipLine1)
+              .accessibilityIdentifier("checkout-line1")
+            TextField("City", text: $shipCity)
+              .accessibilityIdentifier("checkout-city")
+            TextField("State", text: $shipRegion)
+              .textInputAutocapitalization(.characters)
+              .accessibilityIdentifier("checkout-region")
+            TextField("ZIP", text: $shipPostalCode)
+              .keyboardType(.numberPad)
+              .accessibilityIdentifier("checkout-postal")
+          }
+        }
+
+        Section("Promo code") {
+          TextField("WELCOME10", text: $promoCode)
             .textInputAutocapitalization(.characters)
-            .accessibilityIdentifier("checkout-region")
-          TextField("ZIP", text: $shipPostalCode)
-            .keyboardType(.numberPad)
-            .accessibilityIdentifier("checkout-postal")
+            .accessibilityIdentifier("checkout-promo")
         }
 
         Section("Gift message") {
@@ -115,21 +136,35 @@ struct CheckoutView: View {
     }
     .navigationTitle("Checkout")
     .navigationBarTitleDisplayMode(.inline)
-    .task { await loadCards() }
+    .task { await loadCheckout() }
   }
 
   private var isValid: Bool {
+    if !addressId.isEmpty {
+      return !shipName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && paymentOk
+    }
     let addressOk = ![shipName, shipLine1, shipCity, shipRegion, shipPostalCode]
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
       .contains(where: \.isEmpty)
+    return addressOk && paymentOk
+  }
+
+  private var paymentOk: Bool {
     if !selectedPaymentMethodId.isEmpty {
-      return addressOk
+      return true
     }
-    return addressOk
-      && !cardNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    return !cardNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
       && Int(expMonth) != nil
       && Int(expYear) != nil
       && !cvc.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
+  private func loadCheckout() async {
+    addresses = await (try? APIClient.shared.addresses()) ?? []
+    if addressId.isEmpty, let preferred = addresses.first(where: \.isDefault) ?? addresses.first {
+      addressId = preferred.id
+    }
+    await loadCards()
   }
 
   private func loadCards() async {
@@ -159,6 +194,7 @@ struct CheckoutView: View {
       : nil
 
     let trimmedGift = giftMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+    let trimmedPromo = promoCode.trimmingCharacters(in: .whitespacesAndNewlines)
     let body = CheckoutRequest(
       shipName: shipName.trimmingCharacters(in: .whitespacesAndNewlines),
       shipLine1: shipLine1.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -168,7 +204,9 @@ struct CheckoutView: View {
       paymentMethodId: paymentMethodId,
       card: card,
       saveCard: paymentMethodId == nil ? saveCard : nil,
-      giftMessage: trimmedGift.isEmpty ? nil : String(trimmedGift.prefix(200))
+      giftMessage: trimmedGift.isEmpty ? nil : String(trimmedGift.prefix(200)),
+      promoCode: trimmedPromo.isEmpty ? nil : trimmedPromo,
+      addressId: addressId.isEmpty ? nil : addressId
     )
     do {
       placedOrder = try await APIClient.shared.checkout(body)
