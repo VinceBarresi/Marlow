@@ -105,9 +105,9 @@ describe("product reviews API", () => {
           expect(list.body).to.have.all.keys(...reviewListKeys);
           expect(list.body.average).to.be.a("number");
           expect(list.body.count).to.be.a("number").and.be.greaterThan(0);
-          const review = (
-            list.body.reviews as { id: string; createdAt: string }[]
-          ).find((row) => row.id === id);
+          const review = (list.body.reviews as { id: string; createdAt: string }[]).find(
+            (row) => row.id === id,
+          );
           expect(review).to.have.all.keys(...listedReviewKeys);
           expect(review).to.include({
             ...postedReview,

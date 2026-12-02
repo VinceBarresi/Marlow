@@ -56,9 +56,7 @@ export class ShopScreen {
       return;
     }
     // name BEGINSWITH 'product-' also matches product-image-*. Take the first row.
-    const row = (
-      await $$("-ios predicate string:name MATCHES 'product-[A-Z]+-[0-9]+'")
-    )[0];
+    const row = (await $$("-ios predicate string:name MATCHES 'product-[A-Z]+-[0-9]+'"))[0];
     if (!row) throw new Error("No product row on the shop screen");
     await row.waitForDisplayed({ timeout: 20000 });
     await withApiWait({ method: "GET", path: /^\/api\/products\/[^/?]+/ }, async () => {

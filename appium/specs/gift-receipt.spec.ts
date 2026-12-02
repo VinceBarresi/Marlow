@@ -56,7 +56,9 @@ describe("Marlow gift message + receipt", () => {
         { timeout: 15000, timeoutMsg: "receipt text was not visible" },
       );
     } else {
-      await expect(orderScreen.receiptBody).toHaveText(/Marlow receipt|Gift message|Happy birthday/i);
+      await expect(orderScreen.receiptBody).toHaveText(
+        /Marlow receipt|Gift message|Happy birthday/i,
+      );
     }
     await orderScreen.receiptClose.click();
   });

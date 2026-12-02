@@ -43,7 +43,9 @@ export class ProductScreen {
     }
     if (driver.isIOS) {
       await scrollUntilDisplayed(
-        $("-ios predicate string:name == 'product-wishlist-add' OR name == 'product-wishlist-remove'"),
+        $(
+          "-ios predicate string:name == 'product-wishlist-add' OR name == 'product-wishlist-remove'",
+        ),
       );
     }
     // A previous run may already have saved this product. Remove it, then save again.

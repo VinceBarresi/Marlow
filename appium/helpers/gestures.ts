@@ -44,7 +44,9 @@ async function swipeVertical(fromRatio: number, toRatio: number, times: number) 
  * Appium treats off-screen Compose/SwiftUI nodes as displayed.
  * A target is on screen only when its center sits in the middle of the window.
  */
-async function viewportPlacement(element: ScrollTarget): Promise<"visible" | "above" | "below" | "missing"> {
+async function viewportPlacement(
+  element: ScrollTarget,
+): Promise<"visible" | "above" | "below" | "missing"> {
   const exists = await element.isExisting().catch(() => false);
   if (!exists) return "missing";
   try {
@@ -190,10 +192,14 @@ export async function longPress(element: ReturnType<WebdriverIO.Browser["$"]>, m
 export async function acceptConfirm() {
   if (driver.isIOS) {
     await driver.waitUntil(
-      async () => (await $$("-ios predicate string:label == 'Remove' OR name == 'wishlist-confirm-remove'")).length > 0,
+      async () =>
+        (await $$("-ios predicate string:label == 'Remove' OR name == 'wishlist-confirm-remove'"))
+          .length > 0,
       { timeout: 5000, timeoutMsg: "Remove confirmation was not shown" },
     );
-    const buttons = await $$("-ios predicate string:label == 'Remove' OR name == 'wishlist-confirm-remove'");
+    const buttons = await $$(
+      "-ios predicate string:label == 'Remove' OR name == 'wishlist-confirm-remove'",
+    );
     for (const button of buttons) {
       const name = (await button.getAttribute("name")) || "";
       if (name === "Remove" || name === "wishlist-confirm-remove") {
