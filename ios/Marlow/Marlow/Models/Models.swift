@@ -142,6 +142,8 @@ struct CheckoutRequest: Encodable, Sendable {
   let card: CardInput?
   let saveCard: Bool?
   let giftMessage: String?
+  let promoCode: String?
+  let addressId: String?
 
   init(
     shipName: String,
@@ -153,7 +155,9 @@ struct CheckoutRequest: Encodable, Sendable {
     paymentMethodId: String? = nil,
     card: CardInput? = nil,
     saveCard: Bool? = nil,
-    giftMessage: String? = nil
+    giftMessage: String? = nil,
+    promoCode: String? = nil,
+    addressId: String? = nil
   ) {
     fulfillment = "ship"
     self.shipName = shipName
@@ -166,6 +170,8 @@ struct CheckoutRequest: Encodable, Sendable {
     self.card = card
     self.saveCard = saveCard
     self.giftMessage = giftMessage
+    self.promoCode = promoCode
+    self.addressId = addressId
   }
 }
 
@@ -291,6 +297,8 @@ struct OrderDetail: Codable, Equatable, Sendable {
   let lines: [OrderLine]
   let events: [OrderEvent]
   let giftMessage: String?
+  let discountCents: Int?
+  let promoCode: String?
   let shipment: Shipment?
 }
 
@@ -327,4 +335,77 @@ struct OrderDetailResponse: Decodable, Sendable {
 
 struct APIErrorBody: Decodable, Sendable {
   let error: String?
+}
+
+struct SavedAddress: Codable, Identifiable, Equatable, Sendable {
+  let id: String
+  let name: String
+  let line1: String
+  let city: String
+  let region: String
+  let postalCode: String
+  let isDefault: Bool
+}
+
+struct AddressList: Decodable, Sendable {
+  let addresses: [SavedAddress]
+}
+
+struct AddressInput: Encodable, Sendable {
+  let name: String
+  let line1: String
+  let city: String
+  let region: String
+  let postalCode: String
+}
+
+struct ProductReview: Codable, Identifiable, Equatable, Sendable {
+  let id: String
+  let rating: Int
+  let body: String
+  let author: String
+  let hidden: Bool
+}
+
+struct ReviewList: Decodable, Sendable {
+  let average: Double?
+  let count: Int
+  let reviews: [ProductReview]
+}
+
+struct ReviewInput: Encodable, Sendable {
+  let rating: Int
+  let body: String
+}
+
+struct ShopNotice: Codable, Identifiable, Equatable, Sendable {
+  let id: String
+  let title: String
+  let body: String
+  let sku: String?
+}
+
+struct NoticeList: Decodable, Sendable {
+  let notifications: [ShopNotice]
+}
+
+struct OrderReturn: Codable, Equatable, Sendable {
+  let status: String
+  let reason: String
+}
+
+struct OrderReturnResponse: Decodable, Sendable {
+  let request: OrderReturn?
+
+  enum CodingKeys: String, CodingKey {
+    case request = "return"
+  }
+}
+
+struct ReturnReason: Encodable, Sendable {
+  let reason: String
+}
+
+struct StockAlertInput: Encodable, Sendable {
+  let sku: String
 }

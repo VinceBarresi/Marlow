@@ -12,6 +12,9 @@ struct ProductView: View {
   @State private var wishlistMessage: String?
   @State private var errorMessage: String?
   @State private var confirmRemove = false
+  @State private var reviews: ReviewList?
+  @State private var reviewBody = ""
+  @State private var alertMessage: String?
 
   var body: some View {
     Group {
@@ -73,18 +76,65 @@ struct ProductView: View {
               Text(wishlisted ? "Remove from wishlist" : "Save to wishlist")
             }
             .accessibilityIdentifier(wishlisted ? "product-wishlist-remove" : "product-wishlist-add")
+            if let wishlistMessage {
+              Text(wishlistMessage)
+                .foregroundStyle(.green)
+                .accessibilityIdentifier("product-wishlist-message")
+            }
+          }
+
+          if product.available < 1 {
+            Section {
+              Button("Notify me") {
+                Task {
+                  do {
+                    try await APIClient.shared.notifyInStock(sku: sku)
+                    alertMessage = "We'll notify you when it's back."
+                  } catch let error as APIError {
+                    errorMessage = error.message
+                  }
+                }
+              }
+              .accessibilityIdentifier("product-notify")
+              if let alertMessage {
+                Text(alertMessage)
+              }
+            }
+          }
+
+          Section("Reviews") {
+            if let reviews, reviews.count > 0, let average = reviews.average {
+              Text(String(format: "%.1f average · %d reviews", average, reviews.count))
+            } else {
+              Text("No reviews yet")
+                .accessibilityIdentifier("product-reviews-empty")
+            }
+            ForEach(reviews?.reviews ?? []) { review in
+              VStack(alignment: .leading) {
+                Text("\(review.rating) / 5 · \(review.author)")
+                Text(review.body)
+              }
+            }
+            TextField("Review", text: $reviewBody, axis: .vertical)
+              .accessibilityIdentifier("product-review-body")
+            Button("Post review") {
+              Task {
+                do {
+                  try await APIClient.shared.createReview(sku: sku, rating: 5, body: reviewBody)
+                  reviewBody = ""
+                  reviews = try await APIClient.shared.reviews(sku: sku)
+                } catch let error as APIError {
+                  errorMessage = error.message
+                }
+              }
+            }
+            .accessibilityIdentifier("product-review-submit")
           }
 
           if let message {
             Section {
               Text(message)
                 .foregroundStyle(.green)
-            }
-          }
-          if let wishlistMessage {
-            Section {
-              Text(wishlistMessage)
-                .accessibilityIdentifier("product-wishlist-message")
             }
           }
           if let errorMessage {
@@ -116,6 +166,7 @@ struct ProductView: View {
     defer { isLoading = false }
     do {
       product = try await APIClient.shared.product(sku: sku)
+      reviews = try? await APIClient.shared.reviews(sku: sku)
       let list = try await APIClient.shared.wishlist()
       wishlisted = list.items.contains { $0.sku == sku }
       errorMessage = nil

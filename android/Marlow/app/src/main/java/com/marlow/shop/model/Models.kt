@@ -106,6 +106,8 @@ data class CheckoutRequest(
   val card: CardInput? = null,
   val saveCard: Boolean? = null,
   val giftMessage: String? = null,
+  val promoCode: String? = null,
+  val addressId: String? = null,
 )
 
 @Serializable
@@ -204,6 +206,8 @@ data class OrderDetail(
   val lines: List<OrderLine>,
   val events: List<OrderEvent>,
   val giftMessage: String? = null,
+  val discountCents: Int? = null,
+  val promoCode: String? = null,
   val shipment: Shipment? = null,
 )
 
@@ -233,3 +237,59 @@ data class OkResponse(val ok: Boolean = true)
 
 @Serializable
 data class DeletedPaymentMethod(val id: String, val deleted: Boolean)
+
+@Serializable
+data class SavedAddress(
+  val id: String,
+  val name: String,
+  val line1: String,
+  val city: String,
+  val region: String,
+  val postalCode: String,
+  val isDefault: Boolean = false,
+)
+
+@Serializable
+data class AddressList(val addresses: List<SavedAddress> = emptyList())
+
+@Serializable
+data class AddressInput(
+  val name: String,
+  val line1: String,
+  val city: String,
+  val region: String,
+  val postalCode: String,
+)
+
+@Serializable
+data class ProductReview(
+  val id: String,
+  val rating: Int,
+  val body: String,
+  val author: String,
+  val hidden: Boolean = false,
+)
+
+@Serializable
+data class ReviewList(val average: Double? = null, val count: Int = 0, val reviews: List<ProductReview> = emptyList())
+
+@Serializable
+data class ReviewInput(val rating: Int, val body: String)
+
+@Serializable
+data class ShopNotice(val id: String, val title: String, val body: String, val sku: String? = null)
+
+@Serializable
+data class NoticeList(val notifications: List<ShopNotice> = emptyList())
+
+@Serializable
+data class OrderReturn(val status: String, val reason: String)
+
+@Serializable
+data class OrderReturnResponse(@kotlinx.serialization.SerialName("return") val request: OrderReturn? = null)
+
+@Serializable
+data class ReturnReason(val reason: String)
+
+@Serializable
+data class StockAlertInput(val sku: String)

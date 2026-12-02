@@ -25,7 +25,7 @@ export function androidApiBaseUrl(): string {
 }
 
 export const sharedHooks = {
-  async onPrepare() {
+  async before() {
     if (!mitmEnabled()) {
       console.log("MARLOW_MITM=0 — Appium will hit the gateway directly");
       return;
@@ -33,7 +33,7 @@ export const sharedHooks = {
     const proxy = await startMitm();
     console.log(`MITM proxy listening on ${proxy.baseUrl} → ${proxy.upstream}`);
   },
-  async onComplete() {
+  async after() {
     if (!mitmEnabled()) return;
     await stopMitm();
   },

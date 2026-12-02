@@ -1,3 +1,4 @@
+import { acceptConfirm, scrollUntilDisplayed } from "../helpers/gestures.js";
 import { mitmEnabled, waitForApi, withApiWait } from "../helpers/mitm.js";
 
 export class ProductScreen {
@@ -37,11 +38,33 @@ export class ProductScreen {
   }
 
   async saveToWishlist() {
-    await this.wishlistAdd.waitForDisplayed({ timeout: 15000 });
+    if (mitmEnabled()) {
+      await waitForApi({ method: "GET", path: /^\/api\/wishlist(\?|$)/ }, { timeout: 20000 });
+    }
+    if (driver.isIOS) {
+      await scrollUntilDisplayed(
+        $("-ios predicate string:name == 'product-wishlist-add' OR name == 'product-wishlist-remove'"),
+      );
+    }
+    // A previous run may already have saved this product. Remove it, then save again.
+    if (await this.wishlistRemove.isExisting()) {
+      await scrollUntilDisplayed(this.wishlistRemove);
+      const after = Date.now();
+      await this.wishlistRemove.click();
+      await withApiWait(
+        { method: "DELETE", path: /^\/api\/wishlist\/items\// },
+        async () => {
+          await acceptConfirm();
+        },
+        { after },
+      );
+      await this.wishlistAdd.waitForExist({ timeout: 15000 });
+    }
+    await scrollUntilDisplayed(this.wishlistAdd);
     await withApiWait({ method: "PUT", path: "/api/wishlist/items" }, async () => {
       await this.wishlistAdd.click();
     });
-    await this.wishlistMessage.waitForDisplayed({ timeout: 15000 });
+    await scrollUntilDisplayed(this.wishlistMessage);
   }
 }
 

@@ -142,6 +142,19 @@ export async function createPaymentIntent(input: {
   return body as PaymentIntent;
 }
 
+export async function refundPaymentIntent(id: string) {
+  const response = await paymentsFetch("/v1/refunds", {
+    method: "POST",
+    body: JSON.stringify({ payment_intent: id }),
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    const error = typeof body?.error === "string" ? body.error : "Refund failed.";
+    throw Object.assign(new Error(error), { status: response.status, body });
+  }
+  return body as { id: string; amount: number; paymentIntentId: string; status: string };
+}
+
 export function paymentsUnavailableError(error: unknown) {
   if (error instanceof TypeError) {
     return { status: 502, body: { error: "Payments service is unavailable." } };

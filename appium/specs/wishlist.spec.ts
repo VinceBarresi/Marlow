@@ -17,7 +17,6 @@ describe("Marlow wishlist", () => {
     await shopScreen.openFirstProduct();
     await productScreen.waitForLoaded();
 
-    await expect(productScreen.wishlistAdd).toBeEnabled();
     await productScreen.saveToWishlist();
     await expect(productScreen.wishlistMessage).toHaveText(/wishlist/i);
 
@@ -39,8 +38,12 @@ describe("Marlow wishlist", () => {
         { timeout: 10000, timeoutMsg: "wishlist item still visible after remove" },
       );
     } else {
-      const remove = $("-ios predicate string:name BEGINSWITH 'wishlist-remove-'");
-      await remove.waitForDisplayed({ timeout: 15000 });
+      await driver.waitUntil(
+        async () =>
+          (await $$("-ios predicate string:name BEGINSWITH 'wishlist-remove-'")).length > 0,
+        { timeout: 15000, timeoutMsg: "wishlist remove button was not shown" },
+      );
+      const remove = (await $$("-ios predicate string:name BEGINSWITH 'wishlist-remove-'"))[0];
       const id = (await remove.getAttribute("name")) || "";
       const sku = id.replace("wishlist-remove-", "");
       await wishlistScreen.removeItem(sku);

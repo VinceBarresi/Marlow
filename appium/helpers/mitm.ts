@@ -153,9 +153,12 @@ export class MitmProxy {
       const timer = setTimeout(() => {
         const idx = this.waiters.indexOf(waiter);
         if (idx >= 0) this.waiters.splice(idx, 1);
+        const seen = this.entries
+          .map((entry) => `${entry.method} ${entry.path} ${entry.statusCode ?? "pending"}`)
+          .join(", ");
         reject(
           new Error(
-            `MITM timeout ${timeout}ms waiting for ${match.method ?? "*"} ${String(match.path ?? "*")}`,
+            `MITM timeout ${timeout}ms waiting for ${match.method ?? "*"} ${String(match.path ?? "*")}. saw: ${seen || "nothing"}`,
           ),
         );
       }, timeout);
@@ -176,35 +179,38 @@ export class MitmProxy {
   }
 }
 
-let singleton: MitmProxy | undefined;
+const mitmGlobal = globalThis as typeof globalThis & { __marlowMitm?: MitmProxy };
 
 export function mitmEnabled(): boolean {
   return process.env.MARLOW_MITM !== "0";
 }
 
 export function getMitm(): MitmProxy {
-  if (!singleton) {
-    throw new Error("MITM proxy is not running (start via WDIO onPrepare)");
+  const proxy = mitmGlobal.__marlowMitm;
+  if (!proxy) {
+    throw new Error("MITM proxy is not running (start via WDIO before hook)");
   }
-  return singleton;
+  return proxy;
 }
 
 export async function startMitm(): Promise<MitmProxy> {
   if (!mitmEnabled()) {
     throw new Error("MARLOW_MITM=0 — proxy disabled");
   }
-  if (singleton) return singleton;
+  if (mitmGlobal.__marlowMitm) return mitmGlobal.__marlowMitm;
   const port = Number(process.env.MARLOW_MITM_PORT ?? 4010);
   const upstream = process.env.MARLOW_API_UPSTREAM ?? "http://127.0.0.1:4000";
-  singleton = new MitmProxy(port, upstream);
-  await singleton.start();
-  return singleton;
+  const proxy = new MitmProxy(port, upstream);
+  await proxy.start();
+  mitmGlobal.__marlowMitm = proxy;
+  return proxy;
 }
 
 export async function stopMitm(): Promise<void> {
-  if (!singleton) return;
-  await singleton.stop();
-  singleton = undefined;
+  const proxy = mitmGlobal.__marlowMitm;
+  if (!proxy) return;
+  mitmGlobal.__marlowMitm = undefined;
+  await proxy.stop();
 }
 
 /** Wait until the app’s request through the MITM proxy completes. */

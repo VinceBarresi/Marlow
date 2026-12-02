@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type pg from "pg";
 import { quote } from "./pricing.js";
+import { discountFor, loadPromo, promoError } from "./promos.js";
 import {
   createPaymentIntent,
   createPaymentMethod,
@@ -17,6 +19,7 @@ type SessionUser = {
 };
 
 type Deps = {
+  pool: pg.Pool;
   requireUser: (request: FastifyRequest, reply: FastifyReply) => Promise<SessionUser | null>;
 };
 
@@ -48,7 +51,7 @@ async function ordersFetch(user: SessionUser, pathname: string, init: RequestIni
   return fetch(new URL(pathname, ordersUrl), { ...init, headers });
 }
 
-async function estimateCheckoutTotal(user: SessionUser, fulfillment: string) {
+async function cartSubtotal(user: SessionUser) {
   const cartResponse = await ordersFetch(user, "/cart");
   if (!cartResponse.ok) {
     const body = await cartResponse.text();
@@ -63,12 +66,17 @@ async function estimateCheckoutTotal(user: SessionUser, fulfillment: string) {
   if (!cart.items?.length) {
     throw Object.assign(new Error("Cart is empty."), { status: 400 });
   }
-  const priced = quote(cart.subtotalCents);
-  const shippingCents = fulfillment === "pickup" ? 0 : priced.shippingCents;
-  return cart.subtotalCents + shippingCents + priced.taxCents;
+  return cart.subtotalCents;
 }
 
-export async function registerPaymentsGateway(app: FastifyInstance, { requireUser }: Deps) {
+function chargeAmount(subtotalCents: number, fulfillment: string, discountCents: number) {
+  const net = Math.max(0, subtotalCents - discountCents);
+  const priced = quote(net);
+  const shippingCents = fulfillment === "pickup" ? 0 : priced.shippingCents;
+  return net + shippingCents + priced.taxCents;
+}
+
+export async function registerPaymentsGateway(app: FastifyInstance, { pool, requireUser }: Deps) {
   app.get("/api/payment-methods", async (request, reply) => {
     const user = await requireUser(request, reply);
     if (!user) return;
@@ -130,6 +138,8 @@ export async function registerPaymentsGateway(app: FastifyInstance, { requireUse
       paymentMethodId?: string;
       saveCard?: boolean;
       giftMessage?: string;
+      promoCode?: string;
+      addressId?: string;
       card?: { number?: string; expMonth?: number; expYear?: number; cvc?: string };
     };
   }>("/api/checkout", async (request, reply) => {
@@ -153,7 +163,57 @@ export async function registerPaymentsGateway(app: FastifyInstance, { requireUse
         paymentMethodId = createdEphemeral.id;
       }
 
-      const amount = await estimateCheckoutTotal(user, fulfillment);
+      const subtotal = await cartSubtotal(user);
+      const promoCode = text(request.body?.promoCode).toUpperCase();
+      let discountCents = 0;
+      if (promoCode) {
+        const promo = await loadPromo(pool, promoCode);
+        const reason = promoError(promo, subtotal, user.role);
+        if (reason) {
+          if (createdEphemeral && !saveCard) {
+            await deletePaymentMethod(createdEphemeral.id).catch(() => undefined);
+          }
+          return reply.code(400).send({ error: reason });
+        }
+        discountCents = discountFor(subtotal, promo!);
+      }
+      const amount = chargeAmount(subtotal, fulfillment, discountCents);
+
+      let shipName = text(request.body?.shipName);
+      let shipLine1 = text(request.body?.shipLine1);
+      let shipCity = text(request.body?.shipCity);
+      let shipRegion = text(request.body?.shipRegion);
+      let shipPostalCode = text(request.body?.shipPostalCode);
+      let shipCountry = text(request.body?.shipCountry) || "US";
+      const addressId = text(request.body?.addressId);
+      if (addressId && fulfillment !== "pickup") {
+        const saved = await pool.query<{
+          name: string;
+          line1: string;
+          city: string;
+          region: string;
+          postal_code: string;
+          country: string;
+        }>(
+          `select name, line1, city, region, postal_code, country
+           from addresses where id = $1 and user_id = $2`,
+          [addressId, user.id],
+        );
+        const address = saved.rows[0];
+        if (!address) {
+          if (createdEphemeral && !saveCard) {
+            await deletePaymentMethod(createdEphemeral.id).catch(() => undefined);
+          }
+          return reply.code(404).send({ error: "Saved address not found." });
+        }
+        shipName = address.name;
+        shipLine1 = address.line1;
+        shipCity = address.city;
+        shipRegion = address.region;
+        shipPostalCode = address.postal_code;
+        shipCountry = address.country;
+      }
+
       const intent = await createPaymentIntent({
         amount,
         currency: "usd",
@@ -179,13 +239,14 @@ export async function registerPaymentsGateway(app: FastifyInstance, { requireUse
       const checkoutBody = {
         fulfillment,
         locationId: text(request.body?.locationId) || undefined,
-        shipName: text(request.body?.shipName),
-        shipLine1: text(request.body?.shipLine1),
-        shipCity: text(request.body?.shipCity),
-        shipRegion: text(request.body?.shipRegion),
-        shipPostalCode: text(request.body?.shipPostalCode),
-        shipCountry: text(request.body?.shipCountry) || "US",
+        shipName,
+        shipLine1,
+        shipCity,
+        shipRegion,
+        shipPostalCode,
+        shipCountry,
         giftMessage: text(request.body?.giftMessage) || undefined,
+        promoCode: promoCode || undefined,
         paymentIntentId: intent.id,
         paymentLast4: intent.card?.last4 ?? createdEphemeral?.card.last4,
         paymentBrand: intent.card?.brand ?? createdEphemeral?.card.brand,

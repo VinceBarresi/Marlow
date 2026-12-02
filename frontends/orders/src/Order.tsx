@@ -23,6 +23,10 @@ export function OrderPage() {
   const [carrier, setCarrier] = useState("UPS");
   const [service, setService] = useState("Ground");
   const [trackingNumber, setTrackingNumber] = useState("");
+  const [returnReason, setReturnReason] = useState("");
+  const [returnRequest, setReturnRequest] = useState<{ status: string; reason: string } | null>(
+    null,
+  );
 
   function load() {
     api<{ order: OrderDetail }>(`/api/orders/${number}`)
@@ -33,7 +37,14 @@ export function OrderPage() {
       .catch((err: Error) => setError(err.message));
   }
 
+  function loadReturn() {
+    api<{ return: { status: string; reason: string } | null }>(`/api/orders/${number}/return`)
+      .then((result) => setReturnRequest(result.return))
+      .catch(() => setReturnRequest(null));
+  }
+
   useEffect(load, [number]);
+  useEffect(loadReturn, [number]);
 
   async function act(path: string, body?: unknown) {
     setError("");
@@ -103,8 +114,11 @@ export function OrderPage() {
             </tbody>
           </table>
           <p data-testid="order-breakdown">
-            Subtotal {money(order.subtotalCents)} · Shipping {money(order.shippingCents)} · Tax{" "}
-            {money(order.taxCents)}
+            Subtotal {money(order.subtotalCents)}
+            {order.discountCents
+              ? ` · Promo ${order.promoCode} -${money(order.discountCents)}`
+              : ""}{" "}
+            · Shipping {money(order.shippingCents)} · Tax {money(order.taxCents)}
           </p>
           <p>
             <strong data-testid="order-total">Total {money(order.totalCents)}</strong>
@@ -199,6 +213,55 @@ export function OrderPage() {
             ))}
           </section>
           <div className="actions" data-testid="order-actions">
+            {order.status === "delivered" && role === "customer" && !returnRequest ? (
+              <form
+                className="stack"
+                data-testid="order-return-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void act(`/api/orders/${order.number}/return`, { reason: returnReason }).then(
+                    loadReturn,
+                  );
+                }}
+              >
+                <label>
+                  Return reason
+                  <input
+                    data-testid="order-return-reason"
+                    value={returnReason}
+                    onChange={(event) => setReturnReason(event.target.value)}
+                  />
+                </label>
+                <button type="submit" data-testid="order-return-submit">
+                  Request return
+                </button>
+              </form>
+            ) : null}
+            {returnRequest ? (
+              <p data-testid="order-return-status">Return {returnRequest.status}</p>
+            ) : null}
+            {staff && returnRequest?.status === "requested" ? (
+              <>
+                <button
+                  type="button"
+                  data-testid="order-return-approve"
+                  onClick={() => {
+                    void act(`/api/orders/${order.number}/return/approve`).then(loadReturn);
+                  }}
+                >
+                  Approve return
+                </button>
+                <button
+                  type="button"
+                  data-testid="order-return-deny"
+                  onClick={() => {
+                    void act(`/api/orders/${order.number}/return/deny`).then(loadReturn);
+                  }}
+                >
+                  Deny return
+                </button>
+              </>
+            ) : null}
             {open ? (
               <button
                 className="danger"

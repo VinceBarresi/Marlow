@@ -2,6 +2,8 @@ package com.marlow.shop.api
 
 import com.marlow.shop.config.AppConfig
 import com.marlow.shop.model.APIErrorBody
+import com.marlow.shop.model.AddressInput
+import com.marlow.shop.model.AddressList
 import com.marlow.shop.model.CardInput
 import com.marlow.shop.model.Cart
 import com.marlow.shop.model.CartItemRequest
@@ -17,18 +19,27 @@ import com.marlow.shop.model.LoginRequest
 import com.marlow.shop.model.LoginResponse
 import com.marlow.shop.model.LogoutResponse
 import com.marlow.shop.model.MeResponse
+import com.marlow.shop.model.NoticeList
 import com.marlow.shop.model.OkResponse
 import com.marlow.shop.model.OrderDetail
 import com.marlow.shop.model.OrderDetailResponse
 import com.marlow.shop.model.OrderList
+import com.marlow.shop.model.OrderReturn
+import com.marlow.shop.model.OrderReturnResponse
 import com.marlow.shop.model.PaymentMethod
 import com.marlow.shop.model.PaymentMethodResponse
 import com.marlow.shop.model.PaymentMethodsResponse
 import com.marlow.shop.model.Product
 import com.marlow.shop.model.ProductList
 import com.marlow.shop.model.ProductResponse
+import com.marlow.shop.model.ReturnReason
+import com.marlow.shop.model.ReviewInput
+import com.marlow.shop.model.ReviewList
 import com.marlow.shop.model.SaleWindow
+import com.marlow.shop.model.SavedAddress
 import com.marlow.shop.model.ShippingAccessToken
+import com.marlow.shop.model.ShopNotice
+import com.marlow.shop.model.StockAlertInput
 import com.marlow.shop.model.TrackingInfo
 import com.marlow.shop.model.TrackingResponse
 import com.marlow.shop.model.User
@@ -148,6 +159,39 @@ class ApiClient(private val baseUrl: String = AppConfig.apiBaseUrl) {
     "/api/tracking/${enc(trackingNumber)}",
     bearerToken = bearerToken,
   ).tracking
+
+  suspend fun addresses(): List<SavedAddress> = decodeGet<AddressList>("/api/addresses").addresses
+
+  suspend fun createAddress(body: AddressInput) {
+    decodePost<AddressInput, OkResponse>("/api/addresses", body)
+  }
+
+  suspend fun deleteAddress(id: String) {
+    decodeDelete<OkResponse>("/api/addresses/${enc(id)}")
+  }
+
+  suspend fun makeDefaultAddress(id: String) {
+    decodePost<OkResponse, OkResponse>("/api/addresses/${enc(id)}/default", OkResponse())
+  }
+
+  suspend fun reviews(sku: String): ReviewList = decodeGet("/api/products/${enc(sku)}/reviews")
+
+  suspend fun createReview(sku: String, rating: Int, body: String) {
+    decodePost<ReviewInput, OkResponse>("/api/products/${enc(sku)}/reviews", ReviewInput(rating, body))
+  }
+
+  suspend fun notifyInStock(sku: String) {
+    decodePost<StockAlertInput, OkResponse>("/api/stock-alerts", StockAlertInput(sku))
+  }
+
+  suspend fun notifications(): List<ShopNotice> = decodeGet<NoticeList>("/api/notifications").notifications
+
+  suspend fun orderReturn(number: String): OrderReturn? =
+    decodeGet<OrderReturnResponse>("/api/orders/${enc(number)}/return").request
+
+  suspend fun requestReturn(number: String, reason: String) {
+    decodePost<ReturnReason, OkResponse>("/api/orders/${enc(number)}/return", ReturnReason(reason))
+  }
 
   fun clearCookies() {
     val store = cookieManager.cookieStore

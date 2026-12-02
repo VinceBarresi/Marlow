@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Redis } from "ioredis";
 import type pg from "pg";
 import { quote } from "./pricing.js";
+import { discountFor, lockPromo, promoError } from "./promos.js";
 
 type SessionUser = {
   id: string;
@@ -226,6 +227,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
       paymentLast4?: string;
       paymentBrand?: string;
       giftMessage?: string;
+      promoCode?: string;
     };
   }>("/checkout", async (request, reply) => {
     const user = caller(request, reply);
@@ -241,6 +243,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
     const paymentLast4 = text(request.body?.paymentLast4) || null;
     const paymentBrand = text(request.body?.paymentBrand) || null;
     const giftMessage = text(request.body?.giftMessage);
+    const promoCode = text(request.body?.promoCode).toUpperCase();
     if (giftMessage.length > 200) {
       return reply.code(400).send({ error: "Gift message must be 200 characters or fewer." });
     }
@@ -354,9 +357,27 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
       }
 
       const subtotal = priced.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
-      const pricedQuote = quote(subtotal);
+      let discount = 0;
+      let appliedCode: string | null = null;
+      if (promoCode) {
+        const promo = await lockPromo(client, promoCode);
+        const reason = promoError(promo, subtotal, user.role);
+        if (reason) {
+          await client.query("rollback");
+          return reply.code(400).send({ error: reason });
+        }
+        discount = discountFor(subtotal, promo!);
+        appliedCode = promo!.code;
+        await client.query(
+          `update promo_codes set redemption_count = redemption_count + 1 where code = $1`,
+          [appliedCode],
+        );
+      }
+      const net = Math.max(0, subtotal - discount);
+      const pricedQuote = quote(net);
       const shipping = pickup ? 0 : pricedQuote.shippingCents;
       const tax = pricedQuote.taxCents;
+      const total = net + shipping + tax;
       const next = await client.query<{ next: number }>(
         `select coalesce(max(substring(number from 5)::int), 100000) + 1 as next from orders`,
       );
@@ -370,14 +391,14 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
            ship_name, ship_line1, ship_city, ship_region, ship_postal_code, ship_country,
            fulfillment, location_id,
            payment_intent_id, payment_last4, payment_brand,
-           gift_message
+           gift_message, discount_cents, promo_code
          ) values (
            $1, $2, $3, 'paid', now(),
            $4, $5, $6, $7,
            $8, $9, $10, $11, $12, $13,
            $14, $15,
            $16, $17, $18,
-           $19
+           $19, $20, $21
          )`,
         [
           orderId,
@@ -386,7 +407,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
           subtotal,
           shipping,
           tax,
-          subtotal + shipping + tax,
+          total,
           address.shipName,
           address.shipLine1,
           address.shipCity,
@@ -399,8 +420,16 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
           paymentLast4,
           paymentBrand,
           giftMessage || null,
+          discount,
+          appliedCode,
         ],
       );
+      if (appliedCode) {
+        await client.query(
+          `insert into promo_redemptions (id, code, user_id, order_id) values ($1, $2, $3, $4)`,
+          [randomUUID(), appliedCode, user.id, orderId],
+        );
+      }
 
       for (const line of priced) {
         await client.query(
@@ -423,9 +452,11 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
           number,
           status: "paid",
           subtotalCents: subtotal,
+          discountCents: discount,
+          promoCode: appliedCode,
           shippingCents: shipping,
           taxCents: tax,
-          totalCents: subtotal + shipping + tax,
+          totalCents: total,
         },
       });
     } catch (error) {
@@ -490,7 +521,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
     const order = await pool.query(
       `select o.id, o.number, o.status, o.fulfillment, o.placed_at, o.subtotal_cents, o.shipping_cents,
               o.tax_cents, o.total_cents, o.ship_name, o.ship_line1, o.ship_city, o.ship_region,
-              o.ship_postal_code, o.ship_country, o.gift_message,
+              o.ship_postal_code, o.ship_country, o.gift_message, o.discount_cents, o.promo_code,
               loc.slug as location_slug, loc.name as location_name
        from orders o
        left join locations loc on loc.id = o.location_id
@@ -540,6 +571,8 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
         location: row.location_name ? { slug: row.location_slug, name: row.location_name } : null,
         placedAt: row.placed_at,
         subtotalCents: row.subtotal_cents,
+        discountCents: row.discount_cents ?? 0,
+        promoCode: row.promo_code ?? null,
         shippingCents: row.shipping_cents,
         taxCents: row.tax_cents,
         totalCents: row.total_cents,
@@ -590,7 +623,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
     const user = caller(request, reply);
     if (!user) return;
     const order = await pool.query(
-      `select o.id, o.number, o.status, o.placed_at, o.total_cents, o.gift_message,
+      `select o.id, o.number, o.status, o.placed_at, o.total_cents, o.discount_cents, o.promo_code, o.gift_message,
               o.ship_name, o.ship_line1, o.ship_city, o.ship_region, o.ship_postal_code
        from orders o
        where o.number = $1 and ($2::uuid is null or o.user_id = $2)`,
@@ -609,6 +642,7 @@ export async function registerOrders(app: FastifyInstance, { pool, redis }: Deps
       `Placed ${row.placed_at}`,
       `Ship to ${row.ship_name}, ${row.ship_line1}, ${row.ship_city} ${row.ship_region} ${row.ship_postal_code}`,
       row.gift_message ? `Gift message: ${row.gift_message}` : "Gift message: (none)",
+      row.promo_code ? `Promo ${row.promo_code} -${row.discount_cents}¢` : "Promo: (none)",
       "",
       ...lines.rows.map(
         (line) =>

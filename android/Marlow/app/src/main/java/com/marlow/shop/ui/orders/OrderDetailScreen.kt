@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -46,12 +47,15 @@ fun OrderDetailScreen(number: String, onBack: () -> Unit) {
   var isLoading by remember { mutableStateOf(true) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
   var receiptText by remember { mutableStateOf<String?>(null) }
+  var returnReason by remember { mutableStateOf("") }
+  var returnStatus by remember { mutableStateOf<String?>(null) }
 
   LaunchedEffect(number) {
     isLoading = true
     try {
       val detail = api.order(number)
       order = detail
+      returnStatus = runCatching { api.orderReturn(number)?.status }.getOrNull()
       val shipment = detail.shipment
       if (shipment != null) {
         tracking =
@@ -94,6 +98,38 @@ fun OrderDetailScreen(number: String, onBack: () -> Unit) {
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Text(o.status.replace('_', ' '), modifier = Modifier.a11y("order-status"))
+          val discount = o.discountCents ?: 0
+          if (discount > 0) {
+            Text(
+              "Promo ${o.promoCode ?: ""} -${Money.format(discount)}",
+              modifier = Modifier.a11y("order-promo"),
+            )
+          }
+          if (o.status == "delivered") {
+            returnStatus?.let {
+              Text("Return $it", modifier = Modifier.a11y("order-return-status"))
+            } ?: run {
+              androidx.compose.material3.OutlinedTextField(
+                returnReason,
+                { returnReason = it },
+                label = { Text("Return reason") },
+                modifier = Modifier.fillMaxWidth().a11y("order-return-reason"),
+              )
+              Button(
+                onClick = {
+                  scope.launch {
+                    try {
+                      api.requestReturn(o.number, returnReason)
+                      returnStatus = "requested"
+                    } catch (e: ApiError) {
+                      errorMessage = e.message
+                    }
+                  }
+                },
+                modifier = Modifier.a11y("order-return-submit"),
+              ) { Text("Request return") }
+            }
+          }
           Text("Total ${Money.format(o.totalCents)}")
           Text("${o.shipTo.name} — ${o.shipTo.city}, ${o.shipTo.region}")
           o.giftMessage?.takeIf { it.isNotBlank() }?.let { gift ->

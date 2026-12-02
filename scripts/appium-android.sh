@@ -56,7 +56,7 @@ else
   ANDROID_API_BASE="${MARLOW_ANDROID_API_BASE:-http://10.0.2.2:${MITM_PORT}}"
 fi
 
-echo "Building Marlow debug APK (API_BASE_URL=$ANDROID_API_BASE)…"
+echo "Building Marlow debug APK (API_BASE_URL=${ANDROID_API_BASE})"
 (
   cd "$ANDROID_DIR"
   ./gradlew assembleDebug --quiet "-Pmarlow.apiBaseUrl=${ANDROID_API_BASE}"

@@ -21,6 +21,7 @@ struct ShopView: View {
               .font(.subheadline.monospacedDigit())
               .accessibilityIdentifier("sale-countdown")
           }
+          .accessibilityElement(children: .contain)
           .accessibilityIdentifier("sale-banner")
         }
       } else if let sale, !sale.active {

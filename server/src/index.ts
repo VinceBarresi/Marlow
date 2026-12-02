@@ -20,6 +20,7 @@ import { listPaymentMethods } from "./payments-client.js";
 import { registerPaymentsGateway } from "./payments.js";
 import { registerImagesGateway } from "./images.js";
 import { registerShippingGateway } from "./shipping.js";
+import { registerShopFeatures } from "./shop-features.js";
 
 const WEEK = 60 * 60 * 24 * 7;
 const pool = new pg.Pool({
@@ -255,7 +256,8 @@ await registerLocations(app, { pool, requireUser });
 await registerCareers(app, { pool, requireUser });
 await registerCommerce(app, { pool, redis, requireUser });
 await registerShippingGateway(app, { requireUser });
-await registerPaymentsGateway(app, { requireUser });
+await registerPaymentsGateway(app, { pool, requireUser });
+await registerShopFeatures(app, { pool, requireUser });
 await registerImagesGateway(app, { requireUser });
 
 await app.register(swagger, {

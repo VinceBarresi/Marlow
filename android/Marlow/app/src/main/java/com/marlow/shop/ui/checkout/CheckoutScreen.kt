@@ -32,6 +32,7 @@ import com.marlow.shop.model.CardInput
 import com.marlow.shop.model.CheckoutOrder
 import com.marlow.shop.model.CheckoutRequest
 import com.marlow.shop.model.PaymentMethod
+import com.marlow.shop.model.SavedAddress
 import com.marlow.shop.util.Money
 import com.marlow.shop.util.a11y
 import kotlinx.coroutines.launch
@@ -57,11 +58,19 @@ fun CheckoutScreen(onDone: () -> Unit) {
   var cvc by remember { mutableStateOf("123") }
   var saveCard by remember { mutableStateOf(false) }
   var giftMessage by remember { mutableStateOf("") }
+  var promoCode by remember { mutableStateOf("") }
+  var addresses by remember { mutableStateOf<List<SavedAddress>>(emptyList()) }
+  var addressId by remember { mutableStateOf("") }
   var isSubmitting by remember { mutableStateOf(false) }
   var errorMessage by remember { mutableStateOf<String?>(null) }
   var placedOrder by remember { mutableStateOf<CheckoutOrder?>(null) }
 
   LaunchedEffect(Unit) {
+    val saved = runCatching { api.addresses() }.getOrDefault(emptyList())
+    addresses = saved
+    if (addressId.isEmpty()) {
+      addressId = saved.firstOrNull { it.isDefault }?.id ?: saved.firstOrNull()?.id.orEmpty()
+    }
     savedCards = runCatching { api.paymentMethods() }.getOrDefault(emptyList())
   }
 
@@ -88,18 +97,43 @@ fun CheckoutScreen(onDone: () -> Unit) {
         OutlinedTextField(shipName, {
           shipName = it
         }, label = { Text("Name") }, modifier = Modifier.fillMaxWidth().a11y("checkout-name"))
-        OutlinedTextField(shipLine1, {
-          shipLine1 = it
-        }, label = { Text("Address") }, modifier = Modifier.fillMaxWidth().a11y("checkout-line1"))
-        OutlinedTextField(shipCity, {
-          shipCity = it
-        }, label = { Text("City") }, modifier = Modifier.fillMaxWidth().a11y("checkout-city"))
-        OutlinedTextField(shipRegion, {
-          shipRegion = it
-        }, label = { Text("State") }, modifier = Modifier.fillMaxWidth().a11y("checkout-region"))
-        OutlinedTextField(shipPostalCode, {
-          shipPostalCode = it
-        }, label = { Text("ZIP") }, modifier = Modifier.fillMaxWidth().a11y("checkout-postal"))
+        if (addresses.isNotEmpty()) {
+          Text("Saved address", modifier = Modifier.a11y("checkout-saved-address"))
+          addresses.forEach { address ->
+            TextButtonLike(
+              selected = addressId == address.id,
+              label = "${address.name} · ${address.line1}, ${address.city}",
+              onClick = { addressId = address.id },
+              id = "checkout-saved-address-${address.id}",
+            )
+          }
+          TextButtonLike(
+            selected = addressId.isEmpty(),
+            label = "New address",
+            onClick = { addressId = "" },
+            id = "checkout-saved-address-new",
+          )
+        }
+        if (addressId.isEmpty()) {
+          OutlinedTextField(shipLine1, {
+            shipLine1 = it
+          }, label = { Text("Address") }, modifier = Modifier.fillMaxWidth().a11y("checkout-line1"))
+          OutlinedTextField(shipCity, {
+            shipCity = it
+          }, label = { Text("City") }, modifier = Modifier.fillMaxWidth().a11y("checkout-city"))
+          OutlinedTextField(shipRegion, {
+            shipRegion = it
+          }, label = { Text("State") }, modifier = Modifier.fillMaxWidth().a11y("checkout-region"))
+          OutlinedTextField(shipPostalCode, {
+            shipPostalCode = it
+          }, label = { Text("ZIP") }, modifier = Modifier.fillMaxWidth().a11y("checkout-postal"))
+        }
+        OutlinedTextField(
+          promoCode,
+          { promoCode = it },
+          label = { Text("Promo code (optional)") },
+          modifier = Modifier.fillMaxWidth().a11y("checkout-promo"),
+        )
         OutlinedTextField(
           giftMessage,
           { if (it.length <= 200) giftMessage = it },
@@ -155,6 +189,8 @@ fun CheckoutScreen(onDone: () -> Unit) {
               errorMessage = null
               try {
                 val gift = giftMessage.trim().ifBlank { null }
+                val promo = promoCode.trim().ifBlank { null }
+                val savedAddressId = addressId.ifBlank { null }
                 val request =
                   if (selectedPaymentMethodId.isNotEmpty()) {
                     CheckoutRequest(
@@ -165,6 +201,8 @@ fun CheckoutScreen(onDone: () -> Unit) {
                       shipPostalCode = shipPostalCode,
                       paymentMethodId = selectedPaymentMethodId,
                       giftMessage = gift,
+                      promoCode = promo,
+                      addressId = savedAddressId,
                     )
                   } else {
                     CheckoutRequest(
@@ -182,6 +220,8 @@ fun CheckoutScreen(onDone: () -> Unit) {
                       ),
                       saveCard = saveCard,
                       giftMessage = gift,
+                      promoCode = promo,
+                      addressId = savedAddressId,
                     )
                   }
                 placedOrder = api.checkout(request)
@@ -205,8 +245,11 @@ fun CheckoutScreen(onDone: () -> Unit) {
 }
 
 @Composable
-private fun TextButtonLike(selected: Boolean, label: String, onClick: () -> Unit) {
-  Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+private fun TextButtonLike(selected: Boolean, label: String, onClick: () -> Unit, id: String? = null) {
+  Button(
+    onClick = onClick,
+    modifier = Modifier.fillMaxWidth().then(if (id == null) Modifier else Modifier.a11y(id)),
+  ) {
     Text(if (selected) "✓ $label" else label)
   }
 }

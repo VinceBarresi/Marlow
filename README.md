@@ -53,17 +53,23 @@ Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/004_locations.sql
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/005_careers.sql
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/006_payments.sql
+   docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/007_commerce_features.sql
+   docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/008_runner_customers.sql
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/009_product_images.sql
+   docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/010_shop_features.sql
    ```
 
-   | Migration                | Adds                                                                        |
-   | ------------------------ | --------------------------------------------------------------------------- |
-   | `001_schema.sql`         | Core shop: `users`, `products`, `inventory`, `orders`, lines/events, etc.   |
-   | `002_tracking.sql`       | Shipping: `shipments`, `tracking_events`                                    |
-   | `004_locations.sql`      | Stores: `locations`, `location_inventory`                                   |
-   | `005_careers.sql`        | Hiring: `jobs`, `applications`                                              |
-   | `006_payments.sql`       | Payments: `payment_methods`, `payment_intents`; payment columns on `orders` |
-   | `009_product_images.sql` | Product photos: `product_images`                                            |
+   | Migration                   | Adds                                                                              |
+   | --------------------------- | --------------------------------------------------------------------------------- |
+   | `001_schema.sql`            | Core shop: `users`, `products`, `inventory`, `orders`, lines/events, etc.         |
+   | `002_tracking.sql`          | Shipping: `shipments`, `tracking_events`                                          |
+   | `004_locations.sql`         | Stores: `locations`, `location_inventory`                                         |
+   | `005_careers.sql`           | Hiring: `jobs`, `applications`                                                    |
+   | `006_payments.sql`          | Payments: `payment_methods`, `payment_intents`; payment columns on `orders`       |
+   | `007_commerce_features.sql` | Gift message on `orders`                                                          |
+   | `008_runner_customers.sql`  | Cypress, Playwright, and Appium runner customers                                  |
+   | `009_product_images.sql`    | Product photos: `product_images`                                                  |
+   | `010_shop_features.sql`     | Returns, promo codes, reviews, saved addresses, stock alerts, and account notices |
 
 3. Load the catalog, customers, and orders. This replaces the current shop data.
 
@@ -115,6 +121,8 @@ Shipping is a separate service with **Bearer** auth (`POST /oauth/token`). The g
 Payments is the same pattern on `:4005`: the API mints a service Bearer token and proxies `/api/payment-methods` plus card-charged `/api/checkout`. PAN/CVC never leave the payments service; Marlow stores `pm_…` / `pi_…` ids and last4/brand. See [`services/payments/README.md`](services/payments/README.md).
 
 Images on `:4006` stores product files under `services/images/data` and seeds SVG placeholders per SKU. The shop loads them via same-origin `/api/images/:id`; staff can replace an image with `POST /api/products/:sku/image`. See [`services/images/README.md`](services/images/README.md).
+
+Customers can save ship-to addresses, apply a promo code at checkout (`WELCOME10`, `SAVE5`, `EXPIRED`, `STAFF20`, `ONCE`), review a product they bought, and ask to be notified when an out-of-stock item is received. A delivered order can be returned; staff approval refunds the payment. Notices show on Account.
 
 How the processes, screens, and data fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -182,6 +190,19 @@ On the database console, staff can run read-only queries. The admin can also ins
 **Postman / Newman** — import [`postman/`](postman/) or run `npm run postman:newman` against a live API. See [postman/README.md](postman/README.md).
 
 **Appium + WDIO** — with the API up, `npm run appium:ios` (Xcode Simulator) or `npm run appium:android` (Android emulator/`adb`) runs shared specs from `appium/`. A reverse-proxy MITM (`MARLOW_MITM`, default on) records gateway traffic so screens wait on APIs (`waitForApi` / `withApiWait`) instead of UI alone. See [appium/README.md](appium/README.md) and [android/Marlow/README.md](android/Marlow/README.md).
+
+**Manual QA** — checklists live in [`docs/test-cases/`](docs/test-cases/). Each case names the `data-testid` or accessibility id to use, and which layer (API, browser, mock UI, iOS, Android) can automate it.
+
+| Checklist                                                | Covers                                             |
+| -------------------------------------------------------- | -------------------------------------------------- |
+| [wishlist.md](docs/test-cases/wishlist.md)               | Save and remove                                    |
+| [flash-sale.md](docs/test-cases/flash-sale.md)           | Shop sale banner                                   |
+| [gift-receipt.md](docs/test-cases/gift-receipt.md)       | Gift message and receipt download                  |
+| [promo-codes.md](docs/test-cases/promo-codes.md)         | `WELCOME10`, `SAVE5`, `EXPIRED`, `STAFF20`, `ONCE` |
+| [reviews.md](docs/test-cases/reviews.md)                 | Purchase-gated reviews and staff hide              |
+| [stock-alerts.md](docs/test-cases/stock-alerts.md)       | Notify me, then staff receive                      |
+| [returns.md](docs/test-cases/returns.md)                 | Request, approve (refund), deny                    |
+| [saved-addresses.md](docs/test-cases/saved-addresses.md) | Account book and checkout picker                   |
 
 A push to GitHub runs unit tests, Cypress, and Playwright only when the shop or API changes (`server`, `services`, `web`, `frontends`, or the test harness). A docs-only push skips them. Prettier and ESLint run only when a TypeScript file changes (`.ts`, `.tsx`, `.mts`, `.cts`). SwiftFormat runs when an iOS Swift file changes, and ktlint runs when an Android Kotlin file changes. The Cypress and Playwright checks start the shop, then run tests in Docker workers (Cypress splits API vs e2e specs; Playwright uses `--shard` — no Cypress Cloud).
 

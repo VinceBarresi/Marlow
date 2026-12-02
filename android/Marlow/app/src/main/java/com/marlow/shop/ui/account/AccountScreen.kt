@@ -28,8 +28,11 @@ import androidx.compose.ui.unit.dp
 import com.marlow.shop.LocalSession
 import com.marlow.shop.api.ApiError
 import com.marlow.shop.config.AppConfig
+import com.marlow.shop.model.AddressInput
 import com.marlow.shop.model.CardInput
 import com.marlow.shop.model.PaymentMethod
+import com.marlow.shop.model.SavedAddress
+import com.marlow.shop.model.ShopNotice
 import com.marlow.shop.util.a11y
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -51,12 +54,22 @@ fun AccountScreen() {
   var statusMessage by remember { mutableStateOf<String?>(null) }
   var isSaving by remember { mutableStateOf(false) }
   var isSigningOut by remember { mutableStateOf(false) }
+  var addresses by remember { mutableStateOf<List<SavedAddress>>(emptyList()) }
+  var notices by remember { mutableStateOf<List<ShopNotice>>(emptyList()) }
+  var addrLine1 by remember { mutableStateOf("") }
+  var addrCity by remember { mutableStateOf("") }
+  var addrRegion by remember { mutableStateOf("") }
+  var addrPostal by remember { mutableStateOf("") }
 
   suspend fun loadCards() {
     cards = runCatching { api.paymentMethods() }.getOrDefault(emptyList())
   }
 
-  LaunchedEffect(Unit) { loadCards() }
+  LaunchedEffect(Unit) {
+    loadCards()
+    addresses = runCatching { api.addresses() }.getOrDefault(emptyList())
+    notices = runCatching { api.notifications() }.getOrDefault(emptyList())
+  }
 
   Column(Modifier.fillMaxSize()) {
     TopAppBar(title = { Text("Account") })
@@ -147,6 +160,94 @@ fun AccountScreen() {
         )
       }
       statusMessage?.let { Text(it, modifier = Modifier.a11y("account-cards-message")) }
+
+      Text("Saved addresses", style = MaterialTheme.typography.titleMedium)
+      if (addresses.isEmpty()) {
+        Text("No saved addresses.", modifier = Modifier.a11y("account-addresses-empty"))
+      } else {
+        addresses.forEach { address ->
+          Text(
+            "${address.name} · ${address.line1}, ${address.city}",
+            modifier = Modifier.a11y("account-address-${address.id}"),
+          )
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!address.isDefault) {
+              TextButton(
+                onClick = {
+                  scope.launch {
+                    runCatching { api.makeDefaultAddress(address.id) }
+                    addresses = runCatching { api.addresses() }.getOrDefault(addresses)
+                  }
+                },
+                modifier = Modifier.a11y("account-address-default-${address.id}"),
+              ) { Text("Make default") }
+            }
+            TextButton(
+              onClick = {
+                scope.launch {
+                  runCatching { api.deleteAddress(address.id) }
+                  addresses = runCatching { api.addresses() }.getOrDefault(emptyList())
+                }
+              },
+              modifier = Modifier.a11y("account-address-delete-${address.id}"),
+            ) { Text("Delete") }
+          }
+        }
+      }
+      OutlinedTextField(
+        addrLine1,
+        { addrLine1 = it },
+        label = { Text("Street") },
+        modifier = Modifier.fillMaxWidth().a11y("account-address-line1"),
+      )
+      OutlinedTextField(
+        addrCity,
+        { addrCity = it },
+        label = { Text("City") },
+        modifier = Modifier.fillMaxWidth().a11y("account-address-city"),
+      )
+      OutlinedTextField(
+        addrRegion,
+        { addrRegion = it },
+        label = { Text("State") },
+        modifier = Modifier.fillMaxWidth().a11y("account-address-region"),
+      )
+      OutlinedTextField(
+        addrPostal,
+        { addrPostal = it },
+        label = { Text("ZIP") },
+        modifier = Modifier.fillMaxWidth().a11y("account-address-postal"),
+      )
+      Button(
+        onClick = {
+          scope.launch {
+            val name = session.user?.name ?: "Marlow"
+            runCatching {
+              api.createAddress(AddressInput(name, addrLine1, addrCity, addrRegion, addrPostal))
+            }
+            addrLine1 = ""
+            addrCity = ""
+            addrRegion = ""
+            addrPostal = ""
+            addresses = runCatching { api.addresses() }.getOrDefault(addresses)
+          }
+        },
+        modifier = Modifier.a11y("account-address-save"),
+      ) { Text("Save address") }
+
+      Text("Notices", style = MaterialTheme.typography.titleMedium)
+      if (notices.isEmpty()) {
+        Text("No notices.", modifier = Modifier.a11y("account-notifications-empty"))
+      } else {
+        notices.forEach { notice ->
+          Text(
+            notice.title,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.a11y("account-notice-${notice.id}"),
+          )
+          Text(notice.body)
+        }
+      }
 
       Button(
         onClick = {

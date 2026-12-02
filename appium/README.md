@@ -84,3 +84,5 @@ await withApiWait({ method: "POST", path: "/api/checkout" }, async () => {
 ```
 
 Examples already wired: login → `/api/login` + products, shop products/sale, product detail + cart/wishlist writes, cart + checkout payment-methods, checkout POST, orders list/detail/receipt, wishlist GET/DELETE, logout.
+
+Shared specs today: `login`, `shop`, `flash-sale`, `gift-receipt`, `wishlist`. Manual checklists for those flows and for promo codes, reviews, stock alerts, returns, and saved addresses are in [`docs/test-cases/`](../docs/test-cases/). Accessibility ids match the web `data-testid` values named in those cases.

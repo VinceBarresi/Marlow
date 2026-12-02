@@ -21,6 +21,7 @@ export const config: WebdriverIO.Config = {
       ...(platformVersion ? { "appium:platformVersion": platformVersion } : {}),
       ...(udid ? { "appium:udid": udid } : {}),
       "appium:app": appPath,
+      "appium:enforceAppInstall": true,
       "appium:appPackage": "com.marlow.shop",
       "appium:appActivity": "com.marlow.shop.MainActivity",
       "appium:autoGrantPermissions": true,

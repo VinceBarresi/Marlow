@@ -16,6 +16,8 @@ test("shows the signed-in person and saved cards section", async () => {
   whenApi({
     "/api/me": { user: mina },
     "/api/payment-methods": { paymentMethods: [] },
+    "/api/addresses": { addresses: [] },
+    "/api/notifications": { notifications: [] },
   });
   await renderPage(<Account />);
 

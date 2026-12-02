@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Redis } from "ioredis";
 import type pg from "pg";
 import { pageQuery, useCache } from "./query.js";
+import { notifyRestock } from "./shop-features.js";
 
 type SessionUser = {
   id: string;
@@ -103,4 +104,53 @@ export async function registerCatalog(app: FastifyInstance, { pool, redis, requi
       };
     });
   });
+
+  app.post<{ Params: { sku: string }; Body: { quantity?: number } }>(
+    "/api/inventory/:sku/receive",
+    async (request, reply) => {
+      const user = await requireUser(request, reply);
+      if (!user) return;
+      if (user.role === "customer") return reply.code(403).send({ error: "Staff only." });
+      const quantity = Number(request.body?.quantity);
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return reply.code(400).send({ error: "Quantity must be a positive integer." });
+      }
+      const client = await pool.connect();
+      try {
+        await client.query("begin");
+        const current = await client.query<{ name: string; available: number }>(
+          `select p.name, i.on_hand - i.reserved as available
+           from inventory i
+           join products p on p.sku = i.sku
+           where i.sku = $1
+           for update of i`,
+          [request.params.sku],
+        );
+        const row = current.rows[0];
+        if (!row) {
+          await client.query("rollback");
+          return reply.code(404).send({ error: "Product not found." });
+        }
+        await client.query(
+          `update inventory set on_hand = on_hand + $2, updated_at = now() where sku = $1`,
+          [request.params.sku, quantity],
+        );
+        const notified =
+          row.available <= 0 ? await notifyRestock(client, request.params.sku, row.name) : 0;
+        await client.query("commit");
+        await redis.incr("cache:version");
+        return {
+          sku: request.params.sku,
+          received: quantity,
+          available: row.available + quantity,
+          notified,
+        };
+      } catch (error) {
+        await client.query("rollback");
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
+  );
 }

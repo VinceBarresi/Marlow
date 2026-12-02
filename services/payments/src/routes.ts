@@ -19,7 +19,7 @@ function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function newId(prefix: "pm" | "pi") {
+function newId(prefix: "pm" | "pi" | "re") {
   return `${prefix}_${randomBytes(12).toString("hex")}`;
 }
 
@@ -321,6 +321,46 @@ export async function registerPayments(app: FastifyInstance, deps: Deps) {
         createdAt: row.created_at,
         confirmedAt: row.confirmed_at,
       };
+    },
+  );
+
+  app.post<{ Body: { payment_intent?: string } }>(
+    "/v1/refunds",
+    { preHandler: serviceAuth },
+    async (request, reply) => {
+      const paymentIntentId = text(request.body?.payment_intent);
+      if (!paymentIntentId) {
+        return reply.code(400).send({ error: "payment_intent is required." });
+      }
+      const intent = await pool.query<{
+        id: string;
+        amount_cents: number;
+        status: string;
+      }>(`select id, amount_cents, status from payment_intents where id = $1`, [paymentIntentId]);
+      const row = intent.rows[0];
+      if (!row) return reply.code(404).send({ error: "Payment intent not found." });
+      if (row.status !== "succeeded") {
+        return reply.code(409).send({ error: "Only a successful payment can be refunded." });
+      }
+      const existing = await pool.query(
+        `select id from payment_refunds where payment_intent_id = $1`,
+        [paymentIntentId],
+      );
+      if (existing.rows[0]) {
+        return reply.code(409).send({ error: "This payment has already been refunded." });
+      }
+      const id = newId("re");
+      await pool.query(
+        `insert into payment_refunds (id, payment_intent_id, amount_cents) values ($1, $2, $3)`,
+        [id, paymentIntentId, row.amount_cents],
+      );
+      return reply.code(201).send({
+        id,
+        object: "refund",
+        amount: row.amount_cents,
+        paymentIntentId,
+        status: "succeeded",
+      });
     },
   );
 }

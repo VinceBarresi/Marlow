@@ -1,0 +1,21 @@
+import { expect, type Page } from "@playwright/test";
+
+export class ProductPage {
+  constructor(private readonly page: Page) {}
+
+  async goto(sku: string) {
+    await this.page.goto(`/products/${encodeURIComponent(sku)}`);
+    await expect(this.page).toHaveURL(new RegExp(`/products/${sku}$`));
+    await expect(this.page.getByTestId("product-name")).toBeVisible();
+  }
+
+  async postReview(rating: string, body: string) {
+    await this.page.getByTestId("product-review-rating").fill(rating);
+    await this.page.getByTestId("product-review-body").fill(body);
+    await this.page.getByTestId("product-review-submit").click();
+  }
+
+  async expectPosted() {
+    await expect(this.page.getByTestId("product-review-message")).toHaveText("Review posted.");
+  }
+}
