@@ -1,10 +1,12 @@
 import { expect, type Page } from "@playwright/test";
+import { waitForRemotes } from "../support/remotes";
 
 export class WishlistPage {
   constructor(private readonly page: Page) {}
 
   async goto() {
     await this.page.goto("/wishlist");
+    await waitForRemotes(this.page);
   }
 
   async expectEmpty() {
