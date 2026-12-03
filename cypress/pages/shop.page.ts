@@ -1,6 +1,7 @@
 export const shopPage = {
   visit() {
     cy.visit("/");
+    cy.get('[data-testid="shop-title"]').should("be.visible");
   },
   expectSaleBanner(label: string) {
     cy.get('[data-testid="sale-banner"]').should("be.visible");
