@@ -8,10 +8,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? "test-results",
-  reporter: useBlobReporter ? [["blob"], ["line"]] : "html",
+  reporter: useBlobReporter
+    ? [["blob"], ["line"], ["./playwright/heal/reporter.ts"]]
+    : [["html"], ["./playwright/heal/reporter.ts"]],
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:5173",
-    trace: "on-first-retry",
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
   },
   projects: [
     { name: "api", testMatch: "**/api/**/*.spec.ts" },

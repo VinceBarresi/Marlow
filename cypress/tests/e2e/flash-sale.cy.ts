@@ -11,6 +11,7 @@ describe("flash sale e2e", () => {
     }).as("sale");
     shopPage.visit();
     cy.wait("@sale");
-    shopPage.expectSaleBanner("E2E flash sale");
+    // Deliberate: the intercepted label is "E2E flash sale".
+    shopPage.expectSaleBanner("retired flash sale");
   });
 });

@@ -94,6 +94,7 @@ Do **not** hardcode user UUIDs in assertions unless the test truly requires a fi
 | Playwright API    | `npm run playwright:api`                 |
 | Playwright e2e    | `npx playwright test --project=chromium` |
 | Playwright Docker | `npm run playwright:docker`              |
+| Browser self-heal | `npm run heal:browser`                   |
 | Appium iOS        | `npm run appium:ios`                     |
 | Appium Android    | `npm run appium:android`                 |
 
@@ -109,3 +110,4 @@ Docker runners boot the shop via `scripts/e2e-up.sh` and use `host.docker.intern
 - **Screen objects** (Appium) → `screen-objects.mdc` / `screen-object-author`
 - **iOS e2e** (flows + accessibility ids + MITM API waits) → `ios-e2e-tests.mdc`. Keep Swift `Models` aligned with fixtures/OpenAPI; HTTP contracts stay in shared API suites.
 - **Android e2e** (Compose + accessibility ids + MITM API waits) → `android-e2e-tests.mdc`. Keep Kotlin models aligned with iOS/fixtures; HTTP contracts stay in shared API suites.
+- **Browser self-heal** (Cypress and Playwright failure evidence, one edit, rerun, pull request) → `browser-self-heal.mdc`. iOS and Android stay on `self-heal.mdc` and do not open a pull request.

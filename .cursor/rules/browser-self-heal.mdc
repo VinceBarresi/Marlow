@@ -1,0 +1,25 @@
+---
+description: How the browser self-heal agent edits a failing Cypress or Playwright test
+globs: heal/browser/**/*.ts,cypress/support/e2e.ts,playwright/heal/**/*.ts
+alwaysApply: false
+---
+
+# Browser self-heal
+
+Identify the cause from the evidence, then edit the fix. One attempt. Do not run the tests.
+
+Edit only the failing spec and, when the selector or expected value lives there, its page object under `cypress/` or `playwright/`. Do not edit the shop, the API, the server, or the iOS and Android apps. Do not delete a test to make it pass.
+
+If the test matches the screen and the network response, and the product behavior is wrong, change nothing.
+
+Use the screenshot, the DOM or accessibility snapshot, the stack, and the network traffic:
+
+- The target test id is absent and another page's ids are present: the browser is on the wrong screen. Fix the navigation or the wait.
+- The target test id is absent on the right screen: the element changed or was never rendered. Fix the page-object selector.
+- The network log shows a failed, missing, or unexpected response: fix the request the test waits on. Do not weaken an API schema assertion to match a broken contract.
+- The target is present and off screen: scroll or wait, in the page object.
+- Otherwise apply the fix the evidence supports.
+
+If a previous fix is included and this same failure happened again, that fix was wrong. Identify a different cause.
+
+Specs call page objects. Cypress selectors are `cy.get("[data-testid=…]")`. Playwright selectors are `page.getByTestId(…)`. Keep Cypress and Playwright on the same journey when both specs cover it.

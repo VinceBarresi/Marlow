@@ -8,8 +8,10 @@ services:
     environment:
       CYPRESS_BASE_URL: http://host.docker.internal:5173
     volumes:
-      - ./cypress/screenshots:/work/cypress/screenshots
-      - ./cypress/videos:/work/cypress/videos
+      - ./cypress:/work/cypress
+      - ./cypress.config.ts:/work/cypress.config.ts
+      - ./fixtures:/work/fixtures
+      - ./heal:/work/heal
     command: ["run", "--spec", "cypress/tests/api/**/*.ts"]
 
   cypress-e2e:
