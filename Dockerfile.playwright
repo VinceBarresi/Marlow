@@ -10,3 +10,5 @@ COPY playwright ./playwright
 COPY fixtures ./fixtures
 # Playwright specs import the shared endpoint and model modules.
 COPY cypress/fixtures ./cypress/fixtures
+COPY heal ./heal
+COPY heal ./heal

@@ -10,6 +10,8 @@ mkdir -p "$logdir"
 # Reachable from Docker test containers (host.docker.internal) and host browsers.
 export LISTEN_HOST="${LISTEN_HOST:-0.0.0.0}"
 export E2E_HOST="${E2E_HOST:-host.docker.internal}"
+# Shop entry awaits the catalog and orders remotes before the load event.
+export VITE_E2E=1
 
 ready() {
   curl -sf --max-time 2 http://127.0.0.1:4000/api/health >/dev/null \

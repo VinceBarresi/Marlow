@@ -12,6 +12,11 @@ services:
       MARLOW_CUSTOMER_EMAIL: playwright-1@marlow.test
       CI: "true"
     volumes:
+      - ./playwright:/work/playwright
+      - ./playwright.config.ts:/work/playwright.config.ts
+      - ./heal:/work/heal
+      - ./fixtures:/work/fixtures
+      - ./cypress/fixtures:/work/cypress/fixtures
       - ./blob-report:/work/blob-report
       - ./test-results:/work/test-results
     command: ["npx", "playwright", "test", "--project=api", "--project=chromium", "--shard=1/2"]

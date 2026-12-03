@@ -4,13 +4,9 @@ import { loginAsCustomer } from "../../support/login";
 describe("flash sale e2e", () => {
   it("shows the sale banner when active", () => {
     loginAsCustomer();
-    const endsAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-    cy.intercept("GET", "/api/sale", {
-      statusCode: 200,
-      body: { active: true, endsAt, label: "E2E flash sale" },
-    }).as("sale");
+    cy.intercept("GET", "/api/sale").as("sale");
     shopPage.visit();
     cy.wait("@sale");
-    shopPage.expectSaleBanner("E2E flash sale");
+    shopPage.expectSaleBanner("Weekend flash sale");
   });
 });

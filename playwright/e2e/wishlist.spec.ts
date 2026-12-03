@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { WishlistPage } from "../pages/wishlist.page";
 import { loginAsCustomer } from "../support/login";
+import { waitForRemotes } from "../support/remotes";
 
 test.describe("wishlist e2e", () => {
   test("save from product and remove from list", async ({ page }) => {
@@ -11,6 +12,7 @@ test.describe("wishlist e2e", () => {
     )!.sku;
 
     await page.goto(`/products/${sku}`);
+    await waitForRemotes(page);
     await page.getByTestId("product-wishlist-add").click();
     await expect(page.getByTestId("product-wishlist-message")).toContainText(/wishlist/i);
 

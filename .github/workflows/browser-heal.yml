@@ -1,0 +1,117 @@
+name: Browser self-heal
+
+# Cypress and Playwright only. iOS and Android use suggestive heal locally and do not open a pull request.
+on:
+  pull_request:
+    types: [opened, synchronize, labeled]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+jobs:
+  heal:
+    name: Heal browser tests
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       contains(github.event.pull_request.labels.*.name, 'self-heal') &&
+       !startsWith(github.head_ref, 'heal/')) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'failure' &&
+       !startsWith(github.event.workflow_run.head_branch, 'heal/'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    steps:
+      - name: Checkout the failed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Browser jobs failed
+        id: browser
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName === "workflow_dispatch" || context.eventName === "pull_request") {
+              core.setOutput("run", "true");
+              return;
+            }
+            const runId = context.payload.workflow_run.id;
+            const { data } = await github.rest.actions.listJobsForWorkflowRun({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId,
+            });
+            const failed = data.jobs.filter((job) => job.conclusion === "failure").map((job) => job.name);
+            const browser = failed.some((name) => name === "Cypress" || name === "Playwright");
+            core.setOutput("run", browser ? "true" : "false");
+
+      - name: Set up Node
+        if: steps.browser.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            services/catalog/package-lock.json
+            services/orders/package-lock.json
+            services/shipping/package-lock.json
+            services/payments/package-lock.json
+            services/images/package-lock.json
+            web/package-lock.json
+            frontends/catalog/package-lock.json
+            frontends/orders/package-lock.json
+
+      - name: Install dependencies
+        if: steps.browser.outputs.run == 'true'
+        run: |
+          npm ci
+          npm ci --prefix server
+          npm ci --prefix services/catalog
+          npm ci --prefix services/orders
+          npm ci --prefix services/shipping
+          npm ci --prefix services/payments
+          npm ci --prefix services/images
+          npm ci --prefix web
+          npm ci --prefix frontends/catalog
+          npm ci --prefix frontends/orders
+        env:
+          CYPRESS_INSTALL_BINARY: "0"
+
+      - name: Clear previous heal evidence
+        if: steps.browser.outputs.run == 'true'
+        run: rm -rf heal/failures heal/attempts && mkdir -p heal/failures heal/attempts
+
+      - name: Cypress
+        id: cypress
+        if: steps.browser.outputs.run == 'true'
+        continue-on-error: true
+        run: npm run cypress:docker
+
+      - name: Playwright
+        id: playwright
+        if: steps.browser.outputs.run == 'true'
+        continue-on-error: true
+        run: npm run playwright:docker
+
+      - name: Apply the fix, rerun, and open a pull request
+        if: >
+          steps.browser.outputs.run == 'true' &&
+          (steps.cypress.outcome == 'failure' || steps.playwright.outcome == 'failure')
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+          MARLOW_HEAL_PR: "1"
+          HEAL_BASE_BRANCH: ${{ github.head_ref || github.event.workflow_run.head_branch || github.ref_name }}
+          HEAL_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm run heal:browser

@@ -6,7 +6,8 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "types": ["node", "jest"]
   },
-  "include": ["playwright.config.ts", "cypress.config.ts"]
+  "include": ["playwright.config.ts", "cypress.config.ts", "heal/browser/**/*.ts"]
 }

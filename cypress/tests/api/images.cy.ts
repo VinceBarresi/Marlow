@@ -6,41 +6,50 @@ describe("product images API", () => {
   let uploadedImageId = "";
   let uploadedImageUrl = "";
 
+  type UploadBody = {
+    image?: {
+      id: string;
+      imageUrl: string;
+      byteSize: number;
+      sku: string;
+      contentType: string;
+      isPrimary: boolean;
+    };
+    error?: string;
+  };
+
   const login = (email: string) =>
     cy
       .request("POST", "/api/login", { email, password: "datalab" })
       .its("status")
       .should("eq", 200);
 
-  function sessionCookie() {
-    return cy.getCookie("datalab_session").then((cookie) => {
-      expect(cookie, "datalab_session cookie").to.not.equal(null);
-      return `${cookie!.name}=${cookie!.value}`;
-    });
-  }
-
   function uploadAlarmClockJpeg() {
-    return sessionCookie().then((cookie) =>
-      cy.task<{
-        status: number;
-        body: {
-          image?: {
-            id: string;
-            imageUrl: string;
-            byteSize: number;
-            sku: string;
-            contentType: string;
-            isPrimary: boolean;
-          };
-          error?: string;
-        };
-      }>("postMultipartFile", {
-        url: `${Cypress.config("baseUrl")}/api/products/${encodeURIComponent(alarmClockSku)}/image`,
-        filePath: alarmClockImage,
-        filename: "black-analog-alarm-clock.jpg",
-        cookie,
-      }),
-    );
+    return cy.readFile(alarmClockImage, null).then((file) => {
+      const bytes = file instanceof Uint8Array ? file : new Uint8Array(file as ArrayBuffer);
+      return cy.window().then(async (win) => {
+        const form = new win.FormData();
+        form.set(
+          "file",
+          new win.Blob([bytes.slice()], { type: "image/jpeg" }),
+          "black-analog-alarm-clock.jpg",
+        );
+        const response = await win.fetch(
+          `/api/products/${encodeURIComponent(alarmClockSku)}/image`,
+          { method: "POST", body: form, credentials: "include" },
+        );
+        const text = await response.text();
+        let body: UploadBody = {};
+        if (text) {
+          try {
+            body = JSON.parse(text) as UploadBody;
+          } catch {
+            body = {};
+          }
+        }
+        return { status: response.status, body };
+      });
+    });
   }
 
   it("includes imageUrl on products and serves public image bytes", () => {

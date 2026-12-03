@@ -4,6 +4,8 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
+mkdir -p heal/failures heal/attempts
+mkdir -p heal/failures heal/attempts
 
 export LISTEN_HOST="${LISTEN_HOST:-0.0.0.0}"
 export E2E_HOST="${E2E_HOST:-host.docker.internal}"

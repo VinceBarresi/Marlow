@@ -1,0 +1,23 @@
+---
+description: How suggestive heal diagnoses an iOS or Android failure and writes a fix
+globs: appium/heal/**/*.ts
+alwaysApply: false
+---
+
+# Suggestive heal
+
+This is a suggestion for an iOS or Android failure. Identify the cause from the evidence, then identify the fix for that cause. Do not edit files. Do not open a pull request. Do not default to a scroll.
+
+Return markdown with "## Cause" and "## Fix". The fix is a unified diff, or the exact edit in the screen object, helper, or app, that addresses the cause you named.
+
+Use the attached screenshot, the screen hierarchy, the stack, and the network traffic:
+
+- The target id is absent and another screen's ids are present: the app is on the wrong screen. Fix the navigation or the wait that should have landed there.
+- The target id is absent and this is the right screen: the element changed or was never rendered. Fix the selector or the accessibility id in the app.
+- The network log shows a failed, missing, or unexpected response for the action under test: fix the request the test waits on, or the app behavior after that response. A scroll does not fix a failed API call.
+- The target id is present and the failure is that it was off screen or covered: fix it with `scrollUntilDisplayed` or `fillField` in the screen object.
+- Otherwise name the cause the evidence supports, and the fix for that cause.
+
+If a previous fix is included and this same failure happened again, that fix was wrong. Identify a different cause.
+
+When the fix touches the suite, also follow `screen-objects.mdc`, `ios-e2e-tests.mdc`, and `android-e2e-tests.mdc`. Specs call screen objects. Selectors are `$("~id")`, never XPath. Shop rows are `product-{sku}`. Photos are `product-image-{sku}`.

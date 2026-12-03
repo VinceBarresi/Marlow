@@ -1,15 +1,50 @@
 import http from "node:http";
 import { URL } from "node:url";
 
+const BODY_LIMIT = 2_000;
+
 export type MitmEntry = {
   id: number;
   method: string;
   /** Pathname + search, e.g. `/api/products?q=oak`. */
   path: string;
   statusCode?: number;
+  requestBody?: string;
+  responseBody?: string;
   startedAt: number;
   endedAt?: number;
 };
+
+function headerValue(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function recordBody(
+  stream: NodeJS.ReadableStream,
+  write: (text: string) => void,
+  contentType?: string,
+) {
+  if (contentType && /^(image|video|audio)\//i.test(contentType)) {
+    write("(binary)");
+    return;
+  }
+  if (contentType && /octet-stream/i.test(contentType)) {
+    write("(binary)");
+    return;
+  }
+  let size = 0;
+  let text = "";
+  stream.on("data", (chunk: Buffer | string) => {
+    if (text.endsWith("…")) return;
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    const room = BODY_LIMIT - size;
+    if (room <= 0) return;
+    const slice = buf.subarray(0, room);
+    size += slice.length;
+    text += slice.toString("utf8");
+    write(size >= BODY_LIMIT ? `${text}…` : text);
+  });
+}
 
 export type MitmMatch = {
   method?: string;
@@ -89,6 +124,13 @@ export class MitmProxy {
       };
       this.entries.push(entry);
       this.notify(entry);
+      recordBody(
+        clientReq,
+        (text) => {
+          entry.requestBody = text;
+        },
+        headerValue(clientReq.headers["content-type"]),
+      );
 
       const headers = { ...clientReq.headers, host: upstream.host };
       const proxyReq = http.request(
@@ -103,6 +145,13 @@ export class MitmProxy {
         (proxyRes) => {
           entry.statusCode = proxyRes.statusCode;
           entry.endedAt = Date.now();
+          recordBody(
+            proxyRes,
+            (text) => {
+              entry.responseBody = text;
+            },
+            headerValue(proxyRes.headers["content-type"]),
+          );
           this.notify(entry);
           clientRes.writeHead(proxyRes.statusCode ?? 502, proxyRes.headers);
           proxyRes.pipe(clientRes);

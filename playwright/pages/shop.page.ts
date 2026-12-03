@@ -1,10 +1,18 @@
 import { expect, type Page } from "@playwright/test";
+import { waitForRemotes } from "../support/remotes";
 
 export class ShopPage {
   constructor(private readonly page: Page) {}
 
   async goto() {
+    const products = this.page.waitForResponse(
+      (response) =>
+        response.request().method() === "GET" &&
+        new URL(response.url()).pathname === "/api/products",
+    );
     await this.page.goto("/");
+    await waitForRemotes(this.page);
+    await products;
   }
 
   async expectSaleBanner(label?: string) {

@@ -1,0 +1,34 @@
+---
+description: How the browser self-heal agent edits a failing Cypress or Playwright test
+globs: heal/browser/**/*.ts,cypress/support/e2e.ts,playwright/heal/**/*.ts
+alwaysApply: false
+---
+
+# Browser self-heal
+
+Identify the cause from the evidence, then edit the fix. One attempt. Do not run the tests.
+
+Edit only the failing spec and, when the selector or expected value lives there, its page object under `cypress/` or `playwright/`. Do not edit the shop, the API, the server, or the iOS and Android apps. Do not delete a test to make it pass. Leave element timeouts at the framework default. Do not add `{ timeout: … }`, `cy.wait(number)`, or `page.waitForTimeout`.
+
+The heal loop runs Prettier and ESLint on the files you edit before it reruns the specs. Remove unused imports.
+
+If the test matches the screen and the network response, and the product behavior is wrong, change nothing.
+
+Where the network log shows a gateway call that loads or mutates this screen, wait for that response, then assert the element. Match the method and path from the network log. A step with no HTTP call asserts the element only.
+
+A stubbed response body is a mistake only in a regular e2e spec. Read the failing file path before editing an intercept or route.
+
+- Regular e2e is `cypress/tests/e2e/` and `playwright/e2e/` outside `mock-ui/`, plus top-level `playwright/*.spec.ts`. Spy on the live call. Cypress: `cy.intercept(method, path).as(alias)` before the navigation or click, then `cy.wait("@alias")`, with no response body. Playwright: `page.waitForResponse(...)` registered before the action. Remove a `cy.intercept` body, `statusCode`, or `page.route` / `route.fulfill` from these specs.
+- Mock UI is `cypress/tests/e2e/mock-ui/` and `playwright/e2e/mock-ui/`. The `cy.intercept` or `page.route` body is the scenario. Leave it, including the status and the response body. Do not replace it with the live gateway payload.
+
+Use the screenshot, the DOM or accessibility snapshot, the stack, and the network traffic:
+
+- The target test id is absent and another page's ids are present: the browser is on the wrong screen. Fix the navigation, or wait for the API that loads the right screen.
+- The target test id is absent on the right screen: the element changed or was never rendered. Fix the page-object selector. If the call that should render it is in the network log and the test never waits for it, wait for that response.
+- The network log shows a failed, missing, or unexpected response: fix the request the test waits on. Do not weaken an API schema assertion to match a broken contract.
+- The target is present and off screen: scroll it into view in the page object.
+- Otherwise apply the fix the evidence supports.
+
+If a previous fix is included and this same failure happened again, that fix was wrong. Identify a different cause.
+
+Specs call page objects. Cypress selectors are `cy.get("[data-testid=…]")`. Playwright selectors are `page.getByTestId(…)`. Keep Cypress and Playwright on the same journey when both specs cover it.

@@ -37,6 +37,30 @@ export const sharedHooks = {
     if (!mitmEnabled()) return;
     await stopMitm();
   },
+  async afterTest(
+    test: { title?: string; parent?: string; file?: string },
+    _context: unknown,
+    result: { passed?: boolean; error?: unknown },
+  ) {
+    if (result.passed || !result.error) return;
+    const { healEnabled } = await import("./heal/report.js");
+    if (!healEnabled()) {
+      if (process.env.MARLOW_HEAL === "1") {
+        console.error("MARLOW_HEAL=1 but CURSOR_API_KEY is unset. Skipping suggestive heal.");
+      }
+      return;
+    }
+    console.log(`\nSuggestive heal is writing a fix for "${test.title ?? "failed test"}"…`);
+    try {
+      const { collectFailure, diagnoseFailure } = await import("./heal/diagnose.js");
+      const report = await collectFailure(test, result.error);
+      const file = await diagnoseFailure(report);
+      console.log(`Suggestive heal: ${file}\n`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`Suggestive heal did not finish: ${message}`);
+    }
+  },
 };
 
 export const sharedConfig = {

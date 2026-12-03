@@ -9,6 +9,8 @@ RUN npm ci
 COPY cypress.config.ts ./
 COPY cypress ./cypress
 COPY fixtures ./fixtures
+COPY heal ./heal
+COPY heal ./heal
 
 # Image entrypoint is `cypress`; compose supplies `run --spec ...`.
 ENTRYPOINT ["cypress"]

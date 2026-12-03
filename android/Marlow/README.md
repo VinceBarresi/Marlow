@@ -47,4 +47,4 @@ From the repo root, with the API and emulator up:
 npm run appium:android
 ```
 
-Shared specs/screens: [`appium/`](../../appium/). MITM API waits (`waitForApi` / `withApiWait`) are preferred over element-only waits — see [appium/README.md](../../appium/README.md). Manual steps for the same accessibility ids are in [`docs/test-cases/`](../../docs/test-cases/).
+Shared specs/screens: [`appium/`](../../appium/). MITM API waits (`waitForApi` / `withApiWait`) are preferred over element-only waits. When a spec fails and `CURSOR_API_KEY` is set, suggestive heal writes a cause and a fix to `appium/heal/proposals/` and does not change the app or the suite. See [appium/README.md](../../appium/README.md). Manual steps for the same accessibility ids are in [`docs/test-cases/`](../../docs/test-cases/).
