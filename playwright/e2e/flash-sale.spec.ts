@@ -15,8 +15,6 @@ test.describe("flash sale e2e", () => {
     });
     const shop = new ShopPage(page);
     await shop.goto();
-    // Deliberate: the banner id is sale-banner, not this.
-    await expect(page.getByTestId("sale-banner-retired")).toBeVisible();
     await shop.expectSaleBanner("E2E flash sale");
   });
 });
