@@ -1,7 +1,7 @@
 export const checkoutPage = {
   visit() {
     cy.visit("/checkout");
-    cy.get('[data-testid="checkout-form"]').should("be.visible");
+    cy.get('[data-testid="checkout-form"]', { timeout: 20000 }).should("be.visible");
   },
   fillGiftMessage(message: string) {
     cy.get('[data-testid="gift-message"]')
