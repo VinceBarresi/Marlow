@@ -5,6 +5,7 @@ export class CheckoutPage {
 
   async goto() {
     await this.page.goto("/checkout");
+    await expect(this.page.getByTestId("checkout-form")).toBeVisible({ timeout: 20_000 });
   }
 
   async fillGiftMessage(message: string) {
