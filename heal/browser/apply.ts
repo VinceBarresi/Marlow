@@ -3,6 +3,7 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promise
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent } from "@cursor/sdk";
+import { formatAndLint } from "./lint.ts";
 import { diagnosisPrompt, type BrowserFailure } from "./report.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -234,6 +235,15 @@ async function main(): Promise<void> {
   const edited = revertDisallowed(before);
   if (edited.length === 0) {
     console.error("The agent did not edit a Cypress or Playwright test. No pull request opened.");
+    process.exitCode = 1;
+    return;
+  }
+
+  try {
+    formatAndLint(edited);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    console.error("Prettier or ESLint rejected the patched specs. No pull request opened.");
     process.exitCode = 1;
     return;
   }
