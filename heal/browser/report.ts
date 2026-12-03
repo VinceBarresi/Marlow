@@ -110,6 +110,8 @@ Apply one fix for the failures below. Edit the failing spec and, when the select
 
 Where the network log shows a gateway call for this screen, wait for that response, then assert the element. Leave the element timeout at the framework default.
 
+Read the failing file path. Under mock-ui/, the intercept or route body is the scenario: leave it. Outside that folder, a stubbed response body is a mistake: spy on the live call.
+
 ${blocks.join("\n\n")}
 
 Previous fix for these tests:

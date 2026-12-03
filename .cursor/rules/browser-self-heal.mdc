@@ -14,11 +14,12 @@ The heal loop runs Prettier and ESLint on the files you edit before it reruns th
 
 If the test matches the screen and the network response, and the product behavior is wrong, change nothing.
 
-Where the network log shows a gateway call that loads or mutates this screen, wait for that response, then assert the element.
+Where the network log shows a gateway call that loads or mutates this screen, wait for that response, then assert the element. Match the method and path from the network log. A step with no HTTP call asserts the element only.
 
-- Cypress: `cy.intercept(method, path).as(alias)` before the navigation or click, then `cy.wait("@alias")`. This spies on the live call. Do not stub the body.
-- Playwright: register `page.waitForResponse(...)` before the navigation or click that sends the request, then await it.
-- Match the method and path from the network log. A step with no HTTP call asserts the element only.
+A stubbed response body is a mistake only in a regular e2e spec. Read the failing file path before editing an intercept or route.
+
+- Regular e2e is `cypress/tests/e2e/` and `playwright/e2e/` outside `mock-ui/`, plus top-level `playwright/*.spec.ts`. Spy on the live call. Cypress: `cy.intercept(method, path).as(alias)` before the navigation or click, then `cy.wait("@alias")`, with no response body. Playwright: `page.waitForResponse(...)` registered before the action. Remove a `cy.intercept` body, `statusCode`, or `page.route` / `route.fulfill` from these specs.
+- Mock UI is `cypress/tests/e2e/mock-ui/` and `playwright/e2e/mock-ui/`. The `cy.intercept` or `page.route` body is the scenario. Leave it, including the status and the response body. Do not replace it with the live gateway payload.
 
 Use the screenshot, the DOM or accessibility snapshot, the stack, and the network traffic:
 

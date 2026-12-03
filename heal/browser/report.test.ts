@@ -101,5 +101,6 @@ test("diagnosis prompt includes the rule, the screen, and the network log", () =
   assert.match(prompt, /data-testid="shop-search"/);
   assert.match(prompt, /GET \/api\/sale 200/);
   assert.match(prompt, /first attempt/);
+  assert.match(prompt, /Under mock-ui\/, the intercept or route body is the scenario/);
   assert.match(prompt, /Leave the element timeout at the framework default/);
 });
