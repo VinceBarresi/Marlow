@@ -55,7 +55,7 @@ npm run appium:android:run
 | `MARLOW_MITM`             | `1` — reverse-proxy MITM on (set `0` to disable)   |
 | `MARLOW_MITM_PORT`        | `4010`                                             |
 | `MARLOW_API_UPSTREAM`     | `http://127.0.0.1:4000` (real gateway)             |
-| `CURSOR_API_KEY`          | Unset — suggestive heal stays off                   |
+| `CURSOR_API_KEY`          | Unset — suggestive heal stays off                  |
 | `MARLOW_HEAL`             | Unset — on when `CURSOR_API_KEY` is set; `0` skips |
 | `MARLOW_HEAL_MODEL`       | `composer-2.5`                                     |
 
