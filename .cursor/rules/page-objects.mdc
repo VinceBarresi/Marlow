@@ -10,5 +10,6 @@ alwaysApply: false
 - Cypress: static classes in `cypress/pages/` — selector constants + `visit` / actions.
 - Playwright: instance classes in `playwright/pages/*.page.ts` — constructor takes `Page`; `goto` / actions / `expect*`.
 - Selectors use `data-testid` only (`[data-testid=…]` / `getByTestId`). Add missing test ids in product UI when needed.
+- When a gateway call loads or changes the screen, wait for that response in the page object, then assert the element. Cypress: `cy.intercept(method, path).as(alias)` before the visit or click, then `cy.wait("@alias")` (spy, not a stub). Playwright: `page.waitForResponse` registered before the action. Leave element timeouts at the framework default.
 - E2E and mock UI specs must go through page objects—no inline `data-testid` strings in specs.
 - Keep Cypress and Playwright page objects aligned for the same screen.

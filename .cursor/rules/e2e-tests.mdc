@@ -15,3 +15,10 @@ Browser UI against the **live API**—**not** HTTP API suites (`api-tests`), **n
 - Auth: `loginAsCustomer` / `loginAsAdmin` from each framework’s `support/login.ts`, then navigate with the page object.
 - Assert visible UI and URL/path—not response JSON schemas (those belong in `api-tests`).
 - Keep Cypress and Playwright flows aligned on the same user journey.
+
+## API waits
+
+- When a load or mutation is backed by the gateway, wait for that response in the page object, then assert the element with the default timeout.
+- Cypress: `cy.intercept(method, path).as(alias)` before the visit or click, then `cy.wait("@alias")`. That spies on the live response. Stubbing the body is mock UI, not this layer.
+- Playwright: register `page.waitForResponse` before the action that sends the request.
+- Leave element timeouts at the framework default. Do not use `cy.wait(ms)` or `page.waitForTimeout`. A step with no HTTP call asserts the element only.

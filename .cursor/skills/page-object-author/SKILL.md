@@ -15,7 +15,8 @@ description: >-
 3. Cypress: static class in `cypress/pages/` with selector constants + `visit` / actions.
 4. Playwright: instance class in `playwright/pages/*.page.ts` with `constructor(page: Page)`, `goto`, actions, and `expect*` helpers.
 5. Selectors: `data-testid` only. Add missing ids in product UI when the control is missing one.
-6. Do not put assertions that belong in specs into Cypress static helpers unless mirroring an existing `expect*` Playwright pattern.
+6. When a gateway call loads or changes the screen, wait for that live response in the page object (`cy.intercept(...).as(alias)` + `cy.wait("@alias")`, or `page.waitForResponse` before the action), then assert the element. Leave element timeouts at the framework default.
+7. Do not put assertions that belong in specs into Cypress static helpers unless mirroring an existing `expect*` Playwright pattern.
 
 ## Cypress shape
 

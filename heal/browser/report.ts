@@ -108,6 +108,8 @@ ${failure.apiLog}`;
 
 Apply one fix for the failures below. Edit the failing spec and, when the selector or expected value lives there, its page object. Then stop.
 
+Where the network log shows a gateway call for this screen, wait for that response, then assert the element. Leave the element timeout at the framework default.
+
 ${blocks.join("\n\n")}
 
 Previous fix for these tests:
