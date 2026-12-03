@@ -1,6 +1,8 @@
 export const checkoutPage = {
   visit() {
+    cy.intercept("GET", "/api/addresses").as("checkoutAddresses");
     cy.visit("/checkout");
+    cy.wait("@checkoutAddresses");
     cy.get('[data-testid="checkout-form"]').should("be.visible");
   },
   fillGiftMessage(message: string) {
