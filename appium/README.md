@@ -44,17 +44,20 @@ npm run appium:android:run
 
 ## Env overrides
 
-| Variable                  | Default / notes                                  |
-| ------------------------- | ------------------------------------------------ |
-| `MARLOW_APP_PATH`         | Built iOS `.app`                                 |
-| `MARLOW_IOS_DEVICE`       | `iPhone 16`                                      |
-| `MARLOW_ANDROID_APP_PATH` | Built debug APK                                  |
-| `MARLOW_ANDROID_DEVICE`   | `Android Emulator`                               |
-| `MARLOW_ANDROID_UDID`     | Optional `adb` serial                            |
-| `APPIUM_HOME`             | `$REPO/.appium`                                  |
-| `MARLOW_MITM`             | `1` — reverse-proxy MITM on (set `0` to disable) |
-| `MARLOW_MITM_PORT`        | `4010`                                           |
-| `MARLOW_API_UPSTREAM`     | `http://127.0.0.1:4000` (real gateway)           |
+| Variable                  | Default / notes                                    |
+| ------------------------- | -------------------------------------------------- |
+| `MARLOW_APP_PATH`         | Built iOS `.app`                                   |
+| `MARLOW_IOS_DEVICE`       | `iPhone 16`                                        |
+| `MARLOW_ANDROID_APP_PATH` | Built debug APK                                    |
+| `MARLOW_ANDROID_DEVICE`   | `Android Emulator`                                 |
+| `MARLOW_ANDROID_UDID`     | Optional `adb` serial                              |
+| `APPIUM_HOME`             | `$REPO/.appium`                                    |
+| `MARLOW_MITM`             | `1` — reverse-proxy MITM on (set `0` to disable)   |
+| `MARLOW_MITM_PORT`        | `4010`                                             |
+| `MARLOW_API_UPSTREAM`     | `http://127.0.0.1:4000` (real gateway)             |
+| `CURSOR_API_KEY`          | Unset — suggested heal stays off                    |
+| `MARLOW_HEAL`             | Unset — on when `CURSOR_API_KEY` is set; `0` skips |
+| `MARLOW_HEAL_MODEL`       | `composer-2.5`                                     |
 
 Seed customers: iOS specs sign in as `ios@marlow.test`, Android as `android@marlow.test` (`nativeCustomer()`), so carts/wishlists do not collide with Cypress/Playwright workers. Password `datalab`.
 
@@ -86,3 +89,11 @@ await withApiWait({ method: "POST", path: "/api/checkout" }, async () => {
 Examples already wired: login → `/api/login` + products, shop products/sale, product detail + cart/wishlist writes, cart + checkout payment-methods, checkout POST, orders list/detail/receipt, wishlist GET/DELETE, logout.
 
 Shared specs today: `login`, `shop`, `flash-sale`, `gift-receipt`, `wishlist`. Manual checklists for those flows and for promo codes, reviews, stock alerts, returns, and saved addresses are in [`docs/test-cases/`](../docs/test-cases/). Accessibility ids match the web `data-testid` values named in those cases.
+
+## Suggested heal
+
+When a spec fails and `CURSOR_API_KEY` is set, the runner starts a Cursor agent in plan mode with read-only tools. Its rules are [`.cursor/rules/suggested-heal.mdc`](../.cursor/rules/suggested-heal.mdc). The agent sees the error, the stack, a screenshot, the accessibility tree of the current screen, and the network traffic including request and response bodies. It names the cause and writes a suggested fix to `appium/heal/proposals/`. It does not edit the app or the suite, and it does not open a pull request. The next failure of that same test includes the previous suggestion, so a wrong cause is not repeated.
+
+Browser self-heal is the other loop: it edits Cypress and Playwright and opens a pull request. Suggested heal is iOS and Android only.
+
+Keep the key in your environment, or in the `CURSOR_API_KEY` GitHub Actions secret. It is not committed. Set `MARLOW_HEAL=0` to skip the suggestion.

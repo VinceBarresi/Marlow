@@ -13,7 +13,7 @@ Primary test layers (rules): **`api-tests`** (HTTP), **`e2e-tests`** (live brows
 | ---- | ------- | -------- |
 | Skill (authoring) | `<layer>-test-author` | `api-test-author`, `e2e-test-author`, `mock-ui-test-author`, `mock-component-test-author`, `ios-e2e-test-author`, `android-e2e-test-author` |
 | Rule (conventions) | `<layer>-tests` | `api-tests.mdc`, `e2e-tests.mdc`, `mock-ui-tests.mdc`, `mock-component-tests.mdc`, `ios-e2e-tests.mdc`, `android-e2e-tests.mdc` |
-| Umbrella / other rules | plural topic; **no** `-author` | `tests.mdc`, `page-objects.mdc`, `screen-objects.mdc`, `manual-test-cases.mdc`, `browser-self-heal.mdc`, `cursor-conventions.mdc` |
+| Umbrella / other rules | plural topic; **no** `-author` | `tests.mdc`, `page-objects.mdc`, `screen-objects.mdc`, `manual-test-cases.mdc`, `browser-self-heal.mdc`, `suggested-heal.mdc`, `cursor-conventions.mdc` |
 
 **Pairing:** `api-test-author` ↔ `api-tests.mdc`, `e2e-test-author` ↔ `e2e-tests.mdc`, `mock-ui-test-author` ↔ `mock-ui-tests.mdc`, `mock-component-test-author` ↔ `mock-component-tests.mdc`, `ios-e2e-test-author` ↔ `ios-e2e-tests.mdc`, `android-e2e-test-author` ↔ `android-e2e-tests.mdc`.
 

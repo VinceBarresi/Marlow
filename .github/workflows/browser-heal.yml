@@ -1,6 +1,6 @@
 name: Browser self-heal
 
-# Cypress and Playwright only. iOS and Android stay on the local Appium proposal loop.
+# Cypress and Playwright only. iOS and Android use suggested heal locally and do not open a pull request.
 on:
   pull_request:
     types: [opened, synchronize, labeled]
