@@ -3,8 +3,8 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles.css";
 
-// Cypress visits resolve on the load event. These screens are federation remotes,
-// so during e2e the entry waits until Vite has loaded every one of them.
+// The load event fires before these federation imports finish. E2e visits wait
+// for marlowRemotesReady, which flips only after Vite has evaluated every remote.
 if (import.meta.env.VITE_E2E === "1") {
   await Promise.all([
     import("catalog/Shop"),
@@ -18,6 +18,8 @@ if (import.meta.env.VITE_E2E === "1") {
     import("orders/Wishlist"),
   ]);
 }
+
+window.marlowRemotesReady = true;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

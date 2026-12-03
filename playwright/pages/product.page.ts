@@ -1,10 +1,12 @@
 import { expect, type Page } from "@playwright/test";
+import { waitForRemotes } from "../support/remotes";
 
 export class ProductPage {
   constructor(private readonly page: Page) {}
 
   async goto(sku: string) {
     await this.page.goto(`/products/${encodeURIComponent(sku)}`);
+    await waitForRemotes(this.page);
     await expect(this.page).toHaveURL(new RegExp(`/products/${sku}$`));
     await expect(this.page.getByTestId("product-name")).toBeVisible();
   }

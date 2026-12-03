@@ -1,10 +1,12 @@
 import { expect, type Page } from "@playwright/test";
+import { waitForRemotes } from "../support/remotes";
 
 export class OrderPage {
   constructor(private readonly page: Page) {}
 
   async goto(number: string) {
     await this.page.goto(`/orders/${number}`);
+    await waitForRemotes(this.page);
   }
 
   async expectGiftMessage(message: string) {

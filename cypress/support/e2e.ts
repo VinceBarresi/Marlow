@@ -69,6 +69,18 @@ function requestOptions(args: unknown[]): { method: string; url: string; body?: 
   return { method: "GET", url: String(first ?? "") };
 }
 
+// Cold Vite compiles the remotes after the load event. Hold the visit until they
+// have been evaluated, then let element and API assertions use the default timeout.
+Cypress.Commands.overwrite("visit", (originalFn, ...args: unknown[]) => {
+  originalFn(...(args as Parameters<typeof originalFn>));
+  return cy.window({ timeout: 30_000 }).should((win) => {
+    expect(
+      (win as Window & { marlowRemotesReady?: boolean }).marlowRemotesReady,
+      "catalog and orders modules",
+    ).to.eq(true);
+  });
+});
+
 Cypress.Commands.overwrite("request", function (originalFn, ...args: unknown[]) {
   const options = requestOptions(args);
   return originalFn(...(args as Parameters<typeof originalFn>)).then((response) => {

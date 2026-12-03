@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { waitForRemotes } from "../support/remotes";
 
 export class ShopPage {
   constructor(private readonly page: Page) {}
@@ -10,6 +11,7 @@ export class ShopPage {
         new URL(response.url()).pathname === "/api/products",
     );
     await this.page.goto("/");
+    await waitForRemotes(this.page);
     await products;
   }
 
