@@ -94,11 +94,11 @@ export async function diagnoseFailure(report: FailureReport): Promise<string> {
     previousProposal = undefined;
   }
 
-  const rules = await readFile(path.join(repoRoot, ".cursor/rules/suggested-heal.mdc"), "utf8");
+  const rules = await readFile(path.join(repoRoot, ".cursor/rules/suggestive-heal.mdc"), "utf8");
   const agent = await Agent.create({
     apiKey: process.env.CURSOR_API_KEY,
     model: { id: process.env.MARLOW_HEAL_MODEL ?? "composer-2.5" },
-    name: "marlow-suggested-heal",
+    name: "marlow-suggestive-heal",
     mode: "plan",
     tools: ["read", "grep", "glob", "ls"],
     local: { cwd: repoRoot, settingSources: ["project"] },

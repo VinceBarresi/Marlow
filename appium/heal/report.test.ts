@@ -57,7 +57,7 @@ test("the prompt asks for the cause and a matching fix", async () => {
   else process.env.MARLOW_HEAL = heal;
 
   const rules = await readFile(
-    new URL("../../.cursor/rules/suggested-heal.mdc", import.meta.url),
+    new URL("../../.cursor/rules/suggestive-heal.mdc", import.meta.url),
     "utf8",
   );
   assert.match(ruleBody(rules), /Do not edit files/);

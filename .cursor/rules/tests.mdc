@@ -111,4 +111,4 @@ Docker runners boot the shop via `scripts/e2e-up.sh` and use `host.docker.intern
 - **iOS e2e** (flows + accessibility ids + MITM API waits) → `ios-e2e-tests.mdc`. Keep Swift `Models` aligned with fixtures/OpenAPI; HTTP contracts stay in shared API suites.
 - **Android e2e** (Compose + accessibility ids + MITM API waits) → `android-e2e-tests.mdc`. Keep Kotlin models aligned with iOS/fixtures; HTTP contracts stay in shared API suites.
 - **Browser self-heal** (Cypress and Playwright failure evidence, one edit, API response waits, Prettier and ESLint, rerun, pull request) → `browser-self-heal.mdc`.
-- **Suggested heal** (iOS and Android failure evidence, a written cause and fix, no edits, no pull request) → `suggested-heal.mdc`. It runs at the end of a failed Appium spec when `CURSOR_API_KEY` is set.
+- **Suggestive heal** (iOS and Android failure evidence, a written cause and fix, no edits, no pull request) → `suggestive-heal.mdc`. It runs at the end of a failed Appium spec when `CURSOR_API_KEY` is set.

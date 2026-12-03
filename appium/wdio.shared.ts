@@ -46,19 +46,19 @@ export const sharedHooks = {
     const { healEnabled } = await import("./heal/report.js");
     if (!healEnabled()) {
       if (process.env.MARLOW_HEAL === "1") {
-        console.error("MARLOW_HEAL=1 but CURSOR_API_KEY is unset. Skipping suggested heal.");
+        console.error("MARLOW_HEAL=1 but CURSOR_API_KEY is unset. Skipping suggestive heal.");
       }
       return;
     }
-    console.log(`\nSuggested heal is writing a fix for "${test.title ?? "failed test"}"…`);
+    console.log(`\nSuggestive heal is writing a fix for "${test.title ?? "failed test"}"…`);
     try {
       const { collectFailure, diagnoseFailure } = await import("./heal/diagnose.js");
       const report = await collectFailure(test, result.error);
       const file = await diagnoseFailure(report);
-      console.log(`Suggested fix: ${file}\n`);
+      console.log(`Suggestive heal: ${file}\n`);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      console.error(`Suggested heal did not finish: ${message}`);
+      console.error(`Suggestive heal did not finish: ${message}`);
     }
   },
 };

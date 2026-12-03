@@ -55,7 +55,7 @@ npm run appium:android:run
 | `MARLOW_MITM`             | `1` — reverse-proxy MITM on (set `0` to disable)   |
 | `MARLOW_MITM_PORT`        | `4010`                                             |
 | `MARLOW_API_UPSTREAM`     | `http://127.0.0.1:4000` (real gateway)             |
-| `CURSOR_API_KEY`          | Unset — suggested heal stays off                    |
+| `CURSOR_API_KEY`          | Unset — suggestive heal stays off                   |
 | `MARLOW_HEAL`             | Unset — on when `CURSOR_API_KEY` is set; `0` skips |
 | `MARLOW_HEAL_MODEL`       | `composer-2.5`                                     |
 
@@ -90,10 +90,10 @@ Examples already wired: login → `/api/login` + products, shop products/sale, p
 
 Shared specs today: `login`, `shop`, `flash-sale`, `gift-receipt`, `wishlist`. Manual checklists for those flows and for promo codes, reviews, stock alerts, returns, and saved addresses are in [`docs/test-cases/`](../docs/test-cases/). Accessibility ids match the web `data-testid` values named in those cases.
 
-## Suggested heal
+## Suggestive heal
 
-When a spec fails and `CURSOR_API_KEY` is set, the runner starts a Cursor agent in plan mode with read-only tools. Its rules are [`.cursor/rules/suggested-heal.mdc`](../.cursor/rules/suggested-heal.mdc). The agent sees the error, the stack, a screenshot, the accessibility tree of the current screen, and the network traffic including request and response bodies. It names the cause and writes a suggested fix to `appium/heal/proposals/`. It does not edit the app or the suite, and it does not open a pull request. The next failure of that same test includes the previous suggestion, so a wrong cause is not repeated.
+When a spec fails and `CURSOR_API_KEY` is set, the runner starts a Cursor agent in plan mode with read-only tools. Its rules are [`.cursor/rules/suggestive-heal.mdc`](../.cursor/rules/suggestive-heal.mdc). The agent sees the error, the stack, a screenshot, the accessibility tree of the current screen, and the network traffic including request and response bodies. It names the cause and writes the fix it suggests to `appium/heal/proposals/`. It does not edit the app or the suite, and it does not open a pull request. The next failure of that same test includes the previous suggestion, so a wrong cause is not repeated.
 
-Browser self-heal is the other loop: it edits Cypress and Playwright and opens a pull request. Suggested heal is iOS and Android only.
+Browser self-heal is the other loop: it edits Cypress and Playwright and opens a pull request. Suggestive heal is iOS and Android only.
 
 Keep the key in your environment, or in the `CURSOR_API_KEY` GitHub Actions secret. It is not committed. Set `MARLOW_HEAL=0` to skip the suggestion.

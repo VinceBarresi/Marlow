@@ -1,10 +1,10 @@
 ---
-description: How suggested heal diagnoses an iOS or Android failure and writes a fix
+description: How suggestive heal diagnoses an iOS or Android failure and writes a fix
 globs: appium/heal/**/*.ts
 alwaysApply: false
 ---
 
-# Suggested heal
+# Suggestive heal
 
 This is a suggestion for an iOS or Android failure. Identify the cause from the evidence, then identify the fix for that cause. Do not edit files. Do not open a pull request. Do not default to a scroll.
 
