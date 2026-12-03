@@ -191,6 +191,10 @@ On the database console, staff can run read-only queries. The admin can also ins
 
 **Appium + WDIO** — with the API up, `npm run appium:ios` (Xcode Simulator) or `npm run appium:android` (Android emulator/`adb`) runs shared specs from `appium/`. A reverse-proxy MITM (`MARLOW_MITM`, default on) records gateway traffic so screens wait on APIs (`waitForApi` / `withApiWait`) instead of UI alone. See [appium/README.md](appium/README.md) and [android/Marlow/README.md](android/Marlow/README.md).
 
+**Browser self-heal** — when Cypress or Playwright fails, `npm run heal:browser` reads the screen and the network log from `heal/failures/`, edits the failing spec or its page object, runs Prettier and ESLint on that edit, and reruns those specs. It opens a pull request only when `MARLOW_HEAL_PR=1` and the rerun passes. In CI, the Browser self-heal workflow does that for a pull request labeled `self-heal`, or when the workflow is dispatched, after Cypress or Playwright fails. It needs `CURSOR_API_KEY`. The agent leaves element timeouts at the framework default, does not edit the shop, the API, or the native apps, and keeps a stubbed response body only under `e2e/mock-ui/`. Rules: [`.cursor/rules/browser-self-heal.mdc`](.cursor/rules/browser-self-heal.mdc).
+
+**Suggestive heal** — when an iOS or Android spec fails and `CURSOR_API_KEY` is set, the Appium runner writes a cause and a fix to `appium/heal/proposals/`. It does not edit the app or the suite, and it does not open a pull request. `MARLOW_HEAL=0` skips it. See [appium/README.md](appium/README.md).
+
 **Manual QA** — checklists live in [`docs/test-cases/`](docs/test-cases/). Each case names the `data-testid` or accessibility id to use, and which layer (API, browser, mock UI, iOS, Android) can automate it.
 
 | Checklist                                                | Covers                                             |
