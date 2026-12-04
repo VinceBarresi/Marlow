@@ -18,6 +18,7 @@
     "playwright:ui": "playwright test --ui",
     "heal:browser": "node --experimental-strip-types heal/browser/apply.ts",
     "appium:ios": "bash scripts/appium-ios.sh",
+    "xcuitest": "bash scripts/xcuitest.sh",
     "appium:ios:run": "APPIUM_HOME=${APPIUM_HOME:-$PWD/.appium} wdio run appium/wdio.ios.conf.ts",
     "appium:android": "bash scripts/appium-android.sh",
     "appium:android:run": "APPIUM_HOME=${APPIUM_HOME:-$PWD/.appium} wdio run appium/wdio.android.conf.ts",
