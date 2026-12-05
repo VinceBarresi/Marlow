@@ -24,32 +24,16 @@ describe("product images API", () => {
       .its("status")
       .should("eq", 200);
 
-  function uploadAlarmClockJpeg() {
-    return cy.readFile(alarmClockImage, null).then((file) => {
-      const bytes = file instanceof Uint8Array ? file : new Uint8Array(file as ArrayBuffer);
-      return cy.window().then(async (win) => {
-        const form = new win.FormData();
-        form.set(
-          "file",
-          new win.Blob([bytes.slice()], { type: "image/jpeg" }),
-          "black-analog-alarm-clock.jpg",
-        );
-        const response = await win.fetch(
-          `/api/products/${encodeURIComponent(alarmClockSku)}/image`,
-          { method: "POST", body: form, credentials: "include" },
-        );
-        const text = await response.text();
-        let body: UploadBody = {};
-        if (text) {
-          try {
-            body = JSON.parse(text) as UploadBody;
-          } catch {
-            body = {};
-          }
-        }
-        return { status: response.status, body };
-      });
-    });
+  function uploadAlarmClockJpeg(): Cypress.Chainable<{ status: number; body: UploadBody }> {
+    const baseUrl = Cypress.config("baseUrl") as string;
+    return cy.getCookie("datalab_session").then((cookie) =>
+      cy.task<{ status: number; body: UploadBody }>("postMultipartFile", {
+        url: `${baseUrl}/api/products/${encodeURIComponent(alarmClockSku)}/image`,
+        filePath: alarmClockImage,
+        filename: "black-analog-alarm-clock.jpg",
+        cookie: cookie ? `datalab_session=${cookie.value}` : undefined,
+      }),
+    );
   }
 
   it("includes imageUrl on products and serves public image bytes", () => {
