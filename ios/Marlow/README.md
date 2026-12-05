@@ -74,7 +74,7 @@ npm run appium:ios:run
 
 ## XCUITest
 
-Native UI tests live in `MarlowUITests` and drive the Simulator through the accessibility ids. They are separate from the shared Appium suite. The API must already be running (`npm run dev`), because sign-in calls it.
+Native UI tests live in `MarlowUITests` and drive the Simulator through the accessibility ids. They are separate from the shared Appium suite: Appium signs in as `ios@marlow.test` through the MITM proxy, and these tests sign in as `customer@marlow.test` against `:4000`. The API must already be running (`npm run dev`), because sign-in calls it. This script does not start the API.
 
 ```bash
 npm run xcuitest
