@@ -8,12 +8,12 @@ final class LoginUITests: XCTestCase {
     marlow.launch()
   }
 
-  func testSignsInAndOpensTheShop() throws {
+  func testSignsInAndOpensTheShop() {
     marlow.openShop()
     XCTAssertTrue(marlow.element("shop-search").exists)
   }
 
-  func testSignsOutFromAccount() throws {
+  func testSignsOutFromAccount() {
     marlow.openShop()
     marlow.openTab("tab-account")
 

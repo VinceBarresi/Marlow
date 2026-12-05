@@ -9,7 +9,7 @@ final class OrdersUITests: XCTestCase {
     marlow.openShop()
   }
 
-  func testShowsOrdersOrTheEmptyState() throws {
+  func testShowsOrdersOrTheEmptyState() {
     marlow.openTab("tab-orders")
     let empty = marlow.element("orders-empty")
     let order = marlow.app.descendants(matching: .any).matching(

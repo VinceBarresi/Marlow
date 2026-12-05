@@ -9,7 +9,7 @@ final class AccountUITests: XCTestCase {
     marlow.openShop()
   }
 
-  func testShowsTheSignedInEmail() throws {
+  func testShowsTheSignedInEmail() {
     marlow.openTab("tab-account")
     let email = marlow.element("account-email")
     XCTAssertTrue(email.waitForExistence(timeout: 10))

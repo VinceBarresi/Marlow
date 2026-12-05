@@ -9,7 +9,7 @@ final class ShopUITests: XCTestCase {
     marlow.openShop()
   }
 
-  func testShowsTheSaleBanner() throws {
+  func testShowsTheSaleBanner() {
     let banner = marlow.reveal("sale-banner")
     if banner.exists {
       XCTAssertTrue(marlow.element("sale-label").exists)
@@ -19,7 +19,7 @@ final class ShopUITests: XCTestCase {
     XCTAssertTrue(marlow.element("sale-ended").exists)
   }
 
-  func testSearchFindsTheClock() throws {
+  func testSearchFindsTheClock() {
     marlow.searchShop("clock")
     XCTAssertTrue(marlow.element("product-\(MarlowApp.clockSKU)").waitForExistence(timeout: 15))
   }

@@ -9,7 +9,7 @@ final class WishlistUITests: XCTestCase {
     marlow.openShop()
   }
 
-  func testSavesTheClock() throws {
+  func testSavesTheClock() {
     marlow.openClock()
     if marlow.element("product-wishlist-add").exists {
       marlow.element("product-wishlist-add").tap()

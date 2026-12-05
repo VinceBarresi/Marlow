@@ -9,7 +9,7 @@ final class CartUITests: XCTestCase {
     marlow.openShop()
   }
 
-  func testAddsTheClockToTheCart() throws {
+  func testAddsTheClockToTheCart() {
     marlow.openClock()
     let add = marlow.reveal("product-add")
     XCTAssertTrue(add.exists)
@@ -21,7 +21,7 @@ final class CartUITests: XCTestCase {
     XCTAssertTrue(marlow.element("cart-subtotal").waitForExistence(timeout: 5))
   }
 
-  func testCheckoutFormShowsTheShipToFields() throws {
+  func testCheckoutFormShowsTheShipToFields() {
     marlow.openTab("tab-cart")
     let checkout = marlow.reveal("cart-checkout")
     if !checkout.exists {
