@@ -33,7 +33,7 @@ jobs:
           git diff --name-only "${base}" HEAD | tee /tmp/changed-paths
           echo "Changed files:"
           cat /tmp/changed-paths
-          bash scripts/ci-changed-paths.sh < /tmp/changed-paths >> "${GITHUB_OUTPUT}"
+          CI_COMPARE_BASE="${base}" bash scripts/ci-changed-paths.sh < /tmp/changed-paths >> "${GITHUB_OUTPUT}"
 
   unit-tests:
     name: Unit tests
