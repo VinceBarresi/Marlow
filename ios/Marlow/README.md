@@ -80,7 +80,7 @@ Native UI tests live in `MarlowUITests` and drive the Simulator through the acce
 npm run xcuitest
 ```
 
-That runs `MarlowUITests` on `MARLOW_IOS_DEVICE` (default `iPhone 17`). The login test signs in with the seeded fields (`customer@marlow.test` / `datalab`) and checks the shop search field. The second test signs out from Account.
+That runs `MarlowUITests` on `MARLOW_IOS_DEVICE` (default `iPhone 17`). The suite signs in with the seeded fields (`customer@marlow.test` / `datalab`), then covers the sale banner, shop search, adding the clock to the cart, the checkout form, saving the clock to the wishlist, the orders list, the account email, and sign-out.
 
 ## v1 scope
 

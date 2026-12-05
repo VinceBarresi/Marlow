@@ -25,6 +25,12 @@
 		41336057CDCC47D7958B414A /* Money.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5D0FA45241416EBC90C0EA /* Money.swift */; };
 		72468231F1A14457A085F0A7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2B2A25A730FD4F5E82719CCC /* Assets.xcassets */; };
 		C4E8A1B27D3F4A6E9B0C1D06 /* LoginUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D05 /* LoginUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D12 /* MarlowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D11 /* MarlowApp.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D14 /* ShopUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D13 /* ShopUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D16 /* CartUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D15 /* CartUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D18 /* WishlistUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D17 /* WishlistUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D1A /* OrdersUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D19 /* OrdersUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D1C /* AccountUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D1B /* AccountUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -50,6 +56,12 @@
 		2B2A25A730FD4F5E82719CCC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C4E8A1B27D3F4A6E9B0C1D02 /* MarlowUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarlowUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C4E8A1B27D3F4A6E9B0C1D05 /* LoginUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D11 /* MarlowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarlowApp.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D13 /* ShopUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D15 /* CartUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D17 /* WishlistUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WishlistUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D19 /* OrdersUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdersUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D1B /* AccountUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -117,7 +129,13 @@
 		C4E8A1B27D3F4A6E9B0C1D07 /* MarlowUITests */ = {
 			isa = PBXGroup;
 			children = (
+				C4E8A1B27D3F4A6E9B0C1D11 /* MarlowApp.swift */,
+				C4E8A1B27D3F4A6E9B0C1D1B /* AccountUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D15 /* CartUITests.swift */,
 				C4E8A1B27D3F4A6E9B0C1D05 /* LoginUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D19 /* OrdersUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D13 /* ShopUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D17 /* WishlistUITests.swift */,
 			);
 			path = MarlowUITests;
 			sourceTree = "<group>";
@@ -229,6 +247,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				C4E8A1B27D3F4A6E9B0C1D06 /* LoginUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D12 /* MarlowApp.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D14 /* ShopUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D16 /* CartUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D18 /* WishlistUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D1A /* OrdersUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D1C /* AccountUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
