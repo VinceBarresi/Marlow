@@ -52,6 +52,10 @@ android {
     kotlinCompilerExtensionVersion = "1.5.14"
   }
 
+  testOptions {
+    animationsDisabled = true
+  }
+
   packaging {
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -83,4 +87,9 @@ dependencies {
 
   debugImplementation("androidx.compose.ui:ui-tooling")
   debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+  androidTestImplementation("androidx.test.ext:junit:1.2.1")
+  // 3.7.0 uses InputManager via getSystemService. 3.6.1 crashes on API 37.
+  androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
+  androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 }

@@ -4,14 +4,15 @@ Local retail shop for practicing test automation across the stack. Postgres and 
 
 **Test layers**
 
-| Layer          | Tools                  | What it covers                                                                                                              |
-| -------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Mock component | Jest + Testing Library | Page/components with a mocked API (`*.test.tsx`); also server/web unit tests                                                |
-| API            | Cypress + Playwright   | HTTP status/body against the live gateway (`cypress/tests/api`, `playwright/api`); Postman/Newman in [`postman/`](postman/) |
-| Browser e2e    | Cypress + Playwright   | Live flows under `e2e/`                                                                                                     |
-| Mock UI        | Cypress + Playwright   | Browser UI with mocked API under `e2e/mock-ui/` (`cy.intercept` / `page.route`)                                             |
-| iOS e2e        | Appium + WebDriverIO   | Simulator flows for `ios/Marlow` (`appium/`)                                                                                |
-| Android e2e    | Appium + WebDriverIO   | Emulator flows for `android/Marlow` (shared `appium/` specs)                                                                |
+| Layer            | Tools                   | What it covers                                                                                                              |
+| ---------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Mock component   | Jest + Testing Library  | Page/components with a mocked API (`*.test.tsx`); also server/web unit tests                                                |
+| API              | Cypress + Playwright    | HTTP status/body against the live gateway (`cypress/tests/api`, `playwright/api`); Postman/Newman in [`postman/`](postman/) |
+| Browser e2e      | Cypress + Playwright    | Live flows under `e2e/`                                                                                                     |
+| Mock UI          | Cypress + Playwright    | Browser UI with mocked API under `e2e/mock-ui/` (`cy.intercept` / `page.route`)                                             |
+| iOS e2e          | Appium + WebDriverIO    | Simulator flows for `ios/Marlow` (`appium/`)                                                                                |
+| Android e2e      | Appium + WebDriverIO    | Emulator flows for `android/Marlow` (shared `appium/` specs)                                                                |
+| Android Espresso | Espresso + Compose test | Emulator UI tests in `android/Marlow/app/src/androidTest` (`npm run espresso`)                                              |
 
 Cypress and Playwright mirror each other for API and e2e so you can compare frameworks on the same product.
 
@@ -128,7 +129,7 @@ How the processes, screens, and data fit together is in [ARCHITECTURE.md](ARCHIT
 
 ## Mobile
 
-Native customer apps (login, shop, cart, checkout, orders, account) talk straight to the API on `:4000` with the same session cookie as web. Shared Appium specs live in [`appium/`](appium/).
+Native customer apps (login, shop, cart, checkout, orders, account) talk straight to the API on `:4000` with the same session cookie as web. Shared Appium specs live in [`appium/`](appium/). Native Android UI tests live in [`android/Marlow/app/src/androidTest`](android/Marlow/app/src/androidTest) and run with `npm run espresso`.
 
 | Platform | App                                        | Dev                       | API host (local)        | Appium                   |
 | -------- | ------------------------------------------ | ------------------------- | ----------------------- | ------------------------ |
@@ -161,6 +162,7 @@ Each app has its own README with the libraries it uses. These are shared:
 | Cypress           | this directory         | API tests in `cypress/tests/api` and browser tests in `cypress/tests/e2e`                |
 | Playwright        | this directory         | API + browser tests in `playwright/`. Local: `playwright` / `playwright:ui`              |
 | Appium / WDIO     | `appium/`              | iOS + Android UI tests (`ios/Marlow`, `android/Marlow`). `appium:ios` / `appium:android` |
+| Espresso          | `android/Marlow`       | Native emulator UI tests for the Android app. `npm run espresso`                         |
 
 ## Logins
 
@@ -190,6 +192,8 @@ On the database console, staff can run read-only queries. The admin can also ins
 **Postman / Newman** — import [`postman/`](postman/) or run `npm run postman:newman` against a live API. See [postman/README.md](postman/README.md).
 
 **Appium + WDIO** — with the API up, `npm run appium:ios` (Xcode Simulator) or `npm run appium:android` (Android emulator/`adb`) runs shared specs from `appium/`. A reverse-proxy MITM (`MARLOW_MITM`, default on) records gateway traffic so screens wait on APIs (`waitForApi` / `withApiWait`) instead of UI alone. See [appium/README.md](appium/README.md) and [android/Marlow/README.md](android/Marlow/README.md).
+
+**Espresso** — with the API already running and an emulator online, `npm run espresso` installs the debug app and runs the instrumentation tests. The emulator reaches the host API at `http://10.0.2.2:4000`. The suite signs in as the demo customer (`customer@marlow.test`) and covers the shop, cart, checkout form, wishlist, orders, account, and sign-out. It does not use the Appium MITM proxy. See [android/Marlow/README.md](android/Marlow/README.md).
 
 **Browser self-heal** — when Cypress or Playwright fails, `npm run heal:browser` reads the screen and the network log from `heal/failures/`, edits the failing spec or its page object, runs Prettier and ESLint on that edit, and reruns those specs. It opens a pull request only when `MARLOW_HEAL_PR=1` and the rerun passes. In CI, the Browser self-heal workflow does that for a pull request labeled `self-heal`, or when the workflow is dispatched, after Cypress or Playwright fails. It needs `CURSOR_API_KEY`. The agent leaves element timeouts at the framework default, does not edit the shop, the API, or the native apps, and keeps a stubbed response body only under `e2e/mock-ui/`. Rules: [`.cursor/rules/browser-self-heal.mdc`](.cursor/rules/browser-self-heal.mdc).
 

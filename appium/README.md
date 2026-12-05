@@ -2,6 +2,8 @@
 
 WebDriverIO + Appium coverage for the native customer apps (iOS XCUITest, Android UiAutomator2). Screen objects and specs are shared; both platforms expose the same accessibility ids.
 
+Native Espresso tests, without Appium, live in [`android/Marlow/app/src/androidTest`](../android/Marlow/app/src/androidTest) and run with `npm run espresso`. That suite signs in as `customer@marlow.test` and talks to the API at `http://10.0.2.2:4000`.
+
 ## Prerequisites
 
 - Marlow API on `http://127.0.0.1:4000` (`npm run dev` from the repo root)
