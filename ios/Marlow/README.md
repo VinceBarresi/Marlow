@@ -72,6 +72,16 @@ If the app is already built:
 npm run appium:ios:run
 ```
 
+## XCUITest
+
+Native UI tests live in `MarlowUITests` and drive the Simulator through the accessibility ids. They are separate from the shared Appium suite: Appium signs in as `ios@marlow.test` through the MITM proxy, and these tests sign in as `customer@marlow.test` against `:4000`. The API must already be running (`npm run dev`), because sign-in calls it. This script does not start the API.
+
+```bash
+npm run xcuitest
+```
+
+That runs `MarlowUITests` on `MARLOW_IOS_DEVICE` (default `iPhone 17`). The suite signs in with the seeded fields (`customer@marlow.test` / `datalab`), then covers the sale banner, shop search, adding the clock to the cart, the checkout form, saving the clock to the wishlist, the orders list, the account email, and sign-out.
+
 ## v1 scope
 
 Login, shop search/list, product detail, cart, ship checkout, orders, and account. Staff/admin screens stay on the web app.
