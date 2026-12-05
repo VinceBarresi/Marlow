@@ -1,6 +1,8 @@
 # Marlow Appium tests
 
-WebDriverIO + Appium coverage for the native customer apps (iOS XCUITest, Android UiAutomator2). Screen objects and specs are shared; both platforms expose the same accessibility ids.
+WebDriverIO + Appium coverage for the native customer apps. iOS uses Appium's XCUITest driver and Android uses UiAutomator2. Screen objects and specs are shared; both platforms expose the same accessibility ids.
+
+Native XCUITest, without Appium, lives in [`ios/Marlow/MarlowUITests`](../ios/Marlow/MarlowUITests) and runs with `npm run xcuitest`. That suite signs in as `customer@marlow.test` and talks to the API on `:4000` directly.
 
 ## Prerequisites
 

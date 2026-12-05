@@ -24,6 +24,13 @@
 		6B0D0A78DFDB4B169F9311CB /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D045C7D3734C378A8F2733 /* Models.swift */; };
 		41336057CDCC47D7958B414A /* Money.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF5D0FA45241416EBC90C0EA /* Money.swift */; };
 		72468231F1A14457A085F0A7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2B2A25A730FD4F5E82719CCC /* Assets.xcassets */; };
+		C4E8A1B27D3F4A6E9B0C1D06 /* LoginUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D05 /* LoginUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D12 /* MarlowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D11 /* MarlowApp.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D14 /* ShopUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D13 /* ShopUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D16 /* CartUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D15 /* CartUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D18 /* WishlistUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D17 /* WishlistUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D1A /* OrdersUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D19 /* OrdersUITests.swift */; };
+		C4E8A1B27D3F4A6E9B0C1D1C /* AccountUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E8A1B27D3F4A6E9B0C1D1B /* AccountUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -47,10 +54,25 @@
 		DF5D0FA45241416EBC90C0EA /* Money.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utilities/Money.swift; sourceTree = "<group>"; };
 		194B5011A82645E598D4996E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		2B2A25A730FD4F5E82719CCC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D02 /* MarlowUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarlowUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4E8A1B27D3F4A6E9B0C1D05 /* LoginUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D11 /* MarlowApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarlowApp.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D13 /* ShopUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D15 /* CartUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D17 /* WishlistUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WishlistUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D19 /* OrdersUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrdersUITests.swift; sourceTree = "<group>"; };
+		C4E8A1B27D3F4A6E9B0C1D1B /* AccountUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		91CD398CA98D4761B1E8B927 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4E8A1B27D3F4A6E9B0C1D04 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -64,6 +86,7 @@
 			isa = PBXGroup;
 			children = (
 				BA968660DBC54083B3FCC756 /* Marlow */,
+				C4E8A1B27D3F4A6E9B0C1D07 /* MarlowUITests */,
 				7E31927E31E34A18BF35F79F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -72,6 +95,7 @@
 			isa = PBXGroup;
 			children = (
 				ADFECCDE42164931AC25F9E0 /* Marlow.app */,
+				C4E8A1B27D3F4A6E9B0C1D02 /* MarlowUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -102,6 +126,20 @@
 			path = Marlow;
 			sourceTree = "<group>";
 		};
+		C4E8A1B27D3F4A6E9B0C1D07 /* MarlowUITests */ = {
+			isa = PBXGroup;
+			children = (
+				C4E8A1B27D3F4A6E9B0C1D11 /* MarlowApp.swift */,
+				C4E8A1B27D3F4A6E9B0C1D1B /* AccountUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D15 /* CartUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D05 /* LoginUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D19 /* OrdersUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D13 /* ShopUITests.swift */,
+				C4E8A1B27D3F4A6E9B0C1D17 /* WishlistUITests.swift */,
+			);
+			path = MarlowUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -121,6 +159,23 @@
 			productName = Marlow;
 			productReference = ADFECCDE42164931AC25F9E0 /* Marlow.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C4E8A1B27D3F4A6E9B0C1D01 /* MarlowUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4E8A1B27D3F4A6E9B0C1D0A /* Build configuration list for PBXNativeTarget "MarlowUITests" */;
+			buildPhases = (
+				C4E8A1B27D3F4A6E9B0C1D03 /* Sources */,
+				C4E8A1B27D3F4A6E9B0C1D04 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C4E8A1B27D3F4A6E9B0C1D0C /* PBXTargetDependency */,
+			);
+			name = MarlowUITests;
+			productName = MarlowUITests;
+			productReference = C4E8A1B27D3F4A6E9B0C1D02 /* MarlowUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -146,6 +201,7 @@
 			projectRoot = "";
 			targets = (
 				5D2F9EABCBFB4D5DA4A95915 /* Marlow */,
+				C4E8A1B27D3F4A6E9B0C1D01 /* MarlowUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -183,6 +239,20 @@
 				7348CF9C67A24D95871DCAB0 /* ShopView.swift in Sources */,
 				6B0D0A78DFDB4B169F9311CB /* Models.swift in Sources */,
 				41336057CDCC47D7958B414A /* Money.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C4E8A1B27D3F4A6E9B0C1D03 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C4E8A1B27D3F4A6E9B0C1D06 /* LoginUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D12 /* MarlowApp.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D14 /* ShopUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D16 /* CartUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D18 /* WishlistUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D1A /* OrdersUITests.swift in Sources */,
+				C4E8A1B27D3F4A6E9B0C1D1C /* AccountUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -275,6 +345,58 @@
 			};
 			name = Release;
 		};
+		C4E8A1B27D3F4A6E9B0C1D08 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shop.marlow.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Marlow;
+			};
+			name = Debug;
+		};
+		C4E8A1B27D3F4A6E9B0C1D09 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = shop.marlow.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Marlow;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -296,7 +418,34 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C4E8A1B27D3F4A6E9B0C1D0A /* Build configuration list for PBXNativeTarget "MarlowUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4E8A1B27D3F4A6E9B0C1D08 /* Debug */,
+				C4E8A1B27D3F4A6E9B0C1D09 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin PBXContainerItemProxy section */
+		C4E8A1B27D3F4A6E9B0C1D0B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D8E3FE627FFD443692195F88 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5D2F9EABCBFB4D5DA4A95915;
+			remoteInfo = Marlow;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		C4E8A1B27D3F4A6E9B0C1D0C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5D2F9EABCBFB4D5DA4A95915 /* Marlow */;
+			targetProxy = C4E8A1B27D3F4A6E9B0C1D0B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 	};
 	rootObject = D8E3FE627FFD443692195F88 /* Project object */;
 }
