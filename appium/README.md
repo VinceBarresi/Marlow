@@ -4,6 +4,8 @@ WebDriverIO + Appium coverage for the native customer apps. iOS uses Appium's XC
 
 Native XCUITest, without Appium, lives in [`ios/Marlow/MarlowUITests`](../ios/Marlow/MarlowUITests) and runs with `npm run xcuitest`. That suite signs in as `customer@marlow.test` and talks to the API on `:4000` directly.
 
+Native Espresso tests, without Appium, live in [`android/Marlow/app/src/androidTest`](../android/Marlow/app/src/androidTest) and run with `npm run espresso`. That suite signs in as `customer@marlow.test` and talks to the API at `http://10.0.2.2:4000`.
+
 ## Prerequisites
 
 - Marlow API on `http://127.0.0.1:4000` (`npm run dev` from the repo root)

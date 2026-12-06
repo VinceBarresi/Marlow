@@ -48,3 +48,13 @@ npm run appium:android
 ```
 
 Shared specs/screens: [`appium/`](../../appium/). MITM API waits (`waitForApi` / `withApiWait`) are preferred over element-only waits. When a spec fails and `CURSOR_API_KEY` is set, suggestive heal writes a cause and a fix to `appium/heal/proposals/` and does not change the app or the suite. See [appium/README.md](../../appium/README.md). Manual steps for the same accessibility ids are in [`docs/test-cases/`](../../docs/test-cases/).
+
+## Espresso
+
+Native instrumentation tests live in `app/src/androidTest`. They use Espresso's `AndroidJUnitRunner` and the Compose test APIs, because the UI is Compose. They are separate from the shared Appium suite: Appium signs in as `android@marlow.test` through the MITM proxy, and these tests sign in as `customer@marlow.test` against `http://10.0.2.2:4000`. The API must already be running (`npm run dev`), and an emulator must be online. This script does not start either one.
+
+```bash
+npm run espresso
+```
+
+The suite covers the sale banner, shop search, adding the clock to the cart, the checkout form, saving the clock to the wishlist, the orders list, the account email, and sign-out.
