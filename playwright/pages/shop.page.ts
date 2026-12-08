@@ -20,4 +20,16 @@ export class ShopPage {
     if (label) await expect(this.page.getByTestId("sale-label")).toHaveText(label);
     await expect(this.page.getByTestId("sale-countdown")).toBeVisible();
   }
+
+  async expectCustomer(email: string) {
+    await expect(this.page.getByTestId("nav-user")).toContainText(email);
+  }
+
+  async expectTitle(title: string) {
+    await expect(this.page.getByTestId("shop-title")).toHaveText(title, { timeout: 20000 });
+  }
+
+  async expectHome() {
+    await expect(this.page).toHaveURL(/\/$/);
+  }
 }
