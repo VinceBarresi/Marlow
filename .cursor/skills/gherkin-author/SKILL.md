@@ -52,10 +52,10 @@ That scenario breaks when the form, the path, or the status code changes, and it
 
 ## Same behaviour, two layers
 
-| Layer | Scenario says | Step does |
-| ----- | ------------- | --------- |
-| UI | the customer sees the shop | page object, `data-testid` |
-| API | the checkout is paid | HTTP status and body, fixtures in `cypress/fixtures/` |
+| Layer | Scenario says              | Step does                                             |
+| ----- | -------------------------- | ----------------------------------------------------- |
+| UI    | the customer sees the shop | page object, `data-testid`                            |
+| API   | the checkout is paid       | HTTP status and body, fixtures in `cypress/fixtures/` |
 
 Do not copy a Playwright spec line-for-line into Gherkin. Cover the same journey in business language.
 
