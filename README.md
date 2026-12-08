@@ -10,6 +10,7 @@ Local retail shop for practicing test automation across the stack. Postgres and 
 | API              | Cypress + Playwright    | HTTP status/body against the live gateway (`cypress/tests/api`, `playwright/api`); Postman/Newman in [`postman/`](postman/) |
 | Browser e2e      | Cypress + Playwright    | Live flows under `e2e/`                                                                                                     |
 | Mock UI          | Cypress + Playwright    | Browser UI with mocked API under `e2e/mock-ui/` (`cy.intercept` / `page.route`)                                             |
+| Playwright BDD   | Cucumber                | Declarative Gherkin for the same shop and API journeys (`playwright/bdd/`). `npm run playwright:bdd`                        |
 | iOS e2e          | Appium + WebDriverIO    | Simulator flows for `ios/Marlow` (`appium/`)                                                                                |
 | iOS XCUITest     | XCTest                  | Native Simulator tests in `ios/Marlow/MarlowUITests` (`npm run xcuitest`)                                                   |
 | Android e2e      | Appium + WebDriverIO    | Emulator flows for `android/Marlow` (shared `appium/` specs)                                                                |
@@ -162,6 +163,7 @@ Each app has its own README with the libraries it uses. These are shared:
 | Jest              | this directory             | Unit tests for each page. `npm test` renders the page with a mocked API                  |
 | Cypress           | this directory             | API tests in `cypress/tests/api` and browser tests in `cypress/tests/e2e`                |
 | Playwright        | this directory             | API + browser tests in `playwright/`. Local: `playwright` / `playwright:ui`              |
+| Playwright BDD    | `playwright/bdd/`          | Declarative Cucumber features for the same journeys. `npm run playwright:bdd`            |
 | Appium / WDIO     | `appium/`                  | iOS + Android UI tests (`ios/Marlow`, `android/Marlow`). `appium:ios` / `appium:android` |
 | XCUITest          | `ios/Marlow/MarlowUITests` | Native Simulator UI tests for the iOS app. `npm run xcuitest`                            |
 | Espresso          | `android/Marlow`           | Native emulator UI tests for the Android app. `npm run espresso`                         |
@@ -190,6 +192,8 @@ On the database console, staff can run read-only queries. The admin can also ins
 **Cypress** — `npm run cypress:api` / `npm run cypress:e2e`, or `npm run cypress` to open the runner. Specs live under `cypress/tests/`.
 
 **Playwright** — `npm run playwright` / `npm run playwright:api` / `npm run playwright:ui`. Specs live under `playwright/`.
+
+**Playwright BDD** — Cucumber features in `playwright/bdd/features` cover the same shop, mock UI, and API journeys as the Playwright specs. A scenario says what the customer or staff member gets, not the clicks, routes, status codes, or fixture ids. Those stay in the step definitions ([Writing better Gherkin](https://cucumber.io/docs/bdd/better-gherkin/)). The agent follows [`.cursor/skills/gherkin-author/SKILL.md`](.cursor/skills/gherkin-author/SKILL.md). `npm run playwright:bdd` generates Playwright tests with `bddgen` and runs the `bdd` and `bdd-api` projects one after the other, because they share one customer cart. The generated files under `playwright/bdd/.features-gen` are not source. The Playwright API catalog is not duplicated.
 
 **Postman / Newman** — import [`postman/`](postman/) or run `npm run postman:newman` against a live API. See [postman/README.md](postman/README.md).
 

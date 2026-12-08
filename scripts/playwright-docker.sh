@@ -11,6 +11,7 @@ export LISTEN_HOST="${LISTEN_HOST:-0.0.0.0}"
 export E2E_HOST="${E2E_HOST:-host.docker.internal}"
 
 compose=(docker compose -f docker-compose.playwright.yml)
+npx bddgen
 "${compose[@]}" build
 
 # Restart shop so LISTEN_HOST / E2E_HOST / Vite allowedHosts apply.

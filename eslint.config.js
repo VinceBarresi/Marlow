@@ -14,6 +14,8 @@ export default tseslint.config(
       "**/test-results/**",
       "**/playwright-report/**",
       "**/blob-report/**",
+      "**/.features-gen/**",
+      "**/cucumber-report/**",
       "**/cypress/videos/**",
       "**/cypress/screenshots/**",
       "**/cypress/downloads/**",

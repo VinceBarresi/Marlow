@@ -20,6 +20,7 @@ A stubbed response body is a mistake only in a regular e2e spec. Read the failin
 
 - Regular e2e is `cypress/tests/e2e/` and `playwright/e2e/` outside `mock-ui/`, plus top-level `playwright/*.spec.ts`. Spy on the live call. Cypress: `cy.intercept(method, path).as(alias)` before the navigation or click, then `cy.wait("@alias")`, with no response body. Playwright: `page.waitForResponse(...)` registered before the action. Remove a `cy.intercept` body, `statusCode`, or `page.route` / `route.fulfill` from these specs.
 - Mock UI is `cypress/tests/e2e/mock-ui/` and `playwright/e2e/mock-ui/`. The `cy.intercept` or `page.route` body is the scenario. Leave it, including the status and the response body. Do not replace it with the live gateway payload.
+- Playwright BDD failures show a generated file under `playwright/bdd/.features-gen`. Edit the feature in `playwright/bdd/features` or the step in `playwright/bdd/steps`. Do not edit the generated spec.
 
 Use the screenshot, the DOM or accessibility snapshot, the stack, and the network traffic:
 

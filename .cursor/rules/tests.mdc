@@ -18,6 +18,7 @@ When the user asks to create tests, use the matching project skill and obey path
 | Mock component / Jest page test | `mock-component-test-author` | `mock-component-tests.mdc` |
 | iOS e2e / Appium / Simulator | `ios-e2e-test-author` | `ios-e2e-tests.mdc` |
 | Android e2e / Appium / Emulator | `android-e2e-test-author` | `android-e2e-tests.mdc` |
+| Gherkin / Cucumber / playwright-bdd feature | `gherkin-author` | `tests.mdc` |
 
 API, e2e, and mock-ui skills write **both Cypress and Playwright** unless the user names one framework. Prefer existing patterns over inventing new ones.
 
@@ -74,6 +75,7 @@ Do **not** hardcode user UUIDs in assertions unless the test truly requires a fi
 | Binary fixtures     | `fixtures/` (e.g. images)                                        |
 | Playwright API      | `playwright/api/*.spec.ts`                                       |
 | Playwright e2e      | `playwright/e2e/*.spec.ts` (or `playwright/*.spec.ts` until moved) |
+| Playwright BDD      | `playwright/bdd/features/**/*.feature`, `playwright/bdd/steps/**/*.ts` |
 | Playwright mock UI  | `playwright/e2e/mock-ui/*.spec.ts` (`page.route`)                |
 | Playwright PO       | `playwright/pages/*.page.ts` (required for e2e / mock UI)        |
 | Playwright auth     | `playwright/support/login.ts`                                    |
@@ -94,6 +96,7 @@ Do **not** hardcode user UUIDs in assertions unless the test truly requires a fi
 | Cypress Docker    | `npm run cypress:docker`                 |
 | Playwright API    | `npm run playwright:api`                 |
 | Playwright e2e    | `npx playwright test --project=chromium` |
+| Playwright BDD    | `npm run playwright:bdd`                 |
 | Playwright Docker | `npm run playwright:docker`              |
 | Browser self-heal | `npm run heal:browser`                   |
 | Appium iOS        | `npm run appium:ios`                     |
@@ -113,5 +116,6 @@ Docker runners boot the shop via `scripts/e2e-up.sh` and use `host.docker.intern
 - **iOS e2e** (flows + accessibility ids + MITM API waits) → `ios-e2e-tests.mdc`. Keep Swift `Models` aligned with fixtures/OpenAPI; HTTP contracts stay in shared API suites.
 - **Android e2e** (Compose + accessibility ids + MITM API waits) → `android-e2e-tests.mdc`. Keep Kotlin models aligned with iOS/fixtures; HTTP contracts stay in shared API suites.
 - **Android Espresso** (Compose instrumentation, demo customer, host API via `10.0.2.2:4000`) → `android/Marlow/app/src/androidTest`, `npm run espresso`. Separate from Appium.
+- **Playwright BDD** (Cucumber features for the same shop and API journeys as `playwright/` specs) → `gherkin-author`, `npm run playwright:bdd`. `bddgen` writes Playwright tests under `playwright/bdd/.features-gen`. Edit the feature or step, not the generated file. The Playwright API catalog stays in `playwright/api-catalog`.
 - **Browser self-heal** (Cypress and Playwright failure evidence, one edit, API response waits, Prettier and ESLint, rerun, pull request) → `browser-self-heal.mdc`.
 - **Suggestive heal** (iOS and Android failure evidence, a written cause and fix, no edits, no pull request) → `suggestive-heal.mdc`. It runs at the end of a failed Appium spec when `CURSOR_API_KEY` is set.

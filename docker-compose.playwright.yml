@@ -19,7 +19,17 @@ services:
       - ./cypress/fixtures:/work/cypress/fixtures
       - ./blob-report:/work/blob-report
       - ./test-results:/work/test-results
-    command: ["npx", "playwright", "test", "--project=api", "--project=chromium", "--shard=1/2"]
+    command:
+      [
+        "npx",
+        "playwright",
+        "test",
+        "--project=api",
+        "--project=chromium",
+        "--project=bdd",
+        "--project=bdd-api",
+        "--shard=1/2",
+      ]
 
   playwright-2:
     <<: *playwright
@@ -29,4 +39,14 @@ services:
       PLAYWRIGHT_OUTPUT_DIR: test-results/shard-2
       MARLOW_CUSTOMER_EMAIL: playwright-2@marlow.test
       CI: "true"
-    command: ["npx", "playwright", "test", "--project=api", "--project=chromium", "--shard=2/2"]
+    command:
+      [
+        "npx",
+        "playwright",
+        "test",
+        "--project=api",
+        "--project=chromium",
+        "--project=bdd",
+        "--project=bdd-api",
+        "--shard=2/2",
+      ]

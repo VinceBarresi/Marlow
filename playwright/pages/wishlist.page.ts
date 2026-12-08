@@ -22,4 +22,8 @@ export class WishlistPage {
     this.page.once("dialog", (dialog) => void dialog.accept());
     await this.page.getByTestId(`wishlist-remove-${sku}`).click();
   }
+
+  async expectRemoved(sku: string) {
+    await expect(this.page.getByTestId(`wishlist-item-${sku}`)).toHaveCount(0);
+  }
 }
