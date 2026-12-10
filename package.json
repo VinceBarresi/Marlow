@@ -25,6 +25,8 @@
     "espresso": "bash scripts/espresso.sh",
     "appium:android:run": "APPIUM_HOME=${APPIUM_HOME:-$PWD/.appium} wdio run appium/wdio.android.conf.ts",
     "postman:newman": "newman run postman/Marlow.API.postman_collection.json -e postman/Marlow.local.postman_environment.json",
+    "langchain:dev": "npm install --prefix services/agent && npm run dev --prefix services/agent",
+    "langchain:up": "bash scripts/langchain-up.sh",
     "observability:up": "docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d prometheus grafana",
     "observability:down": "docker compose -f docker-compose.yml -f docker-compose.observability.yml stop prometheus grafana",
     "lint": "eslint .",
