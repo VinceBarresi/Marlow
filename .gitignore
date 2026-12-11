@@ -16,6 +16,7 @@ cypress/downloads
 coverage
 .e2e-logs
 .appium
+services/agent/.langgraph_api
 appium/heal/proposals/
 heal/failures/
 heal/attempts/

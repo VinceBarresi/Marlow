@@ -38,6 +38,14 @@ npm run observability:up
 
 Grafana: [http://localhost:3000](http://localhost:3000) (`admin` / `datalab`). Details: [observability/README.md](observability/README.md).
 
+**LangChain (optional, self-hosted)** — a LangGraph Agent Server runs beside the shop. Threads go in a `langgraph` Postgres database and Redis database 1. The concierge calls a local Ollama model (`llama3.2` unless `OLLAMA_MODEL` is set). It does not use LangSmith Cloud.
+
+```bash
+npm run langchain:dev
+```
+
+That is the hot-reload server at [http://127.0.0.1:2024](http://127.0.0.1:2024). `npm run langchain:up` builds the standalone image and serves it at [http://127.0.0.1:8123](http://127.0.0.1:8123). The image checks `LANGGRAPH_CLOUD_LICENSE_KEY` when it starts. Ollama must already be running on the host. Details: [services/agent/README.md](services/agent/README.md).
+
 Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is set in `web/.env`. Copy `web/.env.example`. Without a key, the list still shows every store on one map and each store page embeds a Google map.
 
 ### One piece at a time
@@ -167,6 +175,7 @@ Each app has its own README with the libraries it uses. These are shared:
 | Appium / WDIO     | `appium/`                  | iOS + Android UI tests (`ios/Marlow`, `android/Marlow`). `appium:ios` / `appium:android` |
 | XCUITest          | `ios/Marlow/MarlowUITests` | Native Simulator UI tests for the iOS app. `npm run xcuitest`                            |
 | Espresso          | `android/Marlow`           | Native emulator UI tests for the Android app. `npm run espresso`                         |
+| LangGraph         | `services/agent/`          | Self-hosted Agent Server. `langchain:dev` / `langchain:up`                               |
 
 ## Logins
 
