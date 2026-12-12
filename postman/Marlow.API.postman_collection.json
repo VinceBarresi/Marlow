@@ -1220,7 +1220,11 @@
               "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
-                "exec": ["if (!pm.variables.get(\"langsmithApiKey\")) {", "  pm.execution.skipRequest();", "}"]
+                "exec": [
+                  "if (!pm.variables.get(\"langsmithApiKey\")) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
               }
             },
             {
