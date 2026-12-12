@@ -20,3 +20,11 @@ variables:
     value: ''
   - key: sku
     value: ''
+  - key: langsmithUrl
+    value: 'https://api.smith.langchain.com'
+  - key: langsmithApiKey
+    value: ''
+  - key: datasetName
+    value: 'marlow assistant'
+  - key: datasetId
+    value: ''

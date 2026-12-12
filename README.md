@@ -38,13 +38,16 @@ npm run observability:up
 
 Grafana: [http://localhost:3000](http://localhost:3000) (`admin` / `datalab`). Details: [observability/README.md](observability/README.md).
 
-**LangChain (optional, self-hosted)** — a LangGraph Agent Server runs beside the shop. Threads go in a `langgraph` Postgres database and Redis database 1. The concierge calls a local Ollama model (`llama3.2` unless `OLLAMA_MODEL` is set). It does not use LangSmith Cloud.
+**Shop assistant** — signed-in customers open **Assistant** in the web shop (`/assistant`). `POST /api/assistant` asks a local Ollama model and lets it read the catalog and that customer's orders. iOS and Android do not include this page. Details: [server/README.md](server/README.md).
+
+**LangChain (optional, self-hosted)** — a LangGraph concierge runs beside the shop for Agent Studio. It has no catalog or order tools. Threads for that server go in a `langgraph` Postgres database and Redis database 1. LangSmith stores the eval datasets and scores. The eval scripts read `LANGSMITH_API_KEY` from `.env`.
 
 ```bash
 npm run langchain:run
+npm run assistant:eval
 ```
 
-That is the hot-reload server at [http://127.0.0.1:2024](http://127.0.0.1:2024). It reads `LANGSMITH_API_KEY` from `.env`. `npm run langchain:eval` scores the LangSmith dataset `marlow concierge` with that same key. `npm run langchain:up` builds the standalone image and serves it at [http://127.0.0.1:8123](http://127.0.0.1:8123). The image checks `LANGGRAPH_CLOUD_LICENSE_KEY` when it starts. Ollama must already be running on the host. Details: [services/agent/README.md](services/agent/README.md).
+`langchain:run` is the hot-reload concierge at [http://127.0.0.1:2024](http://127.0.0.1:2024). `assistant:eval` scores the shop assistant against the LangSmith dataset `marlow assistant`. `npm run langchain:up` builds the standalone image and serves it at [http://127.0.0.1:8123](http://127.0.0.1:8123). The image checks `LANGGRAPH_CLOUD_LICENSE_KEY` when it starts. Ollama must already be running on the host. Details: [services/agent/README.md](services/agent/README.md).
 
 Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is set in `web/.env`. Copy `web/.env.example`. Without a key, the list still shows every store on one map and each store page embeds a Google map.
 
@@ -175,7 +178,8 @@ Each app has its own README with the libraries it uses. These are shared:
 | Appium / WDIO     | `appium/`                  | iOS + Android UI tests (`ios/Marlow`, `android/Marlow`). `appium:ios` / `appium:android` |
 | XCUITest          | `ios/Marlow/MarlowUITests` | Native Simulator UI tests for the iOS app. `npm run xcuitest`                            |
 | Espresso          | `android/Marlow`           | Native emulator UI tests for the Android app. `npm run espresso`                         |
-| LangGraph         | `services/agent/`          | Self-hosted Agent Server. `langchain:run` / `langchain:eval` / `langchain:up`            |
+| LangGraph         | `services/agent/`          | Concierge for Agent Studio. `langchain:run` / `langchain:up`                             |
+| Shop assistant    | `server/`, `web/`          | Web page `/assistant`. `assistant:eval` scores replies in LangSmith                      |
 
 ## Logins
 

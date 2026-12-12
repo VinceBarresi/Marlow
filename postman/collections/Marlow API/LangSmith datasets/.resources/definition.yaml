@@ -1,0 +1,3 @@
+$kind: collection
+description: 'Creates the LangSmith dataset marlow assistant and its three examples. Set langsmithApiKey in the environment. Requests skip when that key is empty, so Newman can still run the shop API.'
+order: 6000

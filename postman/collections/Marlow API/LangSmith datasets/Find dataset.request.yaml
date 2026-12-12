@@ -1,0 +1,24 @@
+$kind: http-request
+method: GET
+url: '{{langsmithUrl}}/datasets?name={{datasetName}}&limit=1'
+order: 1000
+headers:
+  x-api-key: '{{langsmithApiKey}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      if (!pm.variables.get("langsmithApiKey")) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("dataset lookup", function () {
+        pm.expect(pm.response.code).to.eql(200);
+      });
+      const body = pm.response.json();
+      const row = Array.isArray(body) ? body[0] : body;
+      if (row && row.id) {
+        pm.collectionVariables.set("datasetId", row.id);
+      }

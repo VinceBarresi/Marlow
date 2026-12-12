@@ -12,3 +12,10 @@ values:
   - key: password
     value: datalab
     type: secret
+  - key: langsmithUrl
+    value: https://api.smith.langchain.com
+  - key: langsmithApiKey
+    value: ''
+    type: secret
+  - key: datasetName
+    value: marlow assistant

@@ -1,0 +1,37 @@
+$kind: http-request
+method: POST
+url: '{{langsmithUrl}}/examples'
+order: 6000
+headers:
+  Content-Type: application/json
+  x-api-key: '{{langsmithApiKey}}'
+body:
+  type: json
+  content: |-
+    {
+      "dataset_id": "{{datasetId}}",
+      "inputs": {
+        "messages": [{ "role": "user", "content": "What is the gift-message limit?" }]
+      },
+      "outputs": {
+        "check": "gift",
+        "message": {
+          "role": "assistant",
+          "content": "The gift message limit is 200 characters."
+        }
+      }
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const seen = JSON.parse(pm.collectionVariables.get("datasetQuestions") || "[]");
+      if (!pm.variables.get("langsmithApiKey") || !pm.collectionVariables.get("datasetId") || seen.includes("What is the gift-message limit?")) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("gift example saved", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);
+      });

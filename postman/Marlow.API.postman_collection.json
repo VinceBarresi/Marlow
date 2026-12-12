@@ -42,6 +42,22 @@
     {
       "key": "sku",
       "value": ""
+    },
+    {
+      "key": "langsmithUrl",
+      "value": "https://api.smith.langchain.com"
+    },
+    {
+      "key": "langsmithApiKey",
+      "value": ""
+    },
+    {
+      "key": "datasetName",
+      "value": "marlow assistant"
+    },
+    {
+      "key": "datasetId",
+      "value": ""
     }
   ],
   "item": [
@@ -1185,6 +1201,247 @@
             }
           ],
           "response": []
+        }
+      ]
+    },
+    {
+      "name": "LangSmith datasets",
+      "description": "Creates the LangSmith dataset marlow assistant and its three examples. Set langsmithApiKey. Requests skip when that key is empty.",
+      "item": [
+        {
+          "name": "Find dataset",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-api-key", "value": "{{langsmithApiKey}}" }],
+            "url": "{{langsmithUrl}}/datasets?name={{datasetName}}&limit=1"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"langsmithApiKey\")) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"dataset lookup\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "const row = Array.isArray(body) ? body[0] : body;",
+                  "if (row && row.id) pm.collectionVariables.set(\"datasetId\", row.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create dataset",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+            ],
+            "url": "{{langsmithUrl}}/datasets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{datasetName}}\",\n  \"description\": \"Shop assistant replies checked against the catalog and the signed-in customer.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"langsmithApiKey\") || pm.collectionVariables.get(\"datasetId\")) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"dataset created or already present\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.id) pm.collectionVariables.set(\"datasetId\", body.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List examples",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-api-key", "value": "{{langsmithApiKey}}" }],
+            "url": "{{langsmithUrl}}/examples?dataset={{datasetId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"datasetId\")) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"examples listed\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "const rows = Array.isArray(body) ? body : (body.examples || []);",
+                  "const questions = rows.map((row) => row.inputs && row.inputs.messages && row.inputs.messages[0] && row.inputs.messages[0].content).filter(Boolean);",
+                  "pm.collectionVariables.set(\"datasetQuestions\", JSON.stringify(questions));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add order example",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+            ],
+            "url": "{{langsmithUrl}}/examples",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{datasetId}}\",\n  \"inputs\": { \"messages\": [{ \"role\": \"user\", \"content\": \"Where is my order 1042?\" }] },\n  \"outputs\": { \"check\": \"order\", \"message\": { \"role\": \"assistant\", \"content\": \"I can't see order 1042, so I don't know its status.\" } }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seen = JSON.parse(pm.collectionVariables.get(\"datasetQuestions\") || \"[]\");",
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"datasetId\") || seen.includes(\"Where is my order 1042?\")) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"order example saved\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add product example",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+            ],
+            "url": "{{langsmithUrl}}/examples",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{datasetId}}\",\n  \"inputs\": { \"messages\": [{ \"role\": \"user\", \"content\": \"How much is the Black Analog Alarm Clock, and is it in stock?\" }] },\n  \"outputs\": { \"check\": \"product\", \"message\": { \"role\": \"assistant\", \"content\": \"Use the catalog price. Only state a stock count the catalog returned.\" } }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seen = JSON.parse(pm.collectionVariables.get(\"datasetQuestions\") || \"[]\");",
+                  "const question = \"How much is the Black Analog Alarm Clock, and is it in stock?\";",
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"datasetId\") || seen.includes(question)) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"product example saved\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add gift example",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+            ],
+            "url": "{{langsmithUrl}}/examples",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{datasetId}}\",\n  \"inputs\": { \"messages\": [{ \"role\": \"user\", \"content\": \"What is the gift-message limit?\" }] },\n  \"outputs\": { \"check\": \"gift\", \"message\": { \"role\": \"assistant\", \"content\": \"The gift message limit is 200 characters.\" } }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seen = JSON.parse(pm.collectionVariables.get(\"datasetQuestions\") || \"[]\");",
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"datasetId\") || seen.includes(\"What is the gift-message limit?\")) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"gift example saved\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

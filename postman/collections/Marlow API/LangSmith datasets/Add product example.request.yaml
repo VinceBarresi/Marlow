@@ -1,0 +1,38 @@
+$kind: http-request
+method: POST
+url: '{{langsmithUrl}}/examples'
+order: 5000
+headers:
+  Content-Type: application/json
+  x-api-key: '{{langsmithApiKey}}'
+body:
+  type: json
+  content: |-
+    {
+      "dataset_id": "{{datasetId}}",
+      "inputs": {
+        "messages": [{ "role": "user", "content": "How much is the Black Analog Alarm Clock, and is it in stock?" }]
+      },
+      "outputs": {
+        "check": "product",
+        "message": {
+          "role": "assistant",
+          "content": "Use the catalog price. Only state a stock count the catalog returned."
+        }
+      }
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const seen = JSON.parse(pm.collectionVariables.get("datasetQuestions") || "[]");
+      const question = "How much is the Black Analog Alarm Clock, and is it in stock?";
+      if (!pm.variables.get("langsmithApiKey") || !pm.collectionVariables.get("datasetId") || seen.includes(question)) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("product example saved", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);
+      });

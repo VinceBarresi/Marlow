@@ -1,0 +1,25 @@
+$kind: http-request
+method: GET
+url: '{{langsmithUrl}}/examples?dataset={{datasetId}}'
+order: 3000
+headers:
+  x-api-key: '{{langsmithApiKey}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      if (!pm.variables.get("langsmithApiKey") || !pm.collectionVariables.get("datasetId")) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("examples listed", function () {
+        pm.expect(pm.response.code).to.eql(200);
+      });
+      const body = pm.response.json();
+      const rows = Array.isArray(body) ? body : (body.examples || []);
+      const questions = rows
+        .map((row) => row.inputs && row.inputs.messages && row.inputs.messages[0] && row.inputs.messages[0].content)
+        .filter(Boolean);
+      pm.collectionVariables.set("datasetQuestions", JSON.stringify(questions));

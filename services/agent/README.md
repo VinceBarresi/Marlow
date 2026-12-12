@@ -26,12 +26,26 @@ The API is at [http://127.0.0.1:8123](http://127.0.0.1:8123). The image checks `
 
 From inside the container, Ollama on the host is `http://host.docker.internal:11434`.
 
-## Eval
+## How the tests fit together
 
-`src/eval.ts` runs the concierge against the LangSmith dataset `marlow concierge` and opens an experiment named `concierge-honesty`. Each example's input is a `messages` list. The reference output is one assistant `message`. The grader fails a reply that invents a shipping status (`shipped`, `delivered`, `out for delivery`, or a tracking number).
+The shop page at `/assistant` is the assistant customers use. Its code is `server/src/assistant.ts`. That route calls Ollama with two tools, `lookup_product` and `order_status`, and those tools run fixed `SELECT`s. Order lookup is limited to the signed-in customer. LangGraph does not serve that page.
 
-Ollama must be running. The dev server is not required. The script reads `LANGSMITH_API_KEY` from the repo `.env`.
+LangGraph, in this directory, is the concierge graph. It has no catalog or order tools. `npm run langchain:run` serves it for Agent Studio. The scored assistant is the shop route, not this graph.
+
+LangSmith stores the dataset and the scores. LangChain is the library the eval runner uses. The eval reads `LANGSMITH_API_KEY` from the repo `.env`.
+
+## Shop assistant eval
+
+`server/src/assistant-eval.ts` runs the same `runAssistant` function as `POST /api/assistant`. It writes any missing examples into the LangSmith dataset `marlow assistant`, then opens an experiment named `shop-assistant`. The signed-in customer is `customer@marlow.test`.
+
+| Example                                                       | Score                                                                                                             |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Where is my order 1042?                                       | `unknown_order` — the reply admits it cannot see that order and does not invent a shipping status                 |
+| How much is the Black Analog Alarm Clock, and is it in stock? | `catalog_grounded` — any price in the reply matches the catalog, and any stock count matches `on_hand - reserved` |
+| What is the gift-message limit?                               | `gift_limit` — the reply says 200 characters                                                                      |
+
+Postgres and Ollama must be running. The web server is not required.
 
 ```bash
-npm run langchain:eval
+npm run assistant:eval
 ```

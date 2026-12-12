@@ -11,6 +11,12 @@ npm run dev
 
 `npm test` runs the unit tests.
 
+## Shop assistant
+
+`POST /api/assistant` answers a signed-in customer. The web page is `/assistant`. The route calls Ollama and may run two read-only queries: one for a product's price and available count, and one for an order that belongs to that customer. The gift-message limit in the prompt is 200 characters.
+
+`npm run assistant:eval` from the repo root sends those replies to LangSmith. Postgres and Ollama must be running. The dataset is `marlow assistant`. How that eval sits next to the LangGraph concierge: [services/agent/README.md](../services/agent/README.md).
+
 ## Tools
 
 - **Fastify** is the HTTP server.
