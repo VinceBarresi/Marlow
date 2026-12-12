@@ -27,7 +27,7 @@
     "postman:newman": "newman run postman/Marlow.API.postman_collection.json -e postman/Marlow.local.postman_environment.json",
     "langchain:dev": "npm install --prefix services/agent && npm run run --prefix services/agent",
     "langchain:run": "npm run run --prefix services/agent",
-    "langchain:eval": "npm run eval --prefix services/agent",
+    "assistant:eval": "npm run eval --prefix server",
     "langchain:up": "bash scripts/langchain-up.sh",
     "observability:up": "docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d prometheus grafana",
     "observability:down": "docker compose -f docker-compose.yml -f docker-compose.observability.yml stop prometheus grafana",

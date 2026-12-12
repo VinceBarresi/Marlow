@@ -247,6 +247,31 @@
           "orders": { "type": "array", "items": { "$ref": "#/components/schemas/CustomerOrder" } }
         }
       },
+      "AssistantMessage": {
+        "type": "object",
+        "required": ["role", "content"],
+        "properties": {
+          "role": { "type": "string", "enum": ["user", "assistant"] },
+          "content": { "type": "string" }
+        }
+      },
+      "AssistantRequest": {
+        "type": "object",
+        "required": ["messages"],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AssistantMessage" }
+          }
+        }
+      },
+      "AssistantResponse": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "$ref": "#/components/schemas/AssistantMessage" }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "required": ["email", "password"],
@@ -645,6 +670,45 @@
           "200": {
             "description": "Signed out",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } }
+          }
+        }
+      }
+    },
+    "/api/assistant": {
+      "post": {
+        "tags": ["Session"],
+        "summary": "Ask the shop assistant about a product or your order",
+        "security": [{ "session": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/AssistantRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The assistant reply",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AssistantResponse" } }
+            }
+          },
+          "400": {
+            "description": "Missing question",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "503": {
+            "description": "The local model is unavailable",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
           }
         }
       }

@@ -1,0 +1,31 @@
+$kind: http-request
+method: POST
+url: '{{langsmithUrl}}/datasets'
+order: 2000
+headers:
+  Content-Type: application/json
+  x-api-key: '{{langsmithApiKey}}'
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{datasetName}}",
+      "description": "Shop assistant replies checked against the catalog and the signed-in customer."
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      if (!pm.variables.get("langsmithApiKey") || pm.collectionVariables.get("datasetId")) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("dataset created or already present", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);
+      });
+      if (pm.response.code === 200 || pm.response.code === 201) {
+        const body = pm.response.json();
+        if (body.id) pm.collectionVariables.set("datasetId", body.id);
+      }

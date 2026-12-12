@@ -60,6 +60,9 @@ export function Shell() {
           <NavLink to="/account" data-testid="nav-account">
             Account
           </NavLink>
+          <NavLink to="/assistant" data-testid="nav-assistant">
+            Assistant
+          </NavLink>
           {user?.role === "staff" || user?.role === "admin" ? (
             <>
               <NavLink to="/staff/orders" data-testid="nav-fulfillment">

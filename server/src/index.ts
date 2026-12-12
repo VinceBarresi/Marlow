@@ -7,6 +7,7 @@ import swaggerUi from "@fastify/swagger-ui";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import Redis from "ioredis";
 import pg from "pg";
+import { registerAssistant } from "./assistant.js";
 import { registerCareers } from "./careers.js";
 import { registerCatalog } from "./catalog.js";
 import { registerCatalogProxy } from "./catalog-proxy.js";
@@ -259,6 +260,7 @@ await registerShippingGateway(app, { requireUser });
 await registerPaymentsGateway(app, { pool, requireUser });
 await registerShopFeatures(app, { pool, requireUser });
 await registerImagesGateway(app, { requireUser });
+await registerAssistant(app, { pool, requireUser });
 
 await app.register(swagger, {
   mode: "static",

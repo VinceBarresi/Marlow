@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth";
 import { Account } from "./pages/Account";
+import { Assistant } from "./pages/Assistant";
 import { Admin } from "./pages/Admin";
 import { Applications } from "./pages/Applications";
 import { Apply } from "./pages/Apply";
@@ -47,6 +48,7 @@ export function App() {
                 }
               />
               <Route path="/account" element={<Account />} />
+              <Route path="/assistant" element={<Assistant />} />
               <Route path="/locations" element={<Locations />} />
               <Route path="/locations/:slug" element={<Location />} />
               <Route path="/careers" element={<Careers />} />

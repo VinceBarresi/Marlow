@@ -30,6 +30,9 @@ Collection variables also include `baseUrl` and seed emails, so requests can run
 | Cart and orders             | Cart, checkout, order detail                                 |
 | Customers locations careers | Customers, stores, careers                                   |
 | Commerce features           | Sale, wishlist, gift message, receipt (self-contained login) |
+| LangSmith datasets          | Create the `marlow assistant` dataset and its three examples |
+
+The LangSmith folder calls `https://api.smith.langchain.com`. Put your personal access token in the environment variable `langsmithApiKey`. Leave that empty and every request in the folder skips, so `npm run postman:newman` still only needs the shop API. Run the folder from top to bottom: find the dataset, create it when it is missing, list examples, then add any example whose question is not already stored.
 
 Folder order matters for cookie session: login first, then catalog/cart/orders. Collection tests assert status codes and JSON Schema shapes aligned with `server/openapi.json`.
 
