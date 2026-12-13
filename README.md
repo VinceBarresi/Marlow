@@ -38,7 +38,7 @@ npm run observability:up
 
 Grafana: [http://localhost:3000](http://localhost:3000) (`admin` / `datalab`). Details: [observability/README.md](observability/README.md).
 
-**Shop assistant** — signed-in customers open **Assistant** in the web shop (`/assistant`). `POST /api/assistant` asks a local Ollama model and lets it read the catalog and that customer's orders. iOS and Android do not include this page. Details: [server/README.md](server/README.md).
+**Shop assistant (RAG)** — signed-in customers open **Assistant** (`/assistant`) and **Help** (`/help`). RAG means Ollama writes the reply from passages Postgres retrieves: store notes and the help articles, plus exact lookups for price, stock, and that customer's orders. The gift-message limit lives in the help article, not in the prompt. iOS and Android do not include these pages. The loop is in [ARCHITECTURE.md](ARCHITECTURE.md). Route details: [server/README.md](server/README.md).
 
 **LangChain (optional, self-hosted)** — a LangGraph concierge runs beside the shop for Agent Studio. It has no catalog or order tools. Threads for that server go in a `langgraph` Postgres database and Redis database 1. LangSmith stores the eval datasets and scores. The eval scripts read `LANGSMITH_API_KEY` from `.env`.
 
@@ -71,6 +71,7 @@ Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/008_runner_customers.sql
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/009_product_images.sql
    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/010_shop_features.sql
+   docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/011_shop_copy.sql
    ```
 
    | Migration                   | Adds                                                                              |
@@ -84,6 +85,7 @@ Store maps use the Google Maps JavaScript API when `VITE_GOOGLE_MAPS_API_KEY` is
    | `008_runner_customers.sql`  | Cypress, Playwright, and Appium runner customers                                  |
    | `009_product_images.sql`    | Product photos: `product_images`                                                  |
    | `010_shop_features.sql`     | Returns, promo codes, reviews, saved addresses, stock alerts, and account notices |
+   | `011_shop_copy.sql`         | Store notes on `locations`, and help articles in `shop_guides`                    |
 
 3. Load the catalog, customers, and orders. This replaces the current shop data.
 
@@ -179,7 +181,7 @@ Each app has its own README with the libraries it uses. These are shared:
 | XCUITest          | `ios/Marlow/MarlowUITests` | Native Simulator UI tests for the iOS app. `npm run xcuitest`                            |
 | Espresso          | `android/Marlow`           | Native emulator UI tests for the Android app. `npm run espresso`                         |
 | LangGraph         | `services/agent/`          | Concierge for Agent Studio. `langchain:run` / `langchain:up`                             |
-| Shop assistant    | `server/`, `web/`          | Web page `/assistant`. `assistant:eval` scores replies in LangSmith                      |
+| Shop assistant    | `server/`, `web/`          | RAG on `/assistant` and `/help`. Store notes and `shop_guides`. `assistant:eval`         |
 
 ## Logins
 

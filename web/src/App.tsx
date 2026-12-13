@@ -9,6 +9,7 @@ import { Apply } from "./pages/Apply";
 import { Careers } from "./pages/Careers";
 import { Customer } from "./pages/Customer";
 import { Customers } from "./pages/Customers";
+import { Help } from "./pages/Help";
 import { Inventory } from "./pages/Inventory";
 import { Location } from "./pages/Location";
 import { Locations } from "./pages/Locations";
@@ -51,6 +52,7 @@ export function App() {
               <Route path="/assistant" element={<Assistant />} />
               <Route path="/locations" element={<Locations />} />
               <Route path="/locations/:slug" element={<Location />} />
+              <Route path="/help" element={<Help />} />
               <Route path="/careers" element={<Careers />} />
               <Route path="/careers/:slug" element={<Apply />} />
               <Route

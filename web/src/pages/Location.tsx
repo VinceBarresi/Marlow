@@ -14,6 +14,7 @@ type Store = {
   postalCode: string;
   phone: string;
   hours: string;
+  note: string;
   latitude: number;
   longitude: number;
   productsInStock: number;
@@ -118,6 +119,7 @@ export function Location() {
         <br />
         {store.hours} · {store.phone}
       </p>
+      {store.note ? <p data-testid="location-note">{store.note}</p> : null}
       <StoreMap testId="location-map" pins={pins} />
       <p>
         <Link to={`/careers?location=${store.slug}`} data-testid="location-jobs">

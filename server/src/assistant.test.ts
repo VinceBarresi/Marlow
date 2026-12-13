@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lookupOrder, lookupProduct, readMessages, runAssistant, type Sql } from "./assistant.js";
+import {
+  lookupOrder,
+  lookupProduct,
+  readMessages,
+  runAssistant,
+  searchShop,
+  type Sql,
+} from "./assistant.js";
 
 const userId = "11111111-1111-1111-1111-111111111111";
 
@@ -45,6 +52,31 @@ test("lookupOrder stays on the signed-in customer", async () => {
   const result = await lookupOrder(store, userId, "MRW-9");
   assert.deepEqual(result, { found: false });
   assert.deepEqual(store.calls[0], [userId, "MRW-9"]);
+});
+
+test("searchShop returns the matching passage", async () => {
+  const store = db((sql) =>
+    sql.includes("shop_guides")
+      ? [
+          {
+            source: "Marlow Bishop Arts",
+            body: "The parking lot is behind the store on Madison.",
+          },
+        ]
+      : [],
+  );
+  const result = await searchShop(store, "Where is the parking lot for Marlow Bishop Arts?");
+  assert.deepEqual(result, {
+    passages: [
+      {
+        source: "Marlow Bishop Arts",
+        text: "The parking lot is behind the store on Madison.",
+      },
+    ],
+  });
+  assert.deepEqual(store.calls[0], ["Where is the parking lot for Marlow Bishop Arts?"]);
+  await searchShop(store, "gift-message limit");
+  assert.deepEqual(store.calls[1], ["gift message limit"]);
 });
 
 test("readMessages keeps the latest user question", () => {
@@ -92,4 +124,38 @@ test("runAssistant answers from the tool result", async () => {
   );
   assert.equal(content, "Order MRW-9 has shipped.");
   assert.deepEqual(store.calls[0], [userId, "MRW-9"]);
+});
+
+test("runAssistant answers from a shop passage", async () => {
+  const store = db((sql) =>
+    sql.includes("shop_guides")
+      ? [
+          {
+            source: "Gift message",
+            body: "The gift message limit is 200 characters. Checkout refuses a longer note.",
+          },
+        ]
+      : [],
+  );
+  let step = 0;
+  const content = await runAssistant(
+    store,
+    userId,
+    [{ role: "user", content: "What is the gift-message limit?" }],
+    async () => {
+      step += 1;
+      if (step === 1) {
+        return {
+          role: "assistant",
+          content: "",
+          tool_calls: [
+            { function: { name: "search_shop", arguments: { query: "gift message limit" } } },
+          ],
+        };
+      }
+      return { role: "assistant", content: "The gift message limit is 200 characters." };
+    },
+  );
+  assert.equal(content, "The gift message limit is 200 characters.");
+  assert.deepEqual(store.calls[0], ["gift message limit"]);
 });

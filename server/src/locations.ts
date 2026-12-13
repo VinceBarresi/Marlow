@@ -26,6 +26,7 @@ type LocationRow = {
   postal_code: string;
   phone: string;
   hours: string;
+  note: string;
   latitude: number;
   longitude: number;
   products_in_stock: number;
@@ -60,6 +61,7 @@ function locationJson(row: LocationRow) {
     postalCode: row.postal_code,
     phone: row.phone,
     hours: row.hours,
+    note: row.note,
     latitude: row.latitude,
     longitude: row.longitude,
     productsInStock: row.products_in_stock,
@@ -71,7 +73,7 @@ export async function registerLocations(app: FastifyInstance, { pool, requireUse
     const user = await requireUser(request, reply);
     if (!user) return;
     const result = await pool.query<LocationRow>(
-      `select l.id, l.slug, l.name, l.city, l.line1, l.region, l.postal_code, l.phone, l.hours,
+      `select l.id, l.slug, l.name, l.city, l.line1, l.region, l.postal_code, l.phone, l.hours, l.note,
               l.latitude, l.longitude,
               count(li.sku) filter (where li.on_hand > 0)::int as products_in_stock
        from locations l
@@ -90,7 +92,7 @@ export async function registerLocations(app: FastifyInstance, { pool, requireUse
     if (!user) return;
 
     const found = await pool.query<LocationRow>(
-      `select l.id, l.slug, l.name, l.city, l.line1, l.region, l.postal_code, l.phone, l.hours,
+      `select l.id, l.slug, l.name, l.city, l.line1, l.region, l.postal_code, l.phone, l.hours, l.note,
               l.latitude, l.longitude,
               count(li.sku) filter (where li.on_hand > 0)::int as products_in_stock
        from locations l
@@ -194,7 +196,7 @@ export async function registerLocations(app: FastifyInstance, { pool, requireUse
       [id, slug, name, city, line1, region, postalCode, phone, hours, latitude, longitude],
     );
     const created = await pool.query<LocationRow>(
-      `select l.id, l.slug, l.name, l.city, l.line1, l.region, l.postal_code, l.phone, l.hours,
+      `select l.id, l.slug, l.name, l.city, l.line1, l.region, l.postal_code, l.phone, l.hours, l.note,
               l.latitude, l.longitude, 0::int as products_in_stock
        from locations l
        where l.id = $1`,

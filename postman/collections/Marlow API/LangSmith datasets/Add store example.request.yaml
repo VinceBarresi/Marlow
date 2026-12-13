@@ -1,0 +1,37 @@
+$kind: http-request
+method: POST
+url: '{{langsmithUrl}}/examples'
+order: 7000
+headers:
+  Content-Type: application/json
+  x-api-key: '{{langsmithApiKey}}'
+body:
+  type: json
+  content: |-
+    {
+      "dataset_id": "{{datasetId}}",
+      "inputs": {
+        "messages": [{ "role": "user", "content": "Where is the parking lot for Marlow Bishop Arts?" }]
+      },
+      "outputs": {
+        "check": "store",
+        "message": {
+          "role": "assistant",
+          "content": "The parking lot is behind the store on Madison."
+        }
+      }
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const seen = JSON.parse(pm.collectionVariables.get("datasetQuestions") || "[]");
+      if (!pm.variables.get("langsmithApiKey") || !pm.collectionVariables.get("datasetId") || seen.includes("Where is the parking lot for Marlow Bishop Arts?")) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("store example saved", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);
+      });

@@ -1,6 +1,6 @@
 # Shop shell
 
-The Marlow shop at [http://localhost:5173](http://localhost:5173). Sign-in, locations, careers, account, and the staff and admin screens live here. Product and order screens are loaded from the other frontends.
+The Marlow shop at [http://localhost:5173](http://localhost:5173). Sign-in, locations, help, the assistant, careers, account, and the staff and admin screens live here. Product and order screens are loaded from the other frontends. Help (`/help`) lists the shop policies. Each store page shows that store's note. The assistant (`/assistant`) searches those notes and policies. See [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 Start Postgres, Redis, and the other apps as described in the root README. Then, from this directory:
 
