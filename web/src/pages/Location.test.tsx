@@ -17,6 +17,7 @@ test("shows the store and a product on its shelf", async () => {
         postalCode: "78758",
         phone: "512-555-0108",
         hours: "10–7",
+        note: "The Domain garage under the store is the place to park.",
         latitude: 30.4015,
         longitude: -97.7254,
         productsInStock: 1,
@@ -37,6 +38,7 @@ test("shows the store and a product on its shelf", async () => {
   await renderPage(<Location />, "/locations/austin-domain", "/locations/:slug");
 
   expect(screen.getByTestId("location-name")).toHaveTextContent("Marlow Domain");
+  expect(screen.getByTestId("location-note")).toHaveTextContent("Domain garage");
   expect(screen.getByTestId("location-row-LAMP-1")).toHaveTextContent("Linen shade");
   expect(screen.getByTestId("location-on-hand-LAMP-1")).toHaveTextContent("3");
 });

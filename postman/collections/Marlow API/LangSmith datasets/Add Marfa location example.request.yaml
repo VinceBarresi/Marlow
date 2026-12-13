@@ -1,0 +1,38 @@
+$kind: http-request
+method: POST
+url: '{{langsmithUrl}}/examples'
+order: 8000
+headers:
+  Content-Type: application/json
+  x-api-key: '{{langsmithApiKey}}'
+body:
+  type: json
+  content: |-
+    {
+      "dataset_id": "{{datasetId}}",
+      "inputs": {
+        "messages": [{ "role": "user", "content": "Where do I park at Marlow Highland in Marfa, when is the shop closed, and where is pickup?" }]
+      },
+      "outputs": {
+        "check": "location",
+        "slug": "marfa-highland",
+        "message": {
+          "role": "assistant",
+          "content": "Park on Highland Avenue. The shop is closed Tuesday and Wednesday. Pickup is at the desk by the door."
+        }
+      }
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const seen = JSON.parse(pm.collectionVariables.get("datasetQuestions") || "[]");
+      if (!pm.variables.get("langsmithApiKey") || !pm.collectionVariables.get("datasetId") || seen.includes("Where do I park at Marlow Highland in Marfa, when is the shop closed, and where is pickup?")) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Marfa location example saved", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);
+      });

@@ -71,6 +71,7 @@
           "postalCode",
           "phone",
           "hours",
+          "note",
           "latitude",
           "longitude",
           "productsInStock"
@@ -85,6 +86,7 @@
           "postalCode": { "type": "string" },
           "phone": { "type": "string" },
           "hours": { "type": "string" },
+          "note": { "type": "string", "description": "Parking, pickup, and other store prose." },
           "latitude": { "type": "number" },
           "longitude": { "type": "number" },
           "productsInStock": { "type": "integer" }
@@ -132,6 +134,22 @@
           "page": { "type": "integer" },
           "pageSize": { "type": "integer" },
           "total": { "type": "integer" }
+        }
+      },
+      "Guide": {
+        "type": "object",
+        "required": ["slug", "title", "body"],
+        "properties": {
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "body": { "type": "string" }
+        }
+      },
+      "GuideList": {
+        "type": "object",
+        "required": ["guides"],
+        "properties": {
+          "guides": { "type": "array", "items": { "$ref": "#/components/schemas/Guide" } }
         }
       },
       "JobLocation": {
@@ -677,7 +695,7 @@
     "/api/assistant": {
       "post": {
         "tags": ["Session"],
-        "summary": "Ask the shop assistant about a product or your order",
+        "summary": "Ask the shop assistant about a product, a store, or your order",
         "security": [{ "session": [] }],
         "requestBody": {
           "required": true,
@@ -1012,6 +1030,22 @@
             "description": "Store has orders",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/guides": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Shop policies",
+        "description": "Gift message, returns, shipping, and pickup. The assistant searches these articles and the store notes.",
+        "security": [{ "session": [] }],
+        "responses": {
+          "200": {
+            "description": "Help articles",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/GuideList" } }
             }
           }
         }

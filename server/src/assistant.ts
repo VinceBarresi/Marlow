@@ -33,11 +33,12 @@ type ModelMessage = {
 
 const system = [
   "You are the Marlow shop assistant.",
-  "Use lookup_product for catalog and stock questions.",
+  "Use lookup_product for catalog price and stock.",
   "Use order_status for the signed-in customer's orders.",
-  "The gift message limit is 200 characters.",
+  "Use search_shop for store notes and shop policies, including parking, gift messages, returns, shipping, and pickup.",
   "If a tool says an order was not found, say you cannot see that order.",
-  "Do not invent stock counts, shipping status, or tracking numbers.",
+  "Do not invent stock counts, shipping status, tracking numbers, or policy limits.",
+  "Answer from the tool results.",
 ].join(" ");
 
 const tools = [
@@ -62,6 +63,19 @@ const tools = [
         type: "object",
         properties: { number: { type: "string" } },
         required: ["number"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "search_shop",
+      description:
+        "Search store notes and shop policies. Use this for parking, pickup counters, gift messages, returns, shipping, and store hours written in a note.",
+      parameters: {
+        type: "object",
+        properties: { query: { type: "string" } },
+        required: ["query"],
       },
     },
   },
@@ -105,6 +119,38 @@ export async function lookupProduct(db: Sql, query: string) {
       };
     }),
   };
+}
+
+export async function searchShop(db: Sql, query: string) {
+  const text = query.trim().replace(/-/g, " ").slice(0, 200);
+  if (!text) return { passages: [] };
+  try {
+    const result = await db.query(
+      `select docs.source, docs.body
+       from (
+         select l.name as source,
+                l.note as body,
+                to_tsvector('english', l.name || ' ' || l.city || ' ' || l.note) as document
+         from locations l
+         where l.note <> ''
+         union all
+         select g.title, g.body, to_tsvector('english', g.title || ' ' || g.body)
+         from shop_guides g
+       ) docs
+       where docs.document @@ plainto_tsquery('english', $1)
+       order by ts_rank(docs.document, plainto_tsquery('english', $1)) desc
+       limit 4`,
+      [text],
+    );
+    return {
+      passages: result.rows.map((row) => ({
+        source: String(row.source),
+        text: String(row.body),
+      })),
+    };
+  } catch {
+    return { passages: [], error: "Search is unavailable." };
+  }
 }
 
 export async function lookupOrder(db: Sql, userId: string, number: string) {
@@ -171,6 +217,7 @@ async function runTool(db: Sql, userId: string, call: ToolCall) {
   const args = argsOf(call);
   if (name === "lookup_product") return lookupProduct(db, String(args.query ?? ""));
   if (name === "order_status") return lookupOrder(db, userId, String(args.number ?? ""));
+  if (name === "search_shop") return searchShop(db, String(args.query ?? ""));
   return { error: "Unknown tool." };
 }
 
