@@ -27,7 +27,7 @@ Ollama may call five read-only tools:
 
 `GET /api/guides` is the Help page. The articles are the gift message (200 characters), returns, shipping, and pickup. `search_shop` returns up to four of those passages, or store notes, and Ollama answers from that text. The gift-message limit is not in the system prompt.
 
-Live replies on `/api/assistant` and `/api/admin/assistant` are traced in LangSmith when `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` are set. `npm run dev` in this directory loads both from the repo `.env`. Each reply is a chain span, and each tool call is a child span tagged with the signed-in user.
+Live replies on `/api/assistant` and `/api/admin/assistant` are traced in LangSmith when `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` are set. `npm run dev` loads the repo `.env` when that file is present. Each reply is a chain span, and each tool call is a child span tagged with the signed-in user.
 
 `npm run assistant:eval` from the repo root writes any missing examples into the LangSmith dataset `marlow assistant`, then scores the replies. After the run it prints a drop when `gift_limit`, `delivered_orders`, or `nearest_store` falls below the previous experiment. That set includes delivered orders and the closest store to 603 W 8th St, Austin. `npm run admin-assistant:eval` does the same for `marlow admin assistant`: adding a product with no details, a bath mat at $60, and a bare mat. Postgres and Ollama must be running. Apply `server/sql/011_shop_copy.sql` first so the notes and articles exist. The admin eval refuses product inserts. How the shop eval sits next to the LangGraph concierge: [services/agent/README.md](../services/agent/README.md).
 

@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "LANGSMITH_TRACING=true node --env-file=../.env --import tsx --watch src/index.ts",
-    "start": "LANGSMITH_TRACING=true node --env-file=../.env --import tsx src/index.ts",
+    "dev": "bash scripts/run.sh --import tsx --watch src/index.ts",
+    "start": "bash scripts/run.sh --import tsx src/index.ts",
     "test": "node --import tsx --test src/*.test.ts",
-    "eval": "LANGSMITH_TRACING=true node --env-file=../.env --import tsx src/assistant-eval.ts",
-    "eval:admin": "LANGSMITH_TRACING=true node --env-file=../.env --import tsx src/admin-assistant-eval.ts"
+    "eval": "bash scripts/run.sh --import tsx src/assistant-eval.ts",
+    "eval:admin": "bash scripts/run.sh --import tsx src/admin-assistant-eval.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
