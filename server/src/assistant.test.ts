@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  listOrders,
   lookupOrder,
   lookupProduct,
+  nearestStore,
   readMessages,
   runAssistant,
   searchShop,
@@ -52,6 +54,61 @@ test("lookupOrder stays on the signed-in customer", async () => {
   const result = await lookupOrder(store, userId, "MRW-9");
   assert.deepEqual(result, { found: false });
   assert.deepEqual(store.calls[0], [userId, "MRW-9"]);
+});
+
+test("listOrders stays on the signed-in customer and the status", async () => {
+  const store = db(() => [
+    {
+      number: "MRW-1",
+      status: "delivered",
+      total_cents: 1800,
+      placed_at: "2026-01-02T00:00:00.000Z",
+      total: 1,
+    },
+  ]);
+  const result = await listOrders(store, userId, "Delivered");
+  assert.equal(result.orders[0]?.number, "MRW-1");
+  assert.equal(result.orders[0]?.total, "$18.00");
+  assert.deepEqual(store.calls[0], [userId, "delivered"]);
+  await listOrders(store, userId, "nope");
+  assert.deepEqual(store.calls[1], [userId, null]);
+});
+
+test("nearestStore ranks the closest store", async () => {
+  const store = db((sql) =>
+    sql.includes("from locations")
+      ? [
+          {
+            name: "Marlow Mesa",
+            city: "El Paso",
+            line1: "2812 North Mesa Street",
+            region: "TX",
+            postal_code: "79902",
+            hours: "Daily 10am–6pm",
+            latitude: 31.7778,
+            longitude: -106.4955,
+          },
+          {
+            name: "Marlow Domain",
+            city: "Austin",
+            line1: "11600 Domain Drive",
+            region: "TX",
+            postal_code: "78758",
+            hours: "Daily 10am–7pm",
+            latitude: 30.4015,
+            longitude: -97.7254,
+          },
+        ]
+      : [],
+  );
+  const result = await nearestStore(store, "100 Congress Ave, Austin, TX", async () => ({
+    latitude: 30.264,
+    longitude: -97.747,
+  }));
+  assert.equal(result.stores[0]?.name, "Marlow Domain");
+  assert.equal(result.stores[1]?.name, "Marlow Mesa");
+  const missing = await nearestStore(store, "   ", async () => null);
+  assert.deepEqual(missing, { stores: [], error: "An address is required." });
 });
 
 test("searchShop returns the matching passage", async () => {

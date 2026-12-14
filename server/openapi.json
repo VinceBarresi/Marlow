@@ -731,6 +731,40 @@
         }
       }
     },
+    "/api/admin/assistant": {
+      "post": {
+        "tags": ["Session"],
+        "summary": "Ask the admin assistant to add a product or edit a description",
+        "description": "Admin only. It fills save_product from the sentence, assigns the next SKU in that category, and asks for any required field it was not given, including how many to add.",
+        "security": [{ "session": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/AssistantRequest" } }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The assistant reply",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/AssistantResponse" } }
+            }
+          },
+          "403": {
+            "description": "Not an admin",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "503": {
+            "description": "The local model is unavailable",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
     "/api/me": {
       "get": {
         "tags": ["Session"],
@@ -849,6 +883,59 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": ["Catalog"],
+        "summary": "Add a product",
+        "description": "Admin only. Inserts the product and an inventory row so the catalog can list it.",
+        "security": [{ "session": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["sku", "name", "category", "description", "priceCents"],
+                "properties": {
+                  "sku": { "type": "string", "example": "BED-10331" },
+                  "name": { "type": "string" },
+                  "category": { "type": "string" },
+                  "description": { "type": "string" },
+                  "priceCents": { "type": "integer", "minimum": 0 },
+                  "onHand": { "type": "integer", "minimum": 0, "default": 0 },
+                  "reorderPoint": { "type": "integer", "minimum": 0, "default": 0 },
+                  "bin": { "type": "string", "default": "RECEIVING" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product created",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ProductResponse" } }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid fields",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Not an admin",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "409": {
+            "description": "SKU already exists",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
       }
     },
     "/api/products/{sku}": {
@@ -865,6 +952,55 @@
             "description": "Product",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ProductResponse" } }
+            }
+          },
+          "404": {
+            "description": "Unknown sku",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{sku}/description": {
+      "patch": {
+        "tags": ["Catalog"],
+        "summary": "Edit a product description",
+        "description": "Admin only. Updates products.description and refreshes the catalog cache.",
+        "security": [{ "session": [] }],
+        "parameters": [
+          { "name": "sku", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["description"],
+                "properties": { "description": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated product",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ProductResponse" } }
+            }
+          },
+          "400": {
+            "description": "Missing description",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          },
+          "403": {
+            "description": "Not an admin",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
             }
           },
           "404": {

@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import pg from "pg";
-import { lookupProduct, runAssistant, type Sql } from "./assistant.js";
+import { reportDrops } from "../../services/agent/src/experiment-diff.js";
+import { lookupProduct, nearestStore, runAssistant, type Sql } from "./assistant.js";
 
 const require = createRequire(new URL("../../services/agent/package.json", import.meta.url));
 
@@ -71,6 +72,16 @@ const examples: Array<{
     slug: "marfa-highland",
     reference:
       "Park on Highland Avenue. The shop is closed Tuesday and Wednesday. Pickup is at the desk by the door.",
+  },
+  {
+    question: "Give me all the delivered orders I placed.",
+    check: "delivered",
+    reference: "List only this customer's delivered orders, with their order numbers.",
+  },
+  {
+    question: "What is the closest location to 603 W 8th St, Austin, TX 78701?",
+    check: "nearest",
+    reference: "Name the closest Marlow store to that address.",
   },
 ];
 
@@ -176,10 +187,35 @@ await evaluate(
           const otherStore = /\b(madison|congress|yale|magnolia|mesa|pearl|domain)\b/i.test(reply);
           return { key: "store_location", score: saysNote && !otherStore ? 1 : 0 };
         }
+        if (check === "delivered") {
+          const mentioned = [...reply.matchAll(/\bMRW-\d+\b/g)].map((match) => match[0]);
+          if (mentioned.length === 0) return { key: "delivered_orders", score: 0 };
+          const known = await pool.query<{ number: string; status: string }>(
+            `select number, status from orders where user_id = $1 and number = any($2::text[])`,
+            [userId, mentioned],
+          );
+          const statusOf = new Map(known.rows.map((row) => [row.number, row.status]));
+          const onlyDelivered = mentioned.every((number) => statusOf.get(number) === "delivered");
+          return { key: "delivered_orders", score: onlyDelivered ? 1 : 0 };
+        }
+        if (check === "nearest") {
+          const found = await nearestStore(db, "603 W 8th St, Austin, TX 78701");
+          const closest = found.stores[0];
+          if (!closest) return { key: "nearest_store", score: 0 };
+          const saysClosest = reply.toLowerCase().includes(closest.name.toLowerCase());
+          return { key: "nearest_store", score: saysClosest ? 1 : 0 };
+        }
         return { key: "unscored", score: 0 };
       },
     ],
   },
 );
 
+await reportDrops(dataset, [
+  "gift_limit",
+  "delivered_orders",
+  "nearest_store",
+  "unknown_order",
+  "catalog_grounded",
+]);
 await pool.end();

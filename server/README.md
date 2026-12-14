@@ -15,17 +15,21 @@ npm run dev
 
 `POST /api/assistant` answers a signed-in customer. The web pages are `/assistant` and `/help`. This is the retrieval-augmented generation path. How the processes connect: [ARCHITECTURE.md](../ARCHITECTURE.md).
 
-Ollama may call three read-only tools:
+Ollama may call five read-only tools:
 
 | Tool             | Reads                                                                                          |
 | ---------------- | ---------------------------------------------------------------------------------------------- |
 | `lookup_product` | Price and available count (`on_hand - reserved`) for a name or SKU                             |
-| `order_status`   | One order that belongs to the signed-in customer                                               |
+| `order_status`   | One order, by number, that belongs to the signed-in customer                                   |
+| `list_orders`    | Up to 20 of that customer's orders, optionally one status such as `delivered`                  |
+| `nearest_store`  | The three stores closest to an address, after the address is located                           |
 | `search_shop`    | Store notes (`locations.note`) and help articles (`shop_guides`), ranked by Postgres full-text |
 
 `GET /api/guides` is the Help page. The articles are the gift message (200 characters), returns, shipping, and pickup. `search_shop` returns up to four of those passages, or store notes, and Ollama answers from that text. The gift-message limit is not in the system prompt.
 
-`npm run assistant:eval` from the repo root sends those replies to LangSmith. Postgres and Ollama must be running. Apply `server/sql/011_shop_copy.sql` first so the notes and articles exist. The dataset is `marlow assistant`. The Marfa example expects the Highland store note. How that eval sits next to the LangGraph concierge: [services/agent/README.md](../services/agent/README.md).
+Live replies on `/api/assistant` and `/api/admin/assistant` are traced in LangSmith when `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` are set. `npm run dev` loads the repo `.env` when that file is present. Each reply is a chain span, and each tool call is a child span tagged with the signed-in user.
+
+`npm run assistant:eval` from the repo root writes any missing examples into the LangSmith dataset `marlow assistant`, then scores the replies. After the run it prints a drop when `gift_limit`, `delivered_orders`, or `nearest_store` falls below the previous experiment. That set includes delivered orders and the closest store to 603 W 8th St, Austin. `npm run admin-assistant:eval` does the same for `marlow admin assistant`: adding a product with no details, a bath mat at $60, and a bare mat. Postgres and Ollama must be running. Apply `server/sql/011_shop_copy.sql` first so the notes and articles exist. The admin eval refuses product inserts. How the shop eval sits next to the LangGraph concierge: [services/agent/README.md](../services/agent/README.md).
 
 ## Tools
 
