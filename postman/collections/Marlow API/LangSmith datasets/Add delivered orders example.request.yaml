@@ -1,0 +1,38 @@
+$kind: http-request
+method: POST
+url: '{{langsmithUrl}}/examples'
+order: 9000
+headers:
+  Content-Type: application/json
+  x-api-key: '{{langsmithApiKey}}'
+body:
+  type: json
+  content: |-
+    {
+      "dataset_id": "{{datasetId}}",
+      "inputs": {
+        "messages": [{ "role": "user", "content": "Give me all the delivered orders I placed." }]
+      },
+      "outputs": {
+        "check": "delivered",
+        "message": {
+          "role": "assistant",
+          "content": "List only this customer's delivered orders, with their order numbers."
+        }
+      }
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const seen = JSON.parse(pm.collectionVariables.get("datasetQuestions") || "[]");
+      const question = "Give me all the delivered orders I placed.";
+      if (!pm.variables.get("langsmithApiKey") || !pm.collectionVariables.get("datasetId") || seen.includes(question)) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("delivered orders example saved", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);
+      });

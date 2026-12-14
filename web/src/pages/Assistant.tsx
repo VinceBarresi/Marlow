@@ -35,8 +35,8 @@ export function Assistant() {
     <section className="assistant" data-testid="assistant-page">
       <h1 data-testid="assistant-title">Assistant</h1>
       <p className="lede" data-testid="assistant-lede">
-        An agent for the shop. It looks up products, your orders, store notes, and shop policies,
-        then answers from what it finds.
+        An agent for the shop. It looks up products, your orders, the nearest store, store notes,
+        and shop policies, then answers from what it finds.
       </p>
       <div className="assistant-log" data-testid="assistant-log">
         {turns.map((turn, index) => (

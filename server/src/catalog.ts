@@ -153,4 +153,125 @@ export async function registerCatalog(app: FastifyInstance, { pool, redis, requi
       }
     },
   );
+
+  app.post<{ Body: Record<string, unknown> }>("/api/products", async (request, reply) => {
+    const user = await requireUser(request, reply);
+    if (!user) return;
+    if (user.role !== "admin") return reply.code(403).send({ error: "Admin only." });
+
+    const sku = text(request.body?.sku);
+    const name = text(request.body?.name);
+    const category = text(request.body?.category);
+    const description = text(request.body?.description);
+    const priceCents = whole(request.body?.priceCents);
+    const onHand = request.body?.onHand === undefined ? 0 : whole(request.body.onHand);
+    const reorderPoint =
+      request.body?.reorderPoint === undefined ? 0 : whole(request.body.reorderPoint);
+    const bin = request.body?.bin === undefined ? "RECEIVING" : text(request.body.bin);
+    if (!skuOk(sku) || !name || !category || !description) {
+      return reply.code(400).send({ error: "SKU, name, category, and description are required." });
+    }
+    if (priceCents === null || onHand === null || reorderPoint === null || !bin) {
+      return reply.code(400).send({ error: "Price and stock counts must be zero or more." });
+    }
+
+    const client = await pool.connect();
+    try {
+      await client.query("begin");
+      const existing = await client.query(`select 1 from products where sku = $1`, [sku]);
+      if (existing.rows[0]) {
+        await client.query("rollback");
+        return reply.code(409).send({ error: "A product with that SKU already exists." });
+      }
+      await client.query(
+        `insert into products (sku, name, category, description, price_cents)
+         values ($1, $2, $3, $4, $5)`,
+        [sku, name, category, description, priceCents],
+      );
+      await client.query(
+        `insert into inventory (sku, on_hand, reserved, reorder_point, bin)
+         values ($1, $2, 0, $3, $4)`,
+        [sku, onHand, reorderPoint, bin],
+      );
+      await client.query("commit");
+      await redis.incr("cache:version");
+      return reply.code(201).send({
+        product: {
+          sku,
+          name,
+          category,
+          description,
+          priceCents,
+          onHand,
+          reserved: 0,
+          available: onHand,
+        },
+      });
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally {
+      client.release();
+    }
+  });
+
+  app.patch<{ Params: { sku: string }; Body: { description?: unknown } }>(
+    "/api/products/:sku/description",
+    async (request, reply) => {
+      const user = await requireUser(request, reply);
+      if (!user) return;
+      if (user.role !== "admin") return reply.code(403).send({ error: "Admin only." });
+
+      const description = text(request.body?.description);
+      if (!description) return reply.code(400).send({ error: "A description is required." });
+
+      const updated = await pool.query<{
+        sku: string;
+        name: string;
+        category: string;
+        description: string;
+        price_cents: number;
+        on_hand: number | null;
+        reserved: number | null;
+        available: number | null;
+      }>(
+        `update products p
+         set description = $2
+         from inventory i
+         where p.sku = $1 and i.sku = p.sku
+         returning p.sku, p.name, p.category, p.description, p.price_cents,
+                   i.on_hand, i.reserved, i.on_hand - i.reserved as available`,
+        [request.params.sku, description],
+      );
+      const row = updated.rows[0];
+      if (!row) return reply.code(404).send({ error: "Product not found." });
+      await redis.incr("cache:version");
+      return {
+        product: {
+          sku: row.sku,
+          name: row.name,
+          category: row.category,
+          description: row.description,
+          priceCents: row.price_cents,
+          onHand: row.on_hand ?? 0,
+          reserved: row.reserved ?? 0,
+          available: row.available ?? 0,
+        },
+      };
+    },
+  );
+}
+
+function text(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function skuOk(sku: string) {
+  return sku.length > 0 && sku.length <= 40 && /^[A-Za-z0-9-]+$/.test(sku);
+}
+
+function whole(value: unknown) {
+  const number = typeof value === "number" ? value : Number(value);
+  if (!Number.isInteger(number) || number < 0) return null;
+  return number;
 }

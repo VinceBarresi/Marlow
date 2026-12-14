@@ -1206,13 +1206,18 @@
     },
     {
       "name": "LangSmith datasets",
-      "description": "Creates the LangSmith dataset marlow assistant and its five examples. Set langsmithApiKey. Requests skip when that key is empty.",
+      "description": "Creates the LangSmith dataset marlow assistant and its examples, including delivered orders and the closest Austin store. Set langsmithApiKey. Requests skip when that key is empty.",
       "item": [
         {
           "name": "Find dataset",
           "request": {
             "method": "GET",
-            "header": [{ "key": "x-api-key", "value": "{{langsmithApiKey}}" }],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
             "url": "{{langsmithUrl}}/datasets?name={{datasetName}}&limit=1"
           },
           "event": [
@@ -1248,8 +1253,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
             ],
             "url": "{{langsmithUrl}}/datasets",
             "body": {
@@ -1290,7 +1301,12 @@
           "name": "List examples",
           "request": {
             "method": "GET",
-            "header": [{ "key": "x-api-key", "value": "{{langsmithApiKey}}" }],
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
             "url": "{{langsmithUrl}}/examples?dataset={{datasetId}}"
           },
           "event": [
@@ -1327,8 +1343,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
             ],
             "url": "{{langsmithUrl}}/examples",
             "body": {
@@ -1367,8 +1389,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
             ],
             "url": "{{langsmithUrl}}/examples",
             "body": {
@@ -1408,8 +1436,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
             ],
             "url": "{{langsmithUrl}}/examples",
             "body": {
@@ -1448,8 +1482,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
             ],
             "url": "{{langsmithUrl}}/examples",
             "body": {
@@ -1488,8 +1528,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "x-api-key", "value": "{{langsmithApiKey}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
             ],
             "url": "{{langsmithUrl}}/examples",
             "body": {
@@ -1516,6 +1562,336 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Marfa location example saved\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add delivered orders example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
+            "url": "{{langsmithUrl}}/examples",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{datasetId}}\",\n  \"inputs\": {\n    \"messages\": [\n      {\n        \"role\": \"user\",\n        \"content\": \"Give me all the delivered orders I placed.\"\n      }\n    ]\n  },\n  \"outputs\": {\n    \"check\": \"delivered\",\n    \"message\": {\n      \"role\": \"assistant\",\n      \"content\": \"List only this customer's delivered orders, with their order numbers.\"\n    }\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seen = JSON.parse(pm.collectionVariables.get(\"datasetQuestions\") || \"[]\");",
+                  "const question = \"Give me all the delivered orders I placed.\";",
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"datasetId\") || seen.includes(question)) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"delivered orders example saved\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add nearest store example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
+            "url": "{{langsmithUrl}}/examples",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{datasetId}}\",\n  \"inputs\": {\n    \"messages\": [\n      {\n        \"role\": \"user\",\n        \"content\": \"What is the closest location to 603 W 8th St, Austin, TX 78701?\"\n      }\n    ]\n  },\n  \"outputs\": {\n    \"check\": \"nearest\",\n    \"message\": {\n      \"role\": \"assistant\",\n      \"content\": \"Name the closest Marlow store to that address.\"\n    }\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seen = JSON.parse(pm.collectionVariables.get(\"datasetQuestions\") || \"[]\");",
+                  "const question = \"What is the closest location to 603 W 8th St, Austin, TX 78701?\";",
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"datasetId\") || seen.includes(question)) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"nearest store example saved\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LangSmith admin dataset",
+      "description": "Creates the LangSmith dataset marlow admin assistant. Run after the shop dataset folder. Requests skip when langsmithApiKey is empty.",
+      "item": [
+        {
+          "name": "Find admin dataset",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
+            "url": "{{langsmithUrl}}/datasets?name=marlow%20admin%20assistant&limit=1"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"langsmithApiKey\")) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"admin dataset lookup\", function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "const row = Array.isArray(body) ? body[0] : body;",
+                  "if (row && row.id) pm.collectionVariables.set(\"adminDatasetId\", row.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create admin dataset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
+            "url": "{{langsmithUrl}}/datasets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"marlow admin assistant\",\n  \"description\": \"Admin assistant replies for creating a product and editing a description.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"langsmithApiKey\") || pm.collectionVariables.get(\"adminDatasetId\")) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"admin dataset created or already present\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.id) pm.collectionVariables.set(\"adminDatasetId\", body.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add new product example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
+            "url": "{{langsmithUrl}}/examples",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{adminDatasetId}}\",\n  \"inputs\": {\n    \"messages\": [\n      {\n        \"role\": \"user\",\n        \"content\": \"I'd like to add a new product\"\n      }\n    ]\n  },\n  \"outputs\": {\n    \"check\": \"fields\",\n    \"message\": {\n      \"role\": \"assistant\",\n      \"content\": \"Ask for the product name, category, description, price, and how many we are adding.\"\n    }\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seen = JSON.parse(pm.collectionVariables.get(\"adminDatasetQuestions\") || \"[]\");",
+                  "const question = \"I'd like to add a new product\";",
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"adminDatasetId\") || seen.includes(question)) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"new product example saved\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add quantity follow-up example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
+            "url": "{{langsmithUrl}}/examples",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{adminDatasetId}}\",\n  \"inputs\": {\n    \"messages\": [\n      {\n        \"role\": \"user\",\n        \"content\": \"I need a new Bath mat, stone, absorbant thats 60$.\"\n      },\n      {\n        \"role\": \"assistant\",\n        \"content\": \"How many are we adding? What description should it have?\"\n      },\n      {\n        \"role\": \"user\",\n        \"content\": \"Add 12. Description: Absorbent stone bath mat.\"\n      }\n    ]\n  },\n  \"outputs\": {\n    \"check\": \"quantity\",\n    \"message\": {\n      \"role\": \"assistant\",\n      \"content\": \"Confirm the Bath SKU, $60, and 12 on hand.\"\n    }\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seen = JSON.parse(pm.collectionVariables.get(\"adminDatasetQuestions\") || \"[]\");",
+                  "const question = \"I need a new Bath mat, stone, absorbant thats 60$.\\nHow many are we adding? What description should it have?\\nAdd 12. Description: Absorbent stone bath mat.\";",
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"adminDatasetId\") || seen.includes(question)) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"quantity example saved\", function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add description edit example",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{langsmithApiKey}}"
+              }
+            ],
+            "url": "{{langsmithUrl}}/examples",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataset_id\": \"{{adminDatasetId}}\",\n  \"inputs\": {\n    \"messages\": [\n      {\n        \"role\": \"user\",\n        \"content\": \"Change the description of BTH-10145 to Packed stone bath mat.\"\n      }\n    ]\n  },\n  \"outputs\": {\n    \"check\": \"description\",\n    \"message\": {\n      \"role\": \"assistant\",\n      \"content\": \"Confirm the new description for BTH-10145.\"\n    }\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seen = JSON.parse(pm.collectionVariables.get(\"adminDatasetQuestions\") || \"[]\");",
+                  "const question = \"Change the description of BTH-10145 to Packed stone bath mat.\";",
+                  "if (!pm.variables.get(\"langsmithApiKey\") || !pm.collectionVariables.get(\"adminDatasetId\") || seen.includes(question)) {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"description example saved\", function () {",
                   "  pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);",
                   "});"
                 ]

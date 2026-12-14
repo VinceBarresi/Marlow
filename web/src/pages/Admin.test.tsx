@@ -22,4 +22,5 @@ test("links to the database console and the store and role editors", async () =>
   expect(screen.getByTestId("admin-console")).toHaveAttribute("href", "http://127.0.0.1:4003");
   expect(screen.getByTestId("admin-locations")).toHaveAttribute("href", "/locations");
   expect(screen.getByTestId("admin-jobs")).toHaveAttribute("href", "/careers");
+  expect(screen.getByTestId("admin-assistant-input")).toBeInTheDocument();
 });
