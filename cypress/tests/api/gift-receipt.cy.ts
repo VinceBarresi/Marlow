@@ -1,3 +1,4 @@
+import { sampleGiftMessage } from "../../../fixtures/giftMessage";
 import { loginAsCustomer } from "../../support/login";
 
 const expYear = new Date().getFullYear() + 2;
@@ -18,7 +19,7 @@ describe("gift message + receipt API", () => {
         shipCity: "Austin",
         shipRegion: "TX",
         shipPostalCode: "78701",
-        giftMessage: "Happy birthday",
+        giftMessage: sampleGiftMessage,
         card: { number: "4242424242424242", expMonth: 12, expYear, cvc: "123" },
         saveCard: false,
       }).then((checkout) => {
@@ -26,12 +27,12 @@ describe("gift message + receipt API", () => {
         const number = checkout.body.order.number as string;
         cy.request("GET", `/api/orders/${number}`).then((detail) => {
           expect(detail.status).to.eq(200);
-          expect(detail.body.order.giftMessage).to.eq("Happy birthday");
+          expect(detail.body.order.giftMessage).to.eq(sampleGiftMessage);
         });
         cy.request("GET", `/api/orders/${number}/receipt`).then((receipt) => {
           expect(receipt.status).to.eq(200);
           expect(receipt.headers["content-disposition"]).to.match(/attachment/);
-          expect(String(receipt.body)).to.match(/Gift message: Happy birthday/);
+          expect(String(receipt.body)).to.include(`Gift message: ${sampleGiftMessage}`);
         });
       });
     });

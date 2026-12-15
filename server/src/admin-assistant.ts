@@ -22,6 +22,11 @@ export type Cache = {
   incr: (key: string) => Promise<number>;
 };
 
+export type Actor = {
+  id: string;
+  role: SessionUser["role"];
+};
+
 type Deps = {
   pool: AdminDb;
   redis: Cache;
@@ -58,7 +63,7 @@ const system = [
   "When the description is missing, ask for one.",
   "When the tool has chosen a SKU, tell the admin that SKU.",
   "Use update_description only for a product that already exists. It needs the SKU and the new description.",
-  "After a tool saves or updates, confirm the SKU, name, price, and quantity from the tool result.",
+  "A complete product or description is not saved until the admin replies yes. Tell them to reply yes. Do not say it was added before the tool returns saved.",
 ].join(" ");
 
 const tools = [
@@ -246,8 +251,58 @@ export function questionFor(missing: string[], product: Record<string, unknown>)
   return `${intro}${sku}${description} ${questions.join(" ")}`.trim();
 }
 
+export function isConfirmation(text: string) {
+  const line = text.trim().replace(/[.!]+$/, "");
+  return /^(yes|yep|yeah|confirm|confirmed|go ahead|do it|create it|add it|save it|looks good|approve|approved)( please)?$/i.test(
+    line,
+  );
+}
+
+export function createProposal(product: {
+  name: string;
+  sku: string;
+  category: string;
+  priceCents: number;
+  onHand: number;
+  description: string;
+}) {
+  return `Create "${product.name}" (${product.sku}) in ${product.category} at ${dollars(product.priceCents)}, ${product.onHand} on hand. Description: ${product.description}. Reply yes to create it.`;
+}
+
+export function parseCreateProposal(content: string) {
+  const mark = ". Reply yes to create it.";
+  if (!content.endsWith(mark)) return null;
+  const match =
+    /^Create "([^"]+)" \(([A-Za-z0-9-]+)\) in ([A-Za-z]+) at \$(\d+(?:\.\d{1,2})?), (\d+) on hand\. Description: ([\s\S]+)$/.exec(
+      content.slice(0, -mark.length),
+    );
+  if (!match || !prefixFor[match[3]]) return null;
+  const onHand = Number(match[5]);
+  if (!Number.isInteger(onHand) || onHand < 0) return null;
+  return {
+    name: match[1],
+    sku: match[2],
+    category: match[3],
+    price: `$${match[4]}`,
+    onHand,
+    description: match[6],
+  };
+}
+
+export function descriptionProposal(sku: string, description: string) {
+  return `Change ${sku} description to "${description}". Reply yes to save it.`;
+}
+
+export function parseDescriptionProposal(content: string) {
+  const match = /^Change ([A-Za-z0-9-]+) description to "([\s\S]*)"\. Reply yes to save it\.$/.exec(
+    content,
+  );
+  if (!match || !skuOk(match[1]) || !match[2]) return null;
+  return { sku: match[1], description: match[2] };
+}
+
 async function assignSku(db: AdminDb, draft: Draft) {
-  if (!draft.category) return;
+  if (!draft.category || draft.sku) return;
   const found = await db.query(`select sku from products where category = $1`, [draft.category]);
   draft.sku = nextSku(
     draft.category,
@@ -255,13 +310,23 @@ async function assignSku(db: AdminDb, draft: Draft) {
   );
 }
 
-export async function saveProduct(db: AdminDb, redis: Cache, args: Record<string, unknown>) {
+export async function saveProduct(
+  db: AdminDb,
+  redis: Cache,
+  args: Record<string, unknown>,
+  actor: Actor,
+  confirm = false,
+) {
+  if (actor.role !== "admin") return { saved: false as const, error: "Admin only." };
   const draft = draftFrom(args);
   await assignSku(db, draft);
   const missing = missingProductFields(draft);
-  if (missing.length > 0) return { saved: false, missing, product: heard(draft) };
+  if (missing.length > 0) return { saved: false as const, missing, product: heard(draft) };
   if (draft.priceCents == null || draft.onHand == null) {
-    return { saved: false, missing, product: heard(draft) };
+    return { saved: false as const, missing, product: heard(draft) };
+  }
+  if (!confirm) {
+    return { saved: false as const, needsConfirmation: true, product: heard(draft) };
   }
 
   const client = await db.connect();
@@ -309,13 +374,30 @@ export async function saveProduct(db: AdminDb, redis: Cache, args: Record<string
   }
 }
 
-export async function updateDescription(db: AdminDb, redis: Cache, args: Record<string, unknown>) {
+export async function updateDescription(
+  db: AdminDb,
+  redis: Cache,
+  args: Record<string, unknown>,
+  actor: Actor,
+  confirm = false,
+) {
+  if (actor.role !== "admin") return { updated: false as const, error: "Admin only." };
   const sku = text(args.sku);
   const description = text(args.description);
   const missing: string[] = [];
   if (!skuOk(sku)) missing.push("sku");
   if (!description) missing.push("description");
-  if (missing.length > 0) return { updated: false, missing };
+  if (missing.length > 0) return { updated: false as const, missing };
+
+  const existing = await db.query(`select sku from products where sku = $1`, [sku]);
+  if (!existing.rows[0]) return { updated: false as const, error: "Product not found." };
+  if (!confirm) {
+    return {
+      updated: false as const,
+      needsConfirmation: true,
+      product: { sku, description },
+    };
+  }
 
   const updated = await db.query(
     `update products p
@@ -358,6 +440,16 @@ function readMessages(body: unknown) {
   return turns;
 }
 
+function statedQuantity(text: string) {
+  const withoutPrice = text.replace(/\$\s*\d+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?\s*\$/g, " ");
+  const match = /\b(\d+)\b/.exec(withoutPrice);
+  return match ? Number(match[1]) : undefined;
+}
+
+function statedPrice(text: string) {
+  return /\$\s*\d+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?\s*\$/.test(text);
+}
+
 function argsOf(call: ToolCall) {
   const value = call.function?.arguments;
   if (typeof value === "string") {
@@ -371,17 +463,29 @@ function argsOf(call: ToolCall) {
   return {};
 }
 
-async function runTool(db: AdminDb, redis: Cache, call: ToolCall, userText: string) {
+async function runTool(db: AdminDb, redis: Cache, call: ToolCall, userText: string, actor: Actor) {
   const name = call.function?.name;
   const args = argsOf(call);
+  const sku = args.sku;
+  delete args.confirm;
+  delete args.sku;
   if (name === "save_product") {
     const stated = categoryFromWords(userText);
     const next = { ...args };
     if (stated) next.category = stated;
     else delete next.category;
-    return saveProduct(db, redis, next);
+    const quantity = statedQuantity(userText);
+    if (quantity === undefined) delete next.onHand;
+    else next.onHand = quantity;
+    if (!statedPrice(userText)) {
+      delete next.price;
+      delete next.priceCents;
+    }
+    return saveProduct(db, redis, next, actor, false);
   }
-  if (name === "update_description") return updateDescription(db, redis, args);
+  if (name === "update_description") {
+    return updateDescription(db, redis, { ...args, sku }, actor, false);
+  }
   return { error: "Unknown tool." };
 }
 
@@ -393,12 +497,42 @@ function replyFrom(name: string | undefined, result: Record<string, unknown>) {
       return `Added ${product.name} (${product.sku}) in ${product.category} at ${price}, ${product.onHand} on hand. ${product.description}`;
     }
     if (typeof result.error === "string") return result.error;
+    if (result.needsConfirmation === true) {
+      const proposal = product as {
+        name?: unknown;
+        sku?: unknown;
+        category?: unknown;
+        priceCents?: unknown;
+        onHand?: unknown;
+        description?: unknown;
+      };
+      if (
+        typeof proposal.name === "string" &&
+        typeof proposal.sku === "string" &&
+        typeof proposal.category === "string" &&
+        typeof proposal.priceCents === "number" &&
+        typeof proposal.onHand === "number" &&
+        typeof proposal.description === "string"
+      ) {
+        return createProposal({
+          name: proposal.name,
+          sku: proposal.sku,
+          category: proposal.category,
+          priceCents: proposal.priceCents,
+          onHand: proposal.onHand,
+          description: proposal.description,
+        });
+      }
+    }
     if (Array.isArray(result.missing)) return questionFor(result.missing as string[], product);
   }
   if (name === "update_description") {
     const product = (result.product ?? {}) as Record<string, unknown>;
     if (result.updated === true)
       return `Updated the description for ${product.sku}. ${product.description}`;
+    if (result.needsConfirmation === true && typeof product.sku === "string") {
+      return descriptionProposal(product.sku, String(product.description ?? ""));
+    }
     if (typeof result.error === "string") return result.error;
     if (Array.isArray(result.missing)) {
       return questionFor(result.missing as string[], {});
@@ -407,20 +541,40 @@ function replyFrom(name: string | undefined, result: Record<string, unknown>) {
   return null;
 }
 
+async function confirmedWrite(db: AdminDb, redis: Cache, turns: Turn[], actor: Actor) {
+  const last = turns.at(-1);
+  const previous = [...turns].reverse().find((turn) => turn.role === "assistant");
+  if (!last || last.role !== "user" || !previous || !isConfirmation(last.content)) return null;
+  const created = parseCreateProposal(previous.content);
+  if (created) {
+    const result = await saveProduct(db, redis, created, actor, true);
+    return replyFrom("save_product", result);
+  }
+  const edited = parseDescriptionProposal(previous.content);
+  if (edited) {
+    const result = await updateDescription(db, redis, edited, actor, true);
+    return replyFrom("update_description", result);
+  }
+  return null;
+}
+
 export async function runAdminAssistant(
   db: AdminDb,
   redis: Cache,
   turns: Turn[],
+  actor: Actor,
   chat: (messages: ModelMessage[]) => Promise<ModelMessage> = ollamaChat,
-  userId = "admin",
 ) {
-  const metadata = { user_id: userId };
+  if (actor.role !== "admin") return "Admin only.";
+  const metadata = { user_id: actor.id };
   const ask = traced("ollama", "llm", metadata, chat);
   const userText = turns
     .filter((turn) => turn.role === "user")
     .map((turn) => turn.content)
     .join("\n");
   const execute = traced("admin_assistant", "chain", metadata, async () => {
+    const confirmed = await confirmedWrite(db, redis, turns, actor);
+    if (confirmed) return confirmed;
     const messages: ModelMessage[] = [{ role: "system", content: system }, ...turns];
     for (let round = 0; round < 4; round += 1) {
       const message = await ask(messages);
@@ -429,10 +583,16 @@ export async function runAdminAssistant(
         if (wantsNewProduct(userText)) {
           const price = userText.match(/\$\s*(\d+(?:\.\d{1,2})?)|(\d+(?:\.\d{1,2})?)\s*\$/);
           const stated = categoryFromWords(userText);
-          const result = await saveProduct(db, redis, {
-            ...(stated ? { category: stated } : {}),
-            ...(price ? { price: price[1] ?? price[2] } : {}),
-          });
+          const result = await saveProduct(
+            db,
+            redis,
+            {
+              ...(stated ? { category: stated } : {}),
+              ...(price ? { price: price[1] ?? price[2] } : {}),
+            },
+            actor,
+            false,
+          );
           const reply = replyFrom("save_product", result);
           if (reply) return reply;
         }
@@ -441,7 +601,7 @@ export async function runAdminAssistant(
       messages.push(message);
       for (const call of calls) {
         const result = await traced(call.function?.name ?? "admin_tool", "tool", metadata, () =>
-          runTool(db, redis, call, userText),
+          runTool(db, redis, call, userText, actor),
         )();
         const reply = replyFrom(call.function?.name, result);
         if (reply) return reply;
@@ -486,7 +646,7 @@ export async function registerAdminAssistant(
     const turns = readMessages(request.body);
     if (!turns) return reply.code(400).send({ error: "Ask a question." });
     try {
-      const content = await runAdminAssistant(pool, redis, turns, ollamaChat, user.id);
+      const content = await runAdminAssistant(pool, redis, turns, user, ollamaChat);
       return { message: { role: "assistant", content } };
     } catch {
       return reply.code(503).send({

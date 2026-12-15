@@ -66,4 +66,6 @@ npm run admin-assistant:eval
 npm run concierge:eval
 ```
 
+Each command reseeds the local `datalab` database before it scores anything, so a test that changed a price, a stock count, or an order does not change the next run.
+
 `concierge:eval` writes the dataset `marlow concierge` and scores the graph on an unknown order, the alarm-clock price, the gift-message limit, and the closest Austin store. Each eval prints when a watched score drops below the previous experiment. The admin set also includes the follow-up that adds 12 of the bath mat, and a description edit for `BTH-10145`. Those writes are rolled back.

@@ -49,6 +49,15 @@ test("lookupProduct returns the available count", async () => {
   });
 });
 
+test("order lookups refuse a missing signed-in user", async () => {
+  const store = db(() => []);
+  const order = await lookupOrder(store, "", "MRW-9");
+  const orders = await listOrders(store, "", "delivered");
+  assert.equal(order.found, false);
+  assert.equal(orders.orders.length, 0);
+  assert.equal(store.calls.length, 0);
+});
+
 test("lookupOrder stays on the signed-in customer", async () => {
   const store = db(() => []);
   const result = await lookupOrder(store, userId, "MRW-9");
@@ -173,7 +182,14 @@ test("runAssistant answers from the tool result", async () => {
         return {
           role: "assistant",
           content: "",
-          tool_calls: [{ function: { name: "order_status", arguments: { number: "MRW-9" } } }],
+          tool_calls: [
+            {
+              function: {
+                name: "order_status",
+                arguments: { number: "MRW-9", userId: "someone-else" },
+              },
+            },
+          ],
         };
       }
       return { role: "assistant", content: "Order MRW-9 has shipped." };

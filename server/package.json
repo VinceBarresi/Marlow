@@ -6,8 +6,8 @@
     "dev": "bash scripts/run.sh --import tsx --watch src/index.ts",
     "start": "bash scripts/run.sh --import tsx src/index.ts",
     "test": "node --import tsx --test src/*.test.ts",
-    "eval": "bash scripts/run.sh --import tsx src/assistant-eval.ts",
-    "eval:admin": "bash scripts/run.sh --import tsx src/admin-assistant-eval.ts"
+    "eval": "bash ../scripts/reseed.sh && bash scripts/run.sh --import tsx src/assistant-eval.ts",
+    "eval:admin": "bash ../scripts/reseed.sh && bash scripts/run.sh --import tsx src/admin-assistant-eval.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

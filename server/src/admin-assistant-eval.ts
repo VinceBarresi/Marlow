@@ -159,7 +159,10 @@ await ensureDataset();
 
 await evaluate(
   async (inputs) => {
-    const content = await runAdminAssistant(db, redis, inputs.messages);
+    const content = await runAdminAssistant(db, redis, inputs.messages, {
+      id: "eval",
+      role: "admin",
+    });
     return { message: { role: "assistant" as const, content } };
   },
   {

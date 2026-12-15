@@ -25,10 +25,27 @@ const system = new SystemMessage(
 
 const byName = new Map(shopTools.map((item) => [item.name, item]));
 
-async function concierge(state: typeof MessagesAnnotation.State) {
+export async function shopToolResult(name: string, args: unknown) {
+  const found = byName.get(name);
+  if (!found) return JSON.stringify({ error: `Unknown tool ${name}.` });
+  const input = args && typeof args === "object" ? (args as Record<string, unknown>) : {};
   try {
-    const messages = [system, ...state.messages];
-    const produced = [];
+    const invoked = await (found.invoke as (value: Record<string, unknown>) => Promise<unknown>)(
+      input,
+    );
+    if (typeof invoked === "string" && invoked.trim()) return invoked;
+    if (invoked == null) return JSON.stringify({ error: "Empty tool result." });
+    return JSON.stringify(invoked);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "The tool failed.";
+    return JSON.stringify({ error: reason });
+  }
+}
+
+async function concierge(state: typeof MessagesAnnotation.State) {
+  const messages = [system, ...state.messages];
+  const produced = [];
+  try {
     for (let round = 0; round < 4; round += 1) {
       const response = await model.invoke(messages);
       messages.push(response);
@@ -36,32 +53,34 @@ async function concierge(state: typeof MessagesAnnotation.State) {
       const calls = response.tool_calls ?? [];
       if (calls.length === 0) return { messages: produced };
       for (const call of calls) {
-        const found = byName.get(call.name);
-        const invoked = found
-          ? await (found.invoke as (input: Record<string, unknown>) => Promise<unknown>)(call.args)
-          : "Unknown tool.";
-        const content = typeof invoked === "string" ? invoked : JSON.stringify(invoked);
+        const content = await shopToolResult(call.name, call.args);
         const toolMessage = new ToolMessage({
           content,
-          tool_call_id: call.id ?? call.name,
-          name: call.name,
+          tool_call_id: call.id || call.name || "tool",
+          name: call.name || "unknown",
         });
         messages.push(toolMessage);
         produced.push(toolMessage);
       }
     }
-    const stop = new AIMessage("I couldn't finish that lookup.");
-    return { messages: [...produced, stop] };
   } catch (error) {
     const reason = error instanceof Error ? error.message : "the local model did not respond";
+    produced.push(
+      new AIMessage(
+        `The self-hosted model is unavailable (${reason}). Start Ollama and pull ${process.env.OLLAMA_MODEL ?? "llama3.2"}.`,
+      ),
+    );
+  }
+  if (produced.length === 0) {
     return {
-      messages: [
-        new AIMessage(
-          `The self-hosted model is unavailable (${reason}). Start Ollama and pull ${process.env.OLLAMA_MODEL ?? "llama3.2"}.`,
-        ),
-      ],
+      messages: [new AIMessage("I couldn't finish that lookup.")],
     };
   }
+  const last = produced.at(-1);
+  if (last instanceof ToolMessage) {
+    produced.push(new AIMessage("I couldn't finish that lookup."));
+  }
+  return { messages: produced };
 }
 
 export const graph = new StateGraph(MessagesAnnotation)

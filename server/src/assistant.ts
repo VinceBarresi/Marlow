@@ -232,6 +232,7 @@ export async function searchShop(db: Sql, query: string) {
 }
 
 export async function listOrders(db: Sql, userId: string, status: string) {
+  if (!userId) return { status: "any", total: 0, orders: [], error: "Sign in required." };
   const filter = orderStatus(status);
   const result = await db.query(
     `select o.number, o.status, o.total_cents, o.placed_at, count(*) over()::int as total
@@ -289,6 +290,7 @@ export async function nearestStore(
 }
 
 export async function lookupOrder(db: Sql, userId: string, number: string) {
+  if (!userId) return { found: false, error: "Sign in required." };
   const order = orderNumber(number);
   if (!order) return { found: false };
   const result = await db.query(
@@ -353,6 +355,9 @@ async function runTool(db: Sql, userId: string, call: ToolCall) {
   if (name === "lookup_product") return lookupProduct(db, String(args.query ?? ""));
   if (name === "order_status") return lookupOrder(db, userId, String(args.number ?? ""));
   if (name === "list_orders") return listOrders(db, userId, String(args.status ?? ""));
+  if (name === "save_product" || name === "update_description") {
+    return { error: "Admin only." };
+  }
   if (name === "nearest_store") return nearestStore(db, String(args.address ?? ""));
   if (name === "search_shop") return searchShop(db, String(args.query ?? ""));
   return { error: "Unknown tool." };

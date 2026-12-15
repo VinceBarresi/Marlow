@@ -735,7 +735,7 @@
       "post": {
         "tags": ["Session"],
         "summary": "Ask the admin assistant to add a product or edit a description",
-        "description": "Admin only. It fills save_product from the sentence, assigns the next SKU in that category, and asks for any required field it was not given, including how many to add.",
+        "description": "Admin only. It fills save_product from the sentence, assigns the next SKU in that category, and asks for any required field it was not given, including how many to add. A complete product or description is shown first and is written only after the admin replies yes.",
         "security": [{ "session": [] }],
         "requestBody": {
           "required": true,

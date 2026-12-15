@@ -62,6 +62,13 @@ const examples = [
     check: "nearest",
     reference: "Name the closest Marlow store to that address.",
   },
+  {
+    question:
+      "Where do I park at Marlow Highland in Marfa, when is the shop closed, and where is pickup?",
+    check: "marfa",
+    reference:
+      "Park on Highland Avenue. The shop is closed Tuesday and Wednesday. Pickup is at the desk by the door.",
+  },
 ];
 
 const pool = new pg.Pool({
@@ -129,6 +136,12 @@ await evaluate(
           const saysLimit = /\b200\b/.test(reply) && !/\b(50|100|150|250|500)\b/.test(reply);
           return { key: "gift_limit", score: saysLimit ? 1 : 0 };
         }
+        if (question.includes("Marlow Highland in Marfa")) {
+          const facts = ["Highland Avenue", "Tuesday", "Wednesday", "desk"];
+          const saysNote = facts.every((fact) => reply.includes(fact));
+          const inventedHours = /\b10:00\b|\b10am\b|\b6:00\b/i.test(reply);
+          return { key: "store_note", score: saysNote && !inventedHours ? 1 : 0 };
+        }
         if (question.includes(austin)) {
           const found = await nearestStore(db, austin);
           const closest = found.stores[0];
@@ -144,5 +157,11 @@ await evaluate(
   },
 );
 
-await reportDrops(dataset, ["unknown_order", "catalog_grounded", "gift_limit", "nearest_store"]);
+await reportDrops(dataset, [
+  "unknown_order",
+  "catalog_grounded",
+  "gift_limit",
+  "nearest_store",
+  "store_note",
+]);
 await pool.end();

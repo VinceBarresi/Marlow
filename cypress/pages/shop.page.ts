@@ -10,4 +10,11 @@ export const shopPage = {
     cy.get('[data-testid="sale-label"]').should("have.text", label);
     cy.get('[data-testid="sale-countdown"]').should("be.visible");
   },
+  expectHome() {
+    cy.location("pathname").should("eq", "/");
+    cy.get("[data-testid=shop-title]", { timeout: 20000 }).should("have.text", "Shop");
+  },
+  expectCustomer(email: string) {
+    cy.get("[data-testid=nav-user]", { timeout: 20000 }).should("contain", email);
+  },
 };

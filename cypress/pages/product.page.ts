@@ -4,6 +4,8 @@ export class Product {
   static reviewBody = "[data-testid=product-review-body]";
   static reviewSubmit = "[data-testid=product-review-submit]";
   static reviewMessage = "[data-testid=product-review-message]";
+  static wishlistAdd = "[data-testid=product-wishlist-add]";
+  static wishlistMessage = "[data-testid=product-wishlist-message]";
 
   static visit(sku: string) {
     cy.visit(`/products/${encodeURIComponent(sku)}`);
@@ -18,5 +20,13 @@ export class Product {
 
   static expectPosted() {
     cy.get(this.reviewMessage).should("have.text", "Review posted.");
+  }
+
+  static addToWishlist() {
+    cy.get(this.wishlistAdd, { timeout: 20000 }).click();
+  }
+
+  static expectWishlistAdded() {
+    cy.get(this.wishlistMessage).should("contain.text", "wishlist");
   }
 }

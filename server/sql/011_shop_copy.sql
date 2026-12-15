@@ -3,28 +3,28 @@
 ALTER TABLE locations ADD COLUMN IF NOT EXISTS note text NOT NULL DEFAULT '';
 
 UPDATE locations SET note = 'The Domain garage under the store is the place to park. Pickup is at the counter by the front door.'
-WHERE slug = 'austin-domain' AND note = '';
+WHERE slug = 'austin-domain';
 
 UPDATE locations SET note = 'Street parking is along South Congress Avenue. The pickup counter is inside the front door.'
-WHERE slug = 'austin-south-congress' AND note = '';
+WHERE slug = 'austin-south-congress';
 
 UPDATE locations SET note = 'The parking lot is behind the store on Madison. Pickup is at the side door.'
-WHERE slug = 'dallas-bishop-arts' AND note = '';
+WHERE slug = 'dallas-bishop-arts';
 
 UPDATE locations SET note = 'Park in the lot on West Magnolia Avenue. Pickup is at the counter just inside the door.'
-WHERE slug = 'fort-worth-magnolia' AND note = '';
+WHERE slug = 'fort-worth-magnolia';
 
 UPDATE locations SET note = 'The parking lot is on the corner of Yale and 19th. Pickup is at the back counter.'
-WHERE slug = 'houston-heights' AND note = '';
+WHERE slug = 'houston-heights';
 
 UPDATE locations SET note = 'Park in the Pearl garage and walk over to the shop. Pickup is at the counter by the courtyard door.'
-WHERE slug = 'san-antonio-pearl' AND note = '';
+WHERE slug = 'san-antonio-pearl';
 
 UPDATE locations SET note = 'Street parking is on North Mesa Street. Pickup is at the front counter.'
-WHERE slug = 'el-paso-mesa' AND note = '';
+WHERE slug = 'el-paso-mesa';
 
 UPDATE locations SET note = 'Park on Highland Avenue. The shop is closed Tuesday and Wednesday. Pickup is at the desk by the door.'
-WHERE slug = 'marfa-highland' AND note = '';
+WHERE slug = 'marfa-highland';
 
 CREATE TABLE IF NOT EXISTS shop_guides (
   slug text PRIMARY KEY,
