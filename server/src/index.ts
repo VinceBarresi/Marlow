@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
@@ -7,11 +8,13 @@ import swaggerUi from "@fastify/swagger-ui";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import Redis from "ioredis";
 import pg from "pg";
+import { registerAdminAssistant } from "./admin-assistant.js";
 import { registerAssistant } from "./assistant.js";
 import { registerCareers } from "./careers.js";
 import { registerCatalog } from "./catalog.js";
 import { registerCatalogProxy } from "./catalog-proxy.js";
 import { registerCommerce } from "./commerce.js";
+import { registerGuides } from "./guides.js";
 import { registerLocations } from "./locations.js";
 import { registerMetrics } from "./metrics.js";
 import { registerOrdersProxy } from "./orders-proxy.js";
@@ -254,6 +257,7 @@ await registerCatalogProxy(app, requireUser);
 await registerCatalog(app, { pool, redis, requireUser });
 await registerOrdersProxy(app, requireUser);
 await registerLocations(app, { pool, requireUser });
+await registerGuides(app, { pool, requireUser });
 await registerCareers(app, { pool, requireUser });
 await registerCommerce(app, { pool, redis, requireUser });
 await registerShippingGateway(app, { requireUser });
@@ -261,11 +265,14 @@ await registerPaymentsGateway(app, { pool, requireUser });
 await registerShopFeatures(app, { pool, requireUser });
 await registerImagesGateway(app, { requireUser });
 await registerAssistant(app, { pool, requireUser });
+await registerAdminAssistant(app, { pool, redis, requireUser });
 
+const openApiFile = fileURLToPath(new URL("../openapi.json", import.meta.url));
 await app.register(swagger, {
   mode: "static",
   specification: {
-    path: fileURLToPath(new URL("../openapi.json", import.meta.url)),
+    path: openApiFile,
+    baseDir: dirname(openApiFile),
   },
 });
 await app.register(swaggerUi, { routePrefix: "/docs" });

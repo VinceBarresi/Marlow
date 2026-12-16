@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { sampleGiftMessage } from "../../fixtures/giftMessage";
 import { playwrightCustomer } from "../support/login";
 
 const expYear = new Date().getFullYear() + 2;
@@ -32,7 +33,7 @@ test.describe("gift message + receipt API", () => {
         shipCity: "Austin",
         shipRegion: "TX",
         shipPostalCode: "78701",
-        giftMessage: "Happy birthday",
+        giftMessage: sampleGiftMessage,
         card: { number: "4242424242424242", expMonth: 12, expYear, cvc: "123" },
         saveCard: false,
       },
@@ -40,10 +41,10 @@ test.describe("gift message + receipt API", () => {
     expect(checkout.status()).toBe(201);
     const number = (await checkout.json()).order.number as string;
     const detail = await request.get(`/api/orders/${number}`);
-    expect((await detail.json()).order.giftMessage).toBe("Happy birthday");
+    expect((await detail.json()).order.giftMessage).toBe(sampleGiftMessage);
     const receipt = await request.get(`/api/orders/${number}/receipt`);
     expect(receipt.status()).toBe(200);
     expect(receipt.headers()["content-disposition"]).toMatch(/attachment/);
-    expect(await receipt.text()).toMatch(/Gift message: Happy birthday/);
+    expect(await receipt.text()).toContain(`Gift message: ${sampleGiftMessage}`);
   });
 });

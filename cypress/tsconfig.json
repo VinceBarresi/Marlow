@@ -8,5 +8,5 @@
     "allowImportingTsExtensions": true,
     "types": ["cypress", "node"]
   },
-  "include": ["tests", "support", "pages", "fixtures"]
+  "include": ["tests", "support", "pages", "fixtures", "bdd"]
 }

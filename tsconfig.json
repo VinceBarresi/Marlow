@@ -9,5 +9,10 @@
     "allowImportingTsExtensions": true,
     "types": ["node", "jest"]
   },
-  "include": ["playwright.config.ts", "cypress.config.ts", "heal/browser/**/*.ts"]
+  "include": [
+    "playwright.config.ts",
+    "cypress.config.ts",
+    "cypress.bdd.config.ts",
+    "heal/browser/**/*.ts"
+  ]
 }

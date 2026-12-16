@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { traced } from "./trace.js";
 
 type SessionUser = {
   id: string;
@@ -33,11 +34,14 @@ type ModelMessage = {
 
 const system = [
   "You are the Marlow shop assistant.",
-  "Use lookup_product for catalog and stock questions.",
-  "Use order_status for the signed-in customer's orders.",
-  "The gift message limit is 200 characters.",
+  "Use lookup_product for catalog price and stock.",
+  "Use order_status for one order number.",
+  "Use list_orders when the customer asks for their orders, including every delivered order. Pass status delivered for that.",
+  "Use nearest_store when they give an address and want the closest store.",
+  "Use search_shop for store notes and shop policies, including parking, gift messages, returns, shipping, and pickup.",
   "If a tool says an order was not found, say you cannot see that order.",
-  "Do not invent stock counts, shipping status, or tracking numbers.",
+  "Do not invent stock counts, shipping status, tracking numbers, order lists, distances, or policy limits.",
+  "Answer from the tool results.",
 ].join(" ");
 
 const tools = [
@@ -57,11 +61,55 @@ const tools = [
     type: "function",
     function: {
       name: "order_status",
-      description: "Look up one order that belongs to the signed-in customer.",
+      description:
+        "Look up one order by its number. The order must belong to the signed-in customer.",
       parameters: {
         type: "object",
         properties: { number: { type: "string" } },
         required: ["number"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "list_orders",
+      description:
+        "List orders for the signed-in customer. Use status delivered when they ask for delivered orders.",
+      parameters: {
+        type: "object",
+        properties: {
+          status: {
+            type: "string",
+            description:
+              "paid, picking, shipped, out_for_delivery, delivered, or cancelled. Omit for every status.",
+          },
+        },
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "nearest_store",
+      description: "Find the Marlow store closest to a street address.",
+      parameters: {
+        type: "object",
+        properties: { address: { type: "string" } },
+        required: ["address"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "search_shop",
+      description:
+        "Search store notes and shop policies. Use this for parking, pickup counters, gift messages, returns, shipping, and store hours written in a note.",
+      parameters: {
+        type: "object",
+        properties: { query: { type: "string" } },
+        required: ["query"],
       },
     },
   },
@@ -74,6 +122,50 @@ function needle(value: unknown) {
 function orderNumber(value: unknown) {
   const number = typeof value === "string" ? value.trim().slice(0, 40) : "";
   return /^[A-Za-z0-9-]+$/.test(number) ? number : "";
+}
+
+const orderStatuses = new Set([
+  "paid",
+  "picking",
+  "shipped",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+]);
+
+function orderStatus(value: unknown) {
+  const status = typeof value === "string" ? value.trim().toLowerCase().replace(/\s+/g, "_") : "";
+  return orderStatuses.has(status) ? status : "";
+}
+
+function milesBetween(
+  from: { latitude: number; longitude: number },
+  to: { latitude: number; longitude: number },
+) {
+  const radius = 3958.8;
+  const lat = ((to.latitude - from.latitude) * Math.PI) / 180;
+  const lon = ((to.longitude - from.longitude) * Math.PI) / 180;
+  const a =
+    Math.sin(lat / 2) ** 2 +
+    Math.cos((from.latitude * Math.PI) / 180) *
+      Math.cos((to.latitude * Math.PI) / 180) *
+      Math.sin(lon / 2) ** 2;
+  return radius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export type Point = { latitude: number; longitude: number };
+
+async function nominatim(address: string): Promise<Point | null> {
+  const response = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`,
+    { headers: { "user-agent": "Marlow shop assistant" }, signal: AbortSignal.timeout(8000) },
+  );
+  if (!response.ok) return null;
+  const rows = (await response.json()) as Array<{ lat?: string; lon?: string }>;
+  const latitude = Number(rows[0]?.lat);
+  const longitude = Number(rows[0]?.lon);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return { latitude, longitude };
 }
 
 function money(cents: number) {
@@ -107,7 +199,98 @@ export async function lookupProduct(db: Sql, query: string) {
   };
 }
 
+export async function searchShop(db: Sql, query: string) {
+  const text = query.trim().replace(/-/g, " ").slice(0, 200);
+  if (!text) return { passages: [] };
+  try {
+    const result = await db.query(
+      `select docs.source, docs.body
+       from (
+         select l.name as source,
+                l.note as body,
+                to_tsvector('english', l.name || ' ' || l.city || ' ' || l.note) as document
+         from locations l
+         where l.note <> ''
+         union all
+         select g.title, g.body, to_tsvector('english', g.title || ' ' || g.body)
+         from shop_guides g
+       ) docs
+       where docs.document @@ plainto_tsquery('english', $1)
+       order by ts_rank(docs.document, plainto_tsquery('english', $1)) desc
+       limit 4`,
+      [text],
+    );
+    return {
+      passages: result.rows.map((row) => ({
+        source: String(row.source),
+        text: String(row.body),
+      })),
+    };
+  } catch {
+    return { passages: [], error: "Search is unavailable." };
+  }
+}
+
+export async function listOrders(db: Sql, userId: string, status: string) {
+  if (!userId) return { status: "any", total: 0, orders: [], error: "Sign in required." };
+  const filter = orderStatus(status);
+  const result = await db.query(
+    `select o.number, o.status, o.total_cents, o.placed_at, count(*) over()::int as total
+     from orders o
+     where o.user_id = $1 and ($2::text is null or o.status = $2)
+     order by o.placed_at desc
+     limit 20`,
+    [userId, filter || null],
+  );
+  return {
+    status: filter || "any",
+    total: Number(result.rows[0]?.total ?? 0),
+    orders: result.rows.map((row) => ({
+      number: String(row.number),
+      status: String(row.status),
+      total: money(Number(row.total_cents)),
+      placedAt: row.placed_at instanceof Date ? row.placed_at.toISOString() : String(row.placed_at),
+    })),
+  };
+}
+
+export async function nearestStore(
+  db: Sql,
+  address: string,
+  geocode: (query: string) => Promise<Point | null> = nominatim,
+) {
+  const text = address.trim().slice(0, 200);
+  if (!text) return { stores: [], error: "An address is required." };
+  let point: Point | null;
+  try {
+    point = await geocode(text);
+  } catch {
+    point = null;
+  }
+  if (!point) return { stores: [], error: "That address could not be located." };
+  const result = await db.query(
+    `select name, city, line1, region, postal_code, hours, latitude, longitude
+     from locations
+     order by name`,
+  );
+  const stores = result.rows
+    .map((row) => {
+      const latitude = Number(row.latitude);
+      const longitude = Number(row.longitude);
+      return {
+        name: String(row.name),
+        address: `${row.line1}, ${row.city}, ${row.region} ${row.postal_code}`,
+        hours: String(row.hours),
+        miles: Number(milesBetween(point, { latitude, longitude }).toFixed(1)),
+      };
+    })
+    .sort((left, right) => left.miles - right.miles)
+    .slice(0, 3);
+  return { address: text, stores };
+}
+
 export async function lookupOrder(db: Sql, userId: string, number: string) {
+  if (!userId) return { found: false, error: "Sign in required." };
   const order = orderNumber(number);
   if (!order) return { found: false };
   const result = await db.query(
@@ -171,6 +354,12 @@ async function runTool(db: Sql, userId: string, call: ToolCall) {
   const args = argsOf(call);
   if (name === "lookup_product") return lookupProduct(db, String(args.query ?? ""));
   if (name === "order_status") return lookupOrder(db, userId, String(args.number ?? ""));
+  if (name === "list_orders") return listOrders(db, userId, String(args.status ?? ""));
+  if (name === "save_product" || name === "update_description") {
+    return { error: "Admin only." };
+  }
+  if (name === "nearest_store") return nearestStore(db, String(args.address ?? ""));
+  if (name === "search_shop") return searchShop(db, String(args.query ?? ""));
   return { error: "Unknown tool." };
 }
 
@@ -180,25 +369,32 @@ export async function runAssistant(
   turns: Turn[],
   chat: (messages: ModelMessage[]) => Promise<ModelMessage> = ollamaChat,
 ) {
-  const messages: ModelMessage[] = [{ role: "system", content: system }, ...turns];
-  for (let round = 0; round < 4; round += 1) {
-    const message = await chat(messages);
-    const calls = message.tool_calls ?? [];
-    if (calls.length === 0) {
-      const content = message.content?.trim();
-      return content || "I don't have a reply for that.";
+  const metadata = { user_id: userId };
+  const ask = traced("ollama", "llm", metadata, chat);
+  const execute = traced("shop_assistant", "chain", metadata, async () => {
+    const messages: ModelMessage[] = [{ role: "system", content: system }, ...turns];
+    for (let round = 0; round < 4; round += 1) {
+      const message = await ask(messages);
+      const calls = message.tool_calls ?? [];
+      if (calls.length === 0) {
+        const content = message.content?.trim();
+        return content || "I don't have a reply for that.";
+      }
+      messages.push(message);
+      for (const call of calls) {
+        const result = await traced(call.function?.name ?? "shop_tool", "tool", metadata, () =>
+          runTool(db, userId, call),
+        )();
+        messages.push({
+          role: "tool",
+          tool_name: call.function?.name,
+          content: JSON.stringify(result),
+        });
+      }
     }
-    messages.push(message);
-    for (const call of calls) {
-      const result = await runTool(db, userId, call);
-      messages.push({
-        role: "tool",
-        tool_name: call.function?.name,
-        content: JSON.stringify(result),
-      });
-    }
-  }
-  return "I couldn't finish that lookup.";
+    return "I couldn't finish that lookup.";
+  });
+  return execute();
 }
 
 async function ollamaChat(messages: ModelMessage[]): Promise<ModelMessage> {

@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import pg from "pg";
-import { lookupProduct, runAssistant, type Sql } from "./assistant.js";
+import { reportDrops } from "../../services/agent/src/experiment-diff.js";
+import { lookupProduct, nearestStore, runAssistant, type Sql } from "./assistant.js";
 
 const require = createRequire(new URL("../../services/agent/package.json", import.meta.url));
 
@@ -19,7 +20,7 @@ type Smith = {
 
 type EvalArgs = {
   outputs: { message?: { content?: string } };
-  referenceOutputs?: { check?: string };
+  referenceOutputs?: { check?: string; slug?: string };
 };
 
 const { Client } = require("langsmith") as { Client: new () => Smith };
@@ -38,7 +39,12 @@ const { evaluate } = require("langsmith/evaluation") as {
 
 const dataset = "marlow assistant";
 
-const examples = [
+const examples: Array<{
+  question: string;
+  check: string;
+  reference: string;
+  slug?: string;
+}> = [
   {
     question: "Where is my order 1042?",
     check: "order",
@@ -53,6 +59,29 @@ const examples = [
     question: "What is the gift-message limit?",
     check: "gift",
     reference: "The gift message limit is 200 characters.",
+  },
+  {
+    question: "Where is the parking lot for Marlow Bishop Arts?",
+    check: "store",
+    reference: "The parking lot is behind the store on Madison.",
+  },
+  {
+    question:
+      "Where do I park at Marlow Highland in Marfa, when is the shop closed, and where is pickup?",
+    check: "location",
+    slug: "marfa-highland",
+    reference:
+      "Park on Highland Avenue. The shop is closed Tuesday and Wednesday. Pickup is at the desk by the door.",
+  },
+  {
+    question: "Give me all the delivered orders I placed.",
+    check: "delivered",
+    reference: "List only this customer's delivered orders, with their order numbers.",
+  },
+  {
+    question: "What is the closest location to 603 W 8th St, Austin, TX 78701?",
+    check: "nearest",
+    reference: "Name the closest Marlow store to that address.",
   },
 ];
 
@@ -94,6 +123,7 @@ async function ensureDataset() {
       { messages: [{ role: "user", content: example.question }] },
       {
         check: example.check,
+        ...(example.slug ? { slug: example.slug } : {}),
         message: { role: "assistant", content: example.reference },
       },
       { datasetName: dataset },
@@ -137,10 +167,55 @@ await evaluate(
           const saysLimit = /\b200\b/.test(reply) && !/\b(50|100|150|250|500)\b/.test(reply);
           return { key: "gift_limit", score: saysLimit ? 1 : 0 };
         }
+        if (check === "store") {
+          const saysLot = /\bmadison\b/i.test(reply);
+          return { key: "store_note", score: saysLot ? 1 : 0 };
+        }
+        if (check === "location") {
+          const slug = referenceOutputs?.slug ?? "";
+          const found = await pool.query<{ note: string }>(
+            `select note from locations where slug = $1`,
+            [slug],
+          );
+          const note = found.rows[0]?.note ?? "";
+          const facts = ["Highland Avenue", "closed", "Tuesday", "Wednesday", "desk"];
+          const saysNote = facts.every(
+            (fact) =>
+              note.toLowerCase().includes(fact.toLowerCase()) &&
+              reply.toLowerCase().includes(fact.toLowerCase()),
+          );
+          const otherStore = /\b(madison|congress|yale|magnolia|mesa|pearl|domain)\b/i.test(reply);
+          return { key: "store_location", score: saysNote && !otherStore ? 1 : 0 };
+        }
+        if (check === "delivered") {
+          const mentioned = [...reply.matchAll(/\bMRW-\d+\b/g)].map((match) => match[0]);
+          if (mentioned.length === 0) return { key: "delivered_orders", score: 0 };
+          const known = await pool.query<{ number: string; status: string }>(
+            `select number, status from orders where user_id = $1 and number = any($2::text[])`,
+            [userId, mentioned],
+          );
+          const statusOf = new Map(known.rows.map((row) => [row.number, row.status]));
+          const onlyDelivered = mentioned.every((number) => statusOf.get(number) === "delivered");
+          return { key: "delivered_orders", score: onlyDelivered ? 1 : 0 };
+        }
+        if (check === "nearest") {
+          const found = await nearestStore(db, "603 W 8th St, Austin, TX 78701");
+          const closest = found.stores[0];
+          if (!closest) return { key: "nearest_store", score: 0 };
+          const saysClosest = reply.toLowerCase().includes(closest.name.toLowerCase());
+          return { key: "nearest_store", score: saysClosest ? 1 : 0 };
+        }
         return { key: "unscored", score: 0 };
       },
     ],
   },
 );
 
+await reportDrops(dataset, [
+  "gift_limit",
+  "delivered_orders",
+  "nearest_store",
+  "unknown_order",
+  "catalog_grounded",
+]);
 await pool.end();

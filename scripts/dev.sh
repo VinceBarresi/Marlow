@@ -20,10 +20,11 @@ docker compose up -d --wait
 users=$(docker compose exec -T postgres psql -U datalab -d datalab -tAc "select to_regclass('public.users')" | tr -d '[:space:]')
 if [[ "$users" != "users" ]]; then
   echo "Empty database. Creating tables and loading the shop."
-  for file in server/sql/001_schema.sql server/sql/002_tracking.sql server/sql/004_locations.sql server/sql/005_careers.sql server/sql/006_payments.sql server/sql/007_commerce_features.sql server/sql/009_product_images.sql server/sql/010_shop_features.sql; do
+  for file in server/sql/001_schema.sql server/sql/002_tracking.sql server/sql/004_locations.sql server/sql/005_careers.sql server/sql/006_payments.sql server/sql/007_commerce_features.sql server/sql/009_product_images.sql server/sql/010_shop_features.sql server/sql/011_shop_copy.sql; do
     docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < "$file"
   done
   node server/scripts/seed.mjs | docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -q
+  docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/011_shop_copy.sql
 else
   payments=$(docker compose exec -T postgres psql -U datalab -d datalab -tAc "select to_regclass('public.payment_methods')" | tr -d '[:space:]')
   if [[ "$payments" != "payment_methods" ]]; then
@@ -39,6 +40,11 @@ else
   if [[ "$promos" != "promo_codes" ]]; then
     echo "Applying shop features schema."
     docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/010_shop_features.sql
+  fi
+  guides=$(docker compose exec -T postgres psql -U datalab -d datalab -tAc "select to_regclass('public.shop_guides')" | tr -d '[:space:]')
+  if [[ "$guides" != "shop_guides" ]]; then
+    echo "Applying store notes and help articles."
+    docker compose exec -T postgres psql -U datalab -d datalab -v ON_ERROR_STOP=1 -f - < server/sql/011_shop_copy.sql
   fi
 fi
 

@@ -86,22 +86,24 @@ Login writes `session:<sid>` in Redis and sets the `datalab_session` cookie. Lat
 
 ## Who answers `/api`
 
-| Path                                                                                     | Answered by                                | Stored in                                                                            |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `/api/login`, `/api/logout`, `/api/me`                                                   | API                                        | Redis session                                                                        |
-| `/api/customers`                                                                         | API                                        | Postgres `users`, `orders`                                                           |
-| `/api/customers/:id`                                                                     | API (+ payments list for staff)            | Customer profile, orders, tokenized cards (brand/last4 only)                         |
-| `/api/products`, `/api/categories`                                                       | Catalog service, through the API           | Postgres `products`. Category counts cached in Redis for 60 seconds                  |
-| `/api/images/:id`, `/api/products/:sku/image`                                            | API → images (Bearer on upload)            | Postgres `product_images`; bytes on disk under `services/images/data`                |
-| `/api/inventory`                                                                         | API                                        | Postgres `inventory` (warehouse)                                                     |
-| `/api/locations`                                                                         | API                                        | Postgres `locations`, `location_inventory`                                           |
-| `/api/jobs`, `/api/applications`                                                         | API                                        | Postgres `jobs`, `applications`. Resume files on disk under `server/uploads/resumes` |
-| `/api/cart`                                                                              | Orders service, through the API            | Cart in Redis                                                                        |
-| `/api/checkout`                                                                          | API → payments (Bearer) then orders        | PaymentIntent on `:4005`; order written only after `succeeded`                       |
-| `/api/payment-methods`                                                                   | API → payments (Bearer)                    | Tokenized cards (`pm_…`); brand/last4 only in responses                              |
-| `/api/orders`, `/api/orders/:number/cancel`                                              | Orders service, through the API            | Postgres `orders`                                                                    |
-| `/api/orders/:number/pick`, `ship`, `out-for-delivery`, `deliver`, `tracking`, `collect` | API (ship/track call shipping with Bearer) | Postgres `orders`; shipping writes `shipments`, `tracking_events`                    |
-| `/api/shipping/access-token`, `/api/tracking/:trackingNumber`                            | API → shipping (Bearer)                    | Cookie session mints user token; tracking uses Bearer on `:4004`                     |
+| Path                                                                                     | Answered by                                | Stored in                                                                                        |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `/api/login`, `/api/logout`, `/api/me`                                                   | API                                        | Redis session                                                                                    |
+| `/api/customers`                                                                         | API                                        | Postgres `users`, `orders`                                                                       |
+| `/api/customers/:id`                                                                     | API (+ payments list for staff)            | Customer profile, orders, tokenized cards (brand/last4 only)                                     |
+| `/api/products`, `/api/categories`                                                       | Catalog service, through the API           | Postgres `products`. Category counts cached in Redis for 60 seconds                              |
+| `/api/images/:id`, `/api/products/:sku/image`                                            | API → images (Bearer on upload)            | Postgres `product_images`; bytes on disk under `services/images/data`                            |
+| `/api/inventory`                                                                         | API                                        | Postgres `inventory` (warehouse)                                                                 |
+| `/api/locations`                                                                         | API                                        | Postgres `locations` (address, hours, and `note`), `location_inventory`                          |
+| `/api/jobs`, `/api/applications`                                                         | API                                        | Postgres `jobs`, `applications`. Resume files on disk under `server/uploads/resumes`             |
+| `/api/guides`                                                                            | API                                        | Postgres `shop_guides` (gift message, returns, shipping, pickup)                                 |
+| `/api/assistant`                                                                         | API, then Ollama                           | Reads `products`, `inventory`, the signed-in customer's `orders`, store notes, and `shop_guides` |
+| `/api/cart`                                                                              | Orders service, through the API            | Cart in Redis                                                                                    |
+| `/api/checkout`                                                                          | API → payments (Bearer) then orders        | PaymentIntent on `:4005`; order written only after `succeeded`                                   |
+| `/api/payment-methods`                                                                   | API → payments (Bearer)                    | Tokenized cards (`pm_…`); brand/last4 only in responses                                          |
+| `/api/orders`, `/api/orders/:number/cancel`                                              | Orders service, through the API            | Postgres `orders`                                                                                |
+| `/api/orders/:number/pick`, `ship`, `out-for-delivery`, `deliver`, `tracking`, `collect` | API (ship/track call shipping with Bearer) | Postgres `orders`; shipping writes `shipments`, `tracking_events`                                |
+| `/api/shipping/access-token`, `/api/tracking/:trackingNumber`                            | API → shipping (Bearer)                    | Cookie session mints user token; tracking uses Bearer on `:4004`                                 |
 
 Checkout requires a saved `paymentMethodId` or new card fields. The API confirms a PaymentIntent for the cart total, then places the order. Shipped orders reserve warehouse `inventory`; pickup copies the store address, charges no shipping, and decrements `location_inventory`.
 
@@ -113,7 +115,8 @@ flowchart TB
     users["users"]
     products["products"]
     warehouse["inventory"]
-    stores["locations and location_inventory"]
+    stores["locations, notes, location_inventory"]
+    guides["shop_guides"]
     orders["orders, lines, events, shipments"]
     payments["payment_methods, payment_intents"]
     images["product_images"]
@@ -127,3 +130,32 @@ flowchart TB
 ```
 
 Placing or cancelling an order increments `cache:version`, which drops the cached category counts on the next read.
+
+## Shop assistant
+
+`/assistant` and `/help` are web-shell pages. iOS and Android do not include them. `POST /api/assistant` is retrieval-augmented generation: a local Ollama model writes the reply from text retrieved for this question. The gift-message limit is not in the prompt. It is the gift-message article.
+
+The corpus is shop prose. `locations.note` is the paragraph on each store page (parking, the pickup counter, closed days). `shop_guides` holds the four policies shown on `/help`. Price, stock, and orders stay in their own tables and are not part of that corpus.
+
+```mermaid
+sequenceDiagram
+  participant Browser
+  participant API as API :4000
+  participant Redis
+  participant PG as Postgres
+  participant Ollama
+
+  Browser->>API: POST /api/assistant
+  API->>Redis: GET session
+  API->>Ollama: chat, with tools
+  Ollama-->>API: search_shop
+  API->>PG: full-text rank of notes and guides
+  PG-->>API: up to four passages
+  API->>Ollama: those passages as a tool result
+  Ollama-->>API: reply written from the passages
+  API-->>Browser: assistant message
+```
+
+`search_shop` is the retriever. Postgres English full-text search (`plainto_tsquery`, then `ts_rank`) runs over each store note and each help article. Hyphens in the question become spaces, so "gift-message" matches "gift message". The passages come back as a tool result, which is the augmentation. Ollama (`llama3.2` unless `OLLAMA_MODEL` is set) then generates the reply. The same loop can call `lookup_product` or `order_status` instead. Those are fixed `SELECT`s. Order lookup is limited to the signed-in customer. The model may take up to four tool rounds.
+
+The LangGraph concierge in `services/agent` does not run this loop and does not read the notes or the guides. `npm run assistant:eval` scores `runAssistant` in LangSmith. One example asks about Marlow Highland in Marfa and expects that store's note: park on Highland Avenue, closed Tuesday and Wednesday, pickup at the desk.

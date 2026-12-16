@@ -1,0 +1,38 @@
+$kind: http-request
+method: POST
+url: '{{langsmithUrl}}/examples'
+order: 10000
+headers:
+  Content-Type: application/json
+  x-api-key: '{{langsmithApiKey}}'
+body:
+  type: json
+  content: |-
+    {
+      "dataset_id": "{{datasetId}}",
+      "inputs": {
+        "messages": [{ "role": "user", "content": "What is the closest location to 603 W 8th St, Austin, TX 78701?" }]
+      },
+      "outputs": {
+        "check": "nearest",
+        "message": {
+          "role": "assistant",
+          "content": "Name the closest Marlow store to that address."
+        }
+      }
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const seen = JSON.parse(pm.collectionVariables.get("datasetQuestions") || "[]");
+      const question = "What is the closest location to 603 W 8th St, Austin, TX 78701?";
+      if (!pm.variables.get("langsmithApiKey") || !pm.collectionVariables.get("datasetId") || seen.includes(question)) {
+        pm.execution.skipRequest();
+      }
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("nearest store example saved", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 201, 409]);
+      });

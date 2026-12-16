@@ -43,6 +43,9 @@ export function Shell() {
           <NavLink to="/locations" data-testid="nav-locations">
             Locations
           </NavLink>
+          <NavLink to="/help" data-testid="nav-help">
+            Help
+          </NavLink>
           <NavLink to="/careers" data-testid="nav-careers">
             Careers
           </NavLink>

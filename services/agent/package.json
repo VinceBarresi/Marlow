@@ -5,16 +5,20 @@
   "scripts": {
     "run": "LANGSMITH_TRACING=true node --env-file=../../.env ./node_modules/.bin/langgraphjs dev --host 127.0.0.1 --port 2024 --no-browser",
     "dev": "npm run run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test src/graph.test.ts",
+    "eval": "bash ../../scripts/reseed.sh && LANGSMITH_TRACING=true node --env-file=../../.env --import tsx src/eval.ts"
   },
   "dependencies": {
     "@langchain/core": "^1.1.5",
     "@langchain/langgraph": "^1.0.7",
-    "@langchain/ollama": "^1.0.3"
+    "@langchain/ollama": "^1.0.3",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@langchain/langgraph-cli": "^1.1.4",
     "@types/node": "^24.10.1",
+    "@types/pg": "^8.23.1",
     "langsmith": "^0.14.6",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
